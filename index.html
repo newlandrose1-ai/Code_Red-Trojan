@@ -1,0 +1,3788 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover"
+  />
+  <meta name="theme-color" content="#000000" />
+  <title>CODE_RED: TROJAN</title>
+  <meta
+    name="description"
+    content="CODE_RED: TROJAN — portrait terminal breach game."
+  />
+  <meta property="og:title" content="CODE_RED: TROJAN" />
+  <meta
+    property="og:description"
+    content="CODE_RED: TROJAN — portrait terminal breach game."
+  />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary" />
+  <style>
+    /* ============================================================
+       DESIGN TOKENS — LOCKED PALETTE & TYPOGRAPHY
+       ============================================================ */
+    :root {
+      --bg: #000000;
+      --phosphor: #3dff9a;
+      --chrome: #2f8f5c;
+      --chrome-dim: #1b5236;
+
+      /* Flat, hard-edged game tile colours (zero glow/gradient/radius) */
+      --tile-exploit: #ff3b3b;
+      --tile-stealth: #3b7bff;
+      --tile-data: #35d94a;
+      --tile-payload: #ff8a1f;
+      --tile-zeroday: #ff3bd4;
+
+      --font-mono: ui-monospace, Menlo, Consolas, "Courier New", monospace;
+      --label-size: 11px;
+      --label-track: 0.2em;
+      --hud-h: 44px;
+
+      --bloom-text: 0 0 8px rgba(61, 255, 154, 0.55), 0 0 18px rgba(61, 255, 154, 0.22);
+      --bloom-chrome: 0 0 6px rgba(47, 143, 92, 0.45);
+    }
+
+    /* ============================================================
+       RESET & TOUCH-FIRST BASE
+       ============================================================ */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      min-height: 100dvh;
+      max-width: 100vw;
+      overflow: hidden;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--phosphor);
+      font-family: var(--font-mono);
+      font-size: var(--label-size);
+      line-height: 1.4;
+      letter-spacing: var(--label-track);
+      text-transform: uppercase;
+      font-variant-numeric: tabular-nums;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: pan-y;
+      overscroll-behavior: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Root stage fills portrait viewport without horizontal overflow */
+    #app {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      max-width: 100vw;
+      margin: 0 auto;
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    /* ============================================================
+       HUD COMPONENT
+       ============================================================ */
+    #hud {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--hud-h);
+      padding: env(safe-area-inset-top, 0px) 16px 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      z-index: 40;
+      pointer-events: none;
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      white-space: nowrap;
+      transition: opacity 150ms ease;
+    }
+
+    #app:not([data-screen="hero"]) #hud {
+      opacity: 0;
+    }
+
+    #hud-left {
+      color: var(--chrome);
+      text-shadow: var(--bloom-chrome);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hud-readout {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45em;
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 380px) {
+      #hud {
+        font-size: 10px;
+        letter-spacing: 0.14em;
+        padding-left: 12px;
+        padding-right: 12px;
+        gap: 8px;
+      }
+    }
+
+    .hud-label {
+      color: var(--chrome);
+      text-shadow: var(--bloom-chrome);
+    }
+
+    .hud-value {
+      color: var(--phosphor);
+      text-shadow: var(--bloom-text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hud-sep {
+      color: var(--chrome-dim);
+      margin: 0 0.15em;
+    }
+
+    /* ============================================================
+       SCREENS & PANELS (PLACEHOLDERS FOR STAGE 0)
+       ============================================================ */
+    .screen,
+    .panel {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100dvh;
+      max-width: 100vw;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: var(--bg);
+      overflow: hidden;
+    }
+
+    .screen.is-active {
+      display: flex;
+      z-index: 10;
+    }
+
+    .panel {
+      z-index: 30;
+      background: rgba(0, 0, 0, 0.94);
+      border: 1px solid var(--chrome-dim);
+      box-shadow: inset 0 0 28px rgba(61, 255, 154, 0.06);
+    }
+
+    .panel.is-active {
+      display: flex;
+    }
+
+    .placeholder-frame {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 20px 24px;
+      max-width: 100%;
+      text-align: center;
+      border: 1px solid var(--chrome-dim);
+      box-shadow: 0 0 18px rgba(47, 143, 92, 0.14), inset 0 0 14px rgba(61, 255, 154, 0.05);
+    }
+
+    .placeholder-kind {
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      color: var(--chrome);
+      text-shadow: var(--bloom-chrome);
+    }
+
+    .placeholder-title {
+      font-size: 12px;
+      letter-spacing: 0.2em;
+      color: var(--phosphor);
+      text-shadow: var(--bloom-text);
+      font-weight: 600;
+    }
+
+    /* Hard-edged flat tile utility class reserved for breach board */
+    .tile {
+      border-radius: 0;
+      box-shadow: none;
+      text-shadow: none;
+      background-image: none;
+      filter: none;
+    }
+
+    /* ============================================================
+       STAGE 1 — HERO SCREEN
+       ============================================================ */
+    #screen-hero {
+      padding: 0;
+      touch-action: none;
+      cursor: pointer;
+    }
+
+    /* Horizontal rails at 15% and 85% screen height */
+    .hero-rail-h {
+      position: absolute;
+      left: 8%;
+      right: 8%;
+      height: 1.1px;
+      background: linear-gradient(
+        to right,
+        rgba(27, 82, 54, 0) 0%,
+        var(--chrome-dim) 10%,
+        var(--chrome-dim) 90%,
+        rgba(27, 82, 54, 0) 100%
+      );
+      box-shadow: 0 0 8px rgba(47, 143, 92, 0.35);
+      pointer-events: none;
+    }
+
+    .hero-rail-top {
+      top: 15%;
+      transform: translateY(-50%);
+    }
+
+    .hero-rail-bottom {
+      top: 85%;
+      transform: translateY(-50%);
+    }
+
+    /* Centred H verticals at 26% and 74% (from 35% to 65% height) */
+    .hero-h-vert {
+      position: absolute;
+      top: 35%;
+      height: 30%;
+      width: 1.1px;
+      background: linear-gradient(
+        to bottom,
+        rgba(47, 143, 92, 0) 0%,
+        var(--chrome) 14%,
+        var(--chrome) 86%,
+        rgba(47, 143, 92, 0) 100%
+      );
+      box-shadow: 0 0 9px rgba(61, 255, 154, 0.28);
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+
+    .hero-h-left {
+      left: 26%;
+    }
+
+    .hero-h-right {
+      left: 74%;
+    }
+
+    /* Split crossbar at 50% with gap sized for the virus */
+    .hero-h-cross {
+      position: absolute;
+      top: 50%;
+      height: 1.1px;
+      transform: translateY(-50%);
+      background: var(--chrome);
+      box-shadow: 0 0 9px rgba(61, 255, 154, 0.3);
+      pointer-events: none;
+    }
+
+    .hero-h-cross-left {
+      left: 26%;
+      width: max(0px, calc(24% - min(16vw, 70px) - 8px));
+    }
+
+    .hero-h-cross-right {
+      right: 26%;
+      width: max(0px, calc(24% - min(16vw, 70px) - 8px));
+    }
+
+    /* Virus centred inside the H gap */
+    #hero-virus-wrap {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: min(32vw, 140px);
+      height: min(32vw, 140px);
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #hero-virus {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      filter:
+        drop-shadow(0 0 5px rgba(61, 255, 154, 0.55))
+        drop-shadow(0 0 14px rgba(47, 143, 92, 0.38));
+      transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), filter 180ms ease;
+    }
+
+    #hero-virus.is-flashing {
+      transform: scale(1.1);
+      filter:
+        drop-shadow(0 0 10px rgba(61, 255, 154, 1))
+        drop-shadow(0 0 26px rgba(61, 255, 154, 0.85));
+    }
+
+    /* Hold progress ring surrounding the virus */
+    #hero-hold-ring {
+      position: absolute;
+      inset: -12px;
+      width: calc(100% + 24px);
+      height: calc(100% + 24px);
+      overflow: visible;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 90ms linear;
+    }
+
+    #hero-hold-ring.is-active {
+      opacity: 1;
+    }
+
+    #hero-hold-progress {
+      fill: none;
+      stroke: var(--phosphor);
+      stroke-width: 2;
+      stroke-linecap: square;
+      transform: rotate(-90deg);
+      transform-origin: 80px 80px;
+      filter: drop-shadow(0 0 6px rgba(61, 255, 154, 0.8));
+    }
+
+    #hero-hold-track {
+      fill: none;
+      stroke: var(--chrome-dim);
+      stroke-width: 1;
+      opacity: 0.45;
+    }
+
+    /* Virus orbital animations (only the virus animates continuously here) */
+    .virus-orbit-a {
+      animation: virus-spin 9s linear infinite;
+    }
+
+    .virus-orbit-b {
+      animation: virus-spin 14s linear infinite reverse;
+    }
+
+    .virus-orbit-c {
+      animation: virus-spin 26s linear infinite;
+    }
+
+    .virus-core-ring {
+      transform-origin: 0px 0px;
+      animation: virus-pulse 2.8s ease-in-out infinite;
+    }
+
+    .virus-core-dot {
+      animation: virus-flicker 3.6s steps(1, end) infinite;
+    }
+
+    @keyframes virus-spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes virus-pulse {
+      0%, 100% {
+        transform: scale(0.92);
+        opacity: 0.72;
+      }
+      50% {
+        transform: scale(1.1);
+        opacity: 1;
+      }
+    }
+
+    @keyframes virus-flicker {
+      0%, 18%, 22%, 61%, 63%, 100% { opacity: 1; }
+      19% { opacity: 0.45; }
+      21% { opacity: 0.82; }
+      62% { opacity: 0.35; }
+    }
+
+    /* Typing line under the virus */
+    #hero-line {
+      position: absolute;
+      left: 50%;
+      top: calc(50% + min(16vw, 70px) + 28px);
+      transform: translateX(-50%);
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: none;
+      color: var(--phosphor);
+      text-shadow: var(--bloom-text);
+      white-space: nowrap;
+      pointer-events: none;
+      min-height: 1.4em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #hero-caret {
+      display: inline-block;
+      width: 0.55em;
+      height: 1.05em;
+      margin-left: 3px;
+      background: var(--phosphor);
+      box-shadow: 0 0 8px rgba(61, 255, 154, 0.75);
+      vertical-align: middle;
+    }
+
+    #hero-caret.is-blinking {
+      animation: caret-blink 1s steps(1, end) infinite;
+    }
+
+    @keyframes caret-blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    /* Bottom centre hex hint bar (zero text labels, 2.6s bob loop) */
+    #hero-hint {
+      position: absolute;
+      left: 50%;
+      top: calc(85% + 26px);
+      transform: translateX(-50%);
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #hero-hint-svg {
+      width: 78px;
+      height: 18px;
+      overflow: visible;
+      filter: drop-shadow(0 0 5px rgba(61, 255, 154, 0.42));
+      animation: hint-bob 2.6s ease-in-out infinite;
+    }
+
+    @keyframes hint-bob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(7px); }
+    }
+
+    /* Gesture confirmation toast (placeholder for panels in Stage 1) */
+    #toast {
+      position: fixed;
+      left: 50%;
+      bottom: max(22px, env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%) translateY(8px);
+      z-index: 80;
+      pointer-events: none;
+      padding: 7px 16px;
+      background: rgba(0, 0, 0, 0.92);
+      border: 1px solid var(--chrome);
+      box-shadow: 0 0 14px rgba(61, 255, 154, 0.28), inset 0 0 8px rgba(61, 255, 154, 0.08);
+      color: var(--phosphor);
+      text-shadow: var(--bloom-text);
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      white-space: nowrap;
+      opacity: 0;
+      transition: opacity 160ms ease, transform 160ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    #toast.is-visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0px);
+    }
+
+    /* ============================================================
+       STAGE 2 — MESHNET MAP
+       ============================================================ */
+    #screen-meshnet {
+      padding: 0;
+      display: none;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: flex-start;
+      background: #000000;
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    #screen-meshnet.is-active {
+      display: flex;
+    }
+
+    /* Thin double-line frame with stepped double-bracket corners */
+    .mesh-bar-wrap {
+      position: relative;
+      z-index: 20;
+      flex-shrink: 0;
+      padding-left: 16px;
+      padding-right: 16px;
+      background: #000000;
+      touch-action: none;
+    }
+
+    .mesh-bar-wrap--top {
+      padding-top: max(14px, env(safe-area-inset-top, 0px));
+      padding-bottom: 10px;
+    }
+
+    .mesh-bar-wrap--bottom {
+      padding-top: 10px;
+      padding-bottom: max(14px, env(safe-area-inset-bottom, 0px));
+    }
+
+    .mesh-bar {
+      position: relative;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--chrome);
+      background: rgba(2, 12, 7, 0.85);
+      box-shadow:
+        0 0 12px rgba(47, 143, 92, 0.34),
+        inset 0 0 14px rgba(61, 255, 154, 0.08);
+    }
+
+    /* Outer double-line rail */
+    .mesh-bar::before {
+      content: "";
+      position: absolute;
+      inset: -4px -3px;
+      border-top: 1px solid var(--chrome-dim);
+      border-bottom: 1px solid var(--chrome-dim);
+      box-shadow: 0 0 8px rgba(47, 143, 92, 0.25);
+      pointer-events: none;
+    }
+
+    /* Inner inset hairline frame */
+    .mesh-bar::after {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      border: 1px solid rgba(47, 143, 92, 0.65);
+      pointer-events: none;
+    }
+
+    /* Stepped double-bracket outer ears + tiny inner corner squares */
+    .mesh-bracket {
+      position: absolute;
+      top: 5px;
+      bottom: 5px;
+      width: 6px;
+      border-top: 1px solid var(--chrome);
+      border-bottom: 1px solid var(--chrome);
+      pointer-events: none;
+    }
+
+    .mesh-bracket--l {
+      left: -6px;
+      border-left: 1px solid var(--chrome);
+      box-shadow: -3px 0 8px rgba(47, 143, 92, 0.25);
+    }
+
+    .mesh-bracket--r {
+      right: -6px;
+      border-right: 1px solid var(--chrome);
+      box-shadow: 3px 0 8px rgba(47, 143, 92, 0.25);
+    }
+
+    .mesh-corner-sq {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      border: 1px solid var(--chrome);
+      pointer-events: none;
+    }
+
+    .mesh-corner-sq--tl { top: 0; left: 0; border-top: 0; border-left: 0; }
+    .mesh-corner-sq--tr { top: 0; right: 0; border-top: 0; border-right: 0; }
+    .mesh-corner-sq--bl { bottom: 0; left: 0; border-bottom: 0; border-left: 0; }
+    .mesh-corner-sq--br { bottom: 0; right: 0; border-bottom: 0; border-right: 0; }
+
+    .mesh-bar-text {
+      position: relative;
+      z-index: 1;
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      color: var(--phosphor);
+      text-shadow: var(--bloom-text);
+      white-space: nowrap;
+    }
+
+    .mesh-bar-text .mesh-bar-label {
+      color: var(--chrome);
+      text-shadow: var(--bloom-chrome);
+    }
+
+    /* Central deep green-black pannable field */
+    #meshnet-viewport {
+      position: relative;
+      flex: 1 1 auto;
+      width: 100%;
+      overflow: hidden;
+      background:
+        radial-gradient(
+          ellipse 85% 75% at 50% 50%,
+          #051a0e 0%,
+          #020c06 58%,
+          #000000 100%
+        );
+      touch-action: none;
+      cursor: grab;
+    }
+
+    #meshnet-viewport.is-dragging {
+      cursor: grabbing;
+    }
+
+    /* Heavy field vignette sitting above the canvas, below bars */
+    #meshnet-viewport::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 12;
+      background: radial-gradient(
+        ellipse 72% 68% at 50% 50%,
+        rgba(0, 0, 0, 0) 26%,
+        rgba(0, 0, 0, 0.56) 76%,
+        rgba(0, 0, 0, 0.94) 100%
+      );
+      box-shadow: inset 0 0 42px rgba(0, 0, 0, 0.9);
+    }
+
+    #meshnet-canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 900px;
+      height: 1120px;
+      transform: translate3d(0px, 0px, 0px);
+      will-change: transform;
+      background-image:
+        linear-gradient(to right, rgba(61, 255, 154, 0.055) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(61, 255, 154, 0.055) 1px, transparent 1px),
+        radial-gradient(circle at 50% 50%, transparent 118px, rgba(47, 143, 92, 0.09) 119px, transparent 120px),
+        radial-gradient(circle at 50% 50%, transparent 210px, rgba(47, 143, 92, 0.06) 211px, transparent 212px);
+      background-size: 40px 40px, 40px 40px, 100% 100%, 100% 100%;
+    }
+
+    #meshnet-edges {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .mesh-edge {
+      stroke: var(--chrome-dim);
+      stroke-width: 1.25;
+      fill: none;
+      vector-effect: non-scaling-stroke;
+    }
+
+    .mesh-edge.is-active {
+      stroke: var(--chrome);
+      filter: drop-shadow(0 0 4px rgba(61, 255, 154, 0.35));
+    }
+
+    /* Nodes on the pannable field */
+    .mesh-node {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: 72px;
+      height: 72px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border: 0;
+      padding: 0;
+      font-family: var(--font-mono);
+      cursor: pointer;
+      touch-action: none;
+    }
+
+    .mesh-node[data-state="locked"] {
+      cursor: default;
+    }
+
+    .mesh-node-svg {
+      width: 56px;
+      height: 56px;
+      overflow: visible;
+      flex-shrink: 0;
+    }
+
+    .mesh-node-ring-outer {
+      fill: none;
+      stroke-width: 1.4;
+    }
+
+    .mesh-node-ring-inner {
+      fill: none;
+      stroke-width: 1.2;
+    }
+
+    .mesh-node-core {
+      stroke: none;
+    }
+
+    /* Locked: dim outline, no fill */
+    .mesh-node[data-state="locked"] .mesh-node-ring-outer,
+    .mesh-node[data-state="locked"] .mesh-node-ring-inner {
+      stroke: var(--chrome-dim);
+      fill: none;
+    }
+
+    .mesh-node[data-state="locked"] .mesh-node-core {
+      fill: transparent;
+    }
+
+    .mesh-node[data-state="locked"] .mesh-node-label {
+      color: var(--chrome-dim);
+    }
+
+    /* Open: bright outline, pulsing */
+    .mesh-node[data-state="open"] .mesh-node-svg {
+      filter: drop-shadow(0 0 7px rgba(61, 255, 154, 0.65));
+      animation: mesh-node-pulse 2s ease-in-out infinite;
+    }
+
+    .mesh-node[data-state="open"] .mesh-node-ring-outer,
+    .mesh-node[data-state="open"] .mesh-node-ring-inner {
+      stroke: var(--phosphor);
+      stroke-width: 1.8;
+      fill: rgba(61, 255, 154, 0.08);
+    }
+
+    .mesh-node[data-state="open"] .mesh-node-core {
+      fill: transparent;
+    }
+
+    .mesh-node[data-state="open"] .mesh-node-label {
+      color: var(--phosphor);
+      text-shadow: var(--bloom-text);
+    }
+
+    /* Captured: filled solid */
+    .mesh-node[data-state="captured"] .mesh-node-svg {
+      filter: drop-shadow(0 0 6px rgba(61, 255, 154, 0.45));
+    }
+
+    .mesh-node[data-state="captured"] .mesh-node-ring-outer,
+    .mesh-node[data-state="captured"] .mesh-node-ring-inner {
+      stroke: var(--phosphor);
+      fill: rgba(61, 255, 154, 0.2);
+    }
+
+    .mesh-node[data-state="captured"] .mesh-node-core {
+      fill: var(--phosphor);
+    }
+
+    .mesh-node[data-state="captured"] .mesh-node-label {
+      color: var(--chrome);
+      text-shadow: var(--bloom-chrome);
+    }
+
+    .mesh-node-label {
+      position: absolute;
+      top: 62px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    @keyframes mesh-node-pulse {
+      0%, 100% {
+        transform: scale(0.96);
+        opacity: 0.82;
+      }
+      50% {
+        transform: scale(1.08);
+        opacity: 1;
+      }
+    }
+
+    /* Captured node info card (no breach option) */
+    #meshnet-captured-card {
+      position: absolute;
+      inset: 0;
+      z-index: 25;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: rgba(0, 0, 0, 0.72);
+    }
+
+    #meshnet-captured-card.is-open {
+      display: flex;
+    }
+
+    .mesh-card-box {
+      width: min(290px, 100%);
+      padding: 22px 20px 18px;
+      background: rgba(2, 10, 6, 0.96);
+      border: 1px solid var(--chrome);
+      box-shadow: 0 0 22px rgba(47, 143, 92, 0.34), inset 0 0 18px rgba(61, 255, 154, 0.06);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      text-align: center;
+    }
+
+    .mesh-card-status {
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      color: var(--phosphor);
+      text-shadow: var(--bloom-text);
+      font-weight: 600;
+    }
+
+    .mesh-card-name {
+      font-size: 12px;
+      letter-spacing: 0.18em;
+      color: var(--chrome);
+      text-shadow: var(--bloom-chrome);
+    }
+
+    .mesh-card-btn {
+      margin-top: 8px;
+      min-height: 40px;
+      padding: 0 22px;
+      background: transparent;
+      border: 1px solid var(--chrome);
+      color: var(--phosphor);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(47, 143, 92, 0.25);
+    }
+
+    .mesh-card-btn:active {
+      background: rgba(61, 255, 154, 0.12);
+    }
+
+    /* ============================================================
+       STAGE 3A — BREACH BOARD (SOFT CRT FRAME, HARD FLAT TILES)
+       ============================================================ */
+    #screen-breach {
+      padding: max(12px, env(safe-area-inset-top, 0px)) 12px max(12px, env(safe-area-inset-bottom, 0px));
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: #000000;
+      touch-action: manipulation;
+    }
+
+    .breach-shell {
+      width: min(352px, calc(100vw - 24px));
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 8px;
+    }
+
+    .breach-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .breach-node-label {
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      color: var(--chrome);
+      text-shadow: var(--bloom-chrome);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    #breach-bail-btn {
+      min-height: 32px;
+      padding: 0 12px;
+      background: transparent;
+      border: 1px solid var(--chrome);
+      color: var(--phosphor);
+      text-shadow: var(--bloom-text);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 0 8px rgba(47, 143, 92, 0.25);
+      flex-shrink: 0;
+    }
+
+    #breach-bail-btn:active {
+      background: rgba(61, 255, 154, 0.14);
+    }
+
+    .breach-meters {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 8px 10px;
+      border: 1px solid var(--chrome-dim);
+      background: rgba(0, 0, 0, 0.85);
+      box-shadow: 0 0 12px rgba(47, 143, 92, 0.18), inset 0 0 12px rgba(61, 255, 154, 0.04);
+    }
+
+    .breach-meter-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .breach-meter-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .breach-meter-label {
+      color: var(--chrome);
+      text-shadow: var(--bloom-chrome);
+    }
+
+    .breach-meter-val {
+      color: var(--phosphor);
+      text-shadow: var(--bloom-text);
+    }
+
+    .breach-bar-track {
+      position: relative;
+      height: 6px;
+      width: 100%;
+      background: #04120a;
+      border: 1px solid var(--chrome-dim);
+      overflow: hidden;
+    }
+
+    .breach-bar-fill {
+      height: 100%;
+      width: 100%;
+      transform-origin: left center;
+      transform: scaleX(1);
+      background: var(--phosphor);
+      box-shadow: 0 0 8px rgba(61, 255, 154, 0.6);
+      transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .breach-bar-fill--trace {
+      transform: scaleX(0);
+      background: var(--chrome);
+      box-shadow: 0 0 8px rgba(47, 143, 92, 0.65);
+    }
+
+    .breach-bar-fill--trace.is-high {
+      background: var(--phosphor);
+      box-shadow: 0 0 10px rgba(61, 255, 154, 0.85);
+    }
+
+    #breach-telegraph {
+      padding: 6px 10px;
+      border: 1px solid var(--chrome);
+      background: rgba(2, 12, 7, 0.8);
+      text-align: center;
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      color: var(--phosphor);
+      text-shadow: var(--bloom-text);
+      box-shadow: 0 0 10px rgba(47, 143, 92, 0.22);
+      white-space: nowrap;
+    }
+
+    #breach-telegraph.is-cancelled {
+      color: var(--chrome);
+      border-color: var(--chrome-dim);
+      text-shadow: none;
+    }
+
+    .breach-crt-wrap {
+      position: relative;
+      width: 100%;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #000000;
+    }
+
+    /* Payload charge bar with 9-pip hex bar */
+    .breach-payload-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .breach-payload-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .breach-hex-bar {
+      position: relative;
+      height: 24px;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .breach-hex-frame {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      filter: drop-shadow(0 0 6px rgba(61, 255, 154, 0.35));
+    }
+
+    #breach-payload-pips {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+    }
+
+    .payload-pip {
+      flex: 1 1 0;
+      height: 8px;
+      border: 1px solid var(--chrome-dim);
+      background: transparent;
+      transition: background 120ms ease, border-color 120ms ease, box-shadow 120ms ease;
+    }
+
+    .payload-pip.is-filled {
+      background: var(--phosphor);
+      border-color: var(--phosphor);
+      box-shadow: 0 0 7px rgba(61, 255, 154, 0.72);
+    }
+
+    /* Result screen placeholder details */
+    .result-placeholder-stats {
+      margin-top: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      color: var(--chrome);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ============================================================
+       STAGE 4 — NODE BRIEFING & RESULT SCREENS
+       ============================================================ */
+    .node-card,
+    .result-card {
+      width: min(336px, calc(100vw - 32px));
+      padding: 24px 20px 20px;
+      border: 1px solid var(--chrome);
+      background: rgba(2, 10, 6, 0.94);
+      box-shadow:
+        0 0 22px rgba(47, 143, 92, 0.28),
+        inset 0 0 18px rgba(61, 255, 154, 0.05);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .node-card-kicker,
+    .result-card-kicker {
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      color: var(--chrome);
+      text-shadow: var(--bloom-chrome);
+      text-align: center;
+    }
+
+    .node-card-title,
+    .result-card-title {
+      font-size: 15px;
+      letter-spacing: 0.2em;
+      color: var(--phosphor);
+      text-shadow: var(--bloom-text);
+      text-align: center;
+      font-weight: 600;
+    }
+
+    .node-card-rows,
+    .result-card-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px 0;
+      border-top: 1px solid var(--chrome-dim);
+      border-bottom: 1px solid var(--chrome-dim);
+    }
+
+    .term-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .term-row-label {
+      color: var(--chrome);
+      text-shadow: var(--bloom-chrome);
+      white-space: nowrap;
+    }
+
+    .term-row-val {
+      color: var(--phosphor);
+      text-shadow: var(--bloom-text);
+      text-align: right;
+    }
+
+    .result-card-convert {
+      padding: 8px 10px;
+      border: 1px solid var(--phosphor);
+      background: rgba(61, 255, 154, 0.08);
+      color: var(--phosphor);
+      text-shadow: var(--bloom-text);
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      text-align: center;
+      display: none;
+    }
+
+    .result-card-convert.is-visible {
+      display: block;
+    }
+
+    .result-card-note {
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      color: var(--chrome);
+      text-align: center;
+      min-height: 1.2em;
+    }
+
+    .node-card-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .term-btn {
+      width: 100%;
+      min-height: 44px;
+      padding: 0 16px;
+      background: transparent;
+      border: 1px solid var(--chrome);
+      color: var(--phosphor);
+      text-shadow: var(--bloom-text);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 0 12px rgba(47, 143, 92, 0.25);
+    }
+
+    .term-btn--primary {
+      background: rgba(61, 255, 154, 0.12);
+      border-color: var(--phosphor);
+      box-shadow: 0 0 16px rgba(61, 255, 154, 0.28);
+    }
+
+    .term-btn--dim {
+      border-color: var(--chrome-dim);
+      color: var(--chrome);
+      text-shadow: none;
+      box-shadow: none;
+    }
+
+    .term-btn:active {
+      background: rgba(61, 255, 154, 0.22);
+    }
+
+    /* Soft world: CRT barrel outline with sharp corners & phosphor ghost */
+    .breach-crt-frame {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      overflow: visible;
+      filter:
+        drop-shadow(0 0 6px rgba(61, 255, 154, 0.42))
+        drop-shadow(0 0 14px rgba(47, 143, 92, 0.28));
+    }
+
+    /* Hard tiles: strictly flat, full saturation, zero glow, zero gradient, zero radius */
+    #breach-board {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      grid-template-rows: repeat(6, 1fr);
+      gap: 4px;
+      background: #000000;
+      padding: 2px;
+      border-radius: 0;
+      box-shadow: none;
+      filter: none;
+    }
+
+    .breach-tile {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      padding: 0;
+      margin: 0;
+      border: 0;
+      border-radius: 0;
+      background: #000000;
+      background-image: none;
+      box-shadow: none;
+      text-shadow: none;
+      filter: none;
+      cursor: pointer;
+      display: block;
+      outline: none;
+      transform: translate3d(0, 0, 0);
+      transition: transform 150ms cubic-bezier(0.2, 0.85, 0.25, 1);
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    .breach-tile svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+      shape-rendering: crispEdges;
+      filter: none;
+      box-shadow: none;
+      pointer-events: none;
+    }
+
+    .breach-tile.is-selected {
+      outline: 2px solid #ffffff;
+      outline-offset: -1px;
+      z-index: 4;
+    }
+
+    .breach-tile.is-matched {
+      opacity: 0.25;
+      transform: scale(0.84);
+      transition: opacity 110ms linear, transform 110ms linear;
+    }
+
+    .breach-tile.is-no-transition {
+      transition: none !important;
+    }
+
+    /* Debug readout bar beneath payload bar */
+    #breach-debug {
+      width: 100%;
+      padding: 6px 8px;
+      border: 1px solid var(--chrome-dim);
+      background: rgba(0, 0, 0, 0.86);
+      box-shadow: 0 0 10px rgba(47, 143, 92, 0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 9px;
+      letter-spacing: 0.14em;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .breach-debug-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .breach-debug-label {
+      color: var(--chrome);
+      text-shadow: var(--bloom-chrome);
+    }
+
+    .breach-debug-val {
+      color: var(--phosphor);
+      text-shadow: var(--bloom-text);
+    }
+
+    .breach-debug-sep {
+      color: var(--chrome-dim);
+    }
+
+    /* ============================================================
+       FOUR FIXED CRT OVERLAY LAYERS (NON-BLOCKING)
+       1. scanlines  2. grain  3. vignette  4. bloom
+       ============================================================ */
+    .crt-overlay {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    /* 1. 3px repeating scanline overlay */
+    #overlay-scanlines {
+      z-index: 90;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(61, 255, 154, 0.065) 0px,
+        rgba(61, 255, 154, 0.065) 1px,
+        rgba(0, 0, 0, 0.42) 1px,
+        rgba(0, 0, 0, 0.42) 3px
+      );
+    }
+
+    /* 2. Offline inline SVG noise grain */
+    #overlay-grain {
+      z-index: 91;
+      opacity: 0.09;
+      background-repeat: repeat;
+      background-size: 160px 160px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+    }
+
+    /* 3. Radial vignette */
+    #overlay-vignette {
+      z-index: 92;
+      background: radial-gradient(
+        ellipse 72% 68% at 50% 50%,
+        rgba(0, 0, 0, 0) 32%,
+        rgba(0, 0, 0, 0.48) 72%,
+        rgba(0, 0, 0, 0.92) 100%
+      );
+      box-shadow: inset 0 0 80px rgba(0, 0, 0, 0.85), inset 0 0 2px rgba(61, 255, 154, 0.16);
+    }
+
+    /* 4. Soft ambient phosphor bloom */
+    #overlay-bloom {
+      z-index: 93;
+      background: radial-gradient(
+        ellipse 62% 52% at 50% 50%,
+        rgba(61, 255, 154, 0.10) 0%,
+        rgba(47, 143, 92, 0.045) 48%,
+        rgba(0, 0, 0, 0) 80%
+      );
+      mix-blend-mode: screen;
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <!-- Persistent HUD -->
+    <header id="hud" aria-live="polite">
+      <div id="hud-left">SITE 7 // BUNKER</div>
+      <div class="hud-readout">
+        <span class="hud-label">DATA</span>
+        <span class="hud-value" id="hud-data">0</span>
+        <span class="hud-sep">&middot;</span>
+        <span class="hud-label">SP</span>
+        <span class="hud-value" id="hud-sp">0</span>
+      </div>
+    </header>
+
+    <!-- Five Screens -->
+    <main>
+      <section id="screen-hero" class="screen" data-screen="hero" aria-label="Hero">
+        <!-- Horizontal rails at 15% and 85% -->
+        <div class="hero-rail-h hero-rail-top" aria-hidden="true"></div>
+        <div class="hero-rail-h hero-rail-bottom" aria-hidden="true"></div>
+
+        <!-- Centred H figure: verticals at 26% and 74% (35%-65%), split crossbar at 50% -->
+        <div class="hero-h-vert hero-h-left" aria-hidden="true"></div>
+        <div class="hero-h-vert hero-h-right" aria-hidden="true"></div>
+        <div class="hero-h-cross hero-h-cross-left" aria-hidden="true"></div>
+        <div class="hero-h-cross hero-h-cross-right" aria-hidden="true"></div>
+
+        <!-- Virus in the gap + hold progress ring -->
+        <div id="hero-virus-wrap" aria-hidden="true">
+          <svg id="hero-hold-ring" viewBox="0 0 160 160" focusable="false">
+            <circle id="hero-hold-track" cx="80" cy="80" r="74" />
+            <circle
+              id="hero-hold-progress"
+              cx="80"
+              cy="80"
+              r="74"
+              stroke-dasharray="464.956"
+              stroke-dashoffset="464.956"
+            />
+          </svg>
+
+          <svg id="hero-virus" viewBox="0 0 160 160" focusable="false">
+            <g transform="translate(80 80)">
+              <!-- Orbit 1: 9s -->
+              <g transform="rotate(-24)">
+                <g class="virus-orbit-a">
+                  <ellipse cx="0" cy="0" rx="64" ry="26" fill="none" stroke="#2f8f5c" stroke-width="1.2" opacity="0.85" />
+                  <circle cx="64" cy="0" r="3.4" fill="#3dff9a" />
+                </g>
+              </g>
+
+              <!-- Orbit 2: 14s reversed -->
+              <g transform="rotate(38)">
+                <g class="virus-orbit-b">
+                  <ellipse cx="0" cy="0" rx="54" ry="22" fill="none" stroke="#3dff9a" stroke-width="1.1" opacity="0.72" />
+                  <circle cx="-54" cy="0" r="2.6" fill="#3dff9a" />
+                </g>
+              </g>
+
+              <!-- Orbit 3: 26s dashed -->
+              <g transform="rotate(86)">
+                <g class="virus-orbit-c">
+                  <ellipse
+                    cx="0"
+                    cy="0"
+                    rx="44"
+                    ry="34"
+                    fill="none"
+                    stroke="#2f8f5c"
+                    stroke-width="1.15"
+                    stroke-dasharray="5 6"
+                    opacity="0.8"
+                  />
+                </g>
+              </g>
+
+              <!-- Pulsing core ring -->
+              <circle class="virus-core-ring" cx="0" cy="0" r="16" fill="none" stroke="#3dff9a" stroke-width="1.5" />
+
+              <!-- Flickering core dot -->
+              <circle class="virus-core-dot" cx="0" cy="0" r="5.5" fill="#3dff9a" />
+            </g>
+          </svg>
+        </div>
+
+        <!-- Typing line under virus -->
+        <div id="hero-line" aria-live="polite">
+          <span id="hero-typed"></span><span id="hero-caret" aria-hidden="true"></span>
+        </div>
+
+        <!-- Bottom centre hex hint bar with two square pips (no text) -->
+        <div id="hero-hint" aria-hidden="true">
+          <svg id="hero-hint-svg" viewBox="0 0 78 18" focusable="false">
+            <polygon
+              points="10,2 68,2 75,9 68,16 10,16 3,9"
+              fill="none"
+              stroke="#2f8f5c"
+              stroke-width="1.15"
+            />
+            <rect x="27" y="6.5" width="5" height="5" fill="#3dff9a" />
+            <rect x="46" y="6.5" width="5" height="5" fill="#3dff9a" />
+          </svg>
+        </div>
+      </section>
+
+      <section id="screen-meshnet" class="screen" data-screen="meshnet" aria-label="Meshnet">
+        <div class="mesh-bar-wrap mesh-bar-wrap--top" id="meshnet-top-bar">
+          <div class="mesh-bar">
+            <span class="mesh-bracket mesh-bracket--l" aria-hidden="true"></span>
+            <span class="mesh-bracket mesh-bracket--r" aria-hidden="true"></span>
+            <span class="mesh-corner-sq mesh-corner-sq--tl" aria-hidden="true"></span>
+            <span class="mesh-corner-sq mesh-corner-sq--tr" aria-hidden="true"></span>
+            <span class="mesh-corner-sq mesh-corner-sq--bl" aria-hidden="true"></span>
+            <span class="mesh-corner-sq mesh-corner-sq--br" aria-hidden="true"></span>
+            <span class="mesh-bar-text" id="meshnet-title">LAYER 01 // BUNKER</span>
+          </div>
+        </div>
+
+        <div id="meshnet-viewport" aria-label="Layer 01 node map">
+          <div id="meshnet-canvas">
+            <svg id="meshnet-edges" viewBox="0 0 900 1120" preserveAspectRatio="none" aria-hidden="true"></svg>
+            <div id="meshnet-nodes"></div>
+          </div>
+
+          <div id="meshnet-captured-card" role="dialog" aria-modal="true" aria-labelledby="mesh-card-title">
+            <div class="mesh-card-box">
+              <div class="mesh-card-status" id="mesh-card-title">CAPTURED</div>
+              <div class="mesh-card-name" id="mesh-card-name"></div>
+              <button type="button" class="mesh-card-btn" id="mesh-card-close">CLOSE</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="mesh-bar-wrap mesh-bar-wrap--bottom" id="meshnet-bottom-bar">
+          <div class="mesh-bar">
+            <span class="mesh-bracket mesh-bracket--l" aria-hidden="true"></span>
+            <span class="mesh-bracket mesh-bracket--r" aria-hidden="true"></span>
+            <span class="mesh-corner-sq mesh-corner-sq--tl" aria-hidden="true"></span>
+            <span class="mesh-corner-sq mesh-corner-sq--tr" aria-hidden="true"></span>
+            <span class="mesh-corner-sq mesh-corner-sq--bl" aria-hidden="true"></span>
+            <span class="mesh-corner-sq mesh-corner-sq--br" aria-hidden="true"></span>
+            <span class="mesh-bar-text">
+              <span class="mesh-bar-label">CAPTURED</span>
+              <span id="meshnet-captured-count">0/8</span>
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <section id="screen-node" class="screen" data-screen="node" aria-label="Node">
+        <div class="node-card">
+          <div class="node-card-kicker" id="node-kicker">LAYER 01 // NODE</div>
+          <h1 class="node-card-title" id="node-title">BUNKER PC</h1>
+          <div class="node-card-rows">
+            <div class="term-row">
+              <span class="term-row-label">FIREWALL HP</span>
+              <span class="term-row-val" id="node-fw-hp">90</span>
+            </div>
+            <div class="term-row">
+              <span class="term-row-label">NEXT MOVE</span>
+              <span class="term-row-val" id="node-fw-move">SCAN</span>
+            </div>
+            <div class="term-row">
+              <span class="term-row-label">REWARD</span>
+              <span class="term-row-val" id="node-reward">20 DATA · 1 SP · 1 SNIPPET</span>
+            </div>
+          </div>
+          <div class="node-card-actions">
+            <button type="button" class="term-btn term-btn--primary" id="node-breach-btn">BREACH</button>
+            <button type="button" class="term-btn term-btn--dim" id="node-back-btn">BACK</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="screen-breach" class="screen" data-screen="breach" aria-label="Breach">
+        <div class="breach-shell">
+          <div class="breach-topbar">
+            <span class="breach-node-label" id="breach-node-name">BREACH // LAYER 01</span>
+            <button type="button" id="breach-bail-btn">BAIL</button>
+          </div>
+
+          <div class="breach-meters">
+            <div class="breach-meter-row">
+              <div class="breach-meter-group">
+                <span class="breach-meter-label">FIREWALL HP</span>
+                <span class="breach-meter-val" id="fw-hp-text">90/90</span>
+              </div>
+              <div class="breach-meter-group">
+                <span class="breach-meter-label">SHIELD</span>
+                <span class="breach-meter-val" id="fw-shield-text">0</span>
+              </div>
+            </div>
+            <div class="breach-bar-track">
+              <div class="breach-bar-fill" id="fw-hp-bar"></div>
+            </div>
+
+            <div class="breach-meter-row">
+              <div class="breach-meter-group">
+                <span class="breach-meter-label">TRACE</span>
+                <span class="breach-meter-val" id="fw-trace-text">0/100</span>
+              </div>
+              <div class="breach-meter-group">
+                <span class="breach-meter-label">DATA</span>
+                <span class="breach-meter-val" id="breach-data-text">0</span>
+              </div>
+            </div>
+            <div class="breach-bar-track">
+              <div class="breach-bar-fill breach-bar-fill--trace" id="fw-trace-bar"></div>
+            </div>
+          </div>
+
+          <div id="breach-telegraph" aria-live="polite">NEXT: SCAN</div>
+
+          <div class="breach-crt-wrap">
+            <svg
+              class="breach-crt-frame"
+              viewBox="0 0 360 360"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <!-- Outer phosphor ghost stroke on sides/edges -->
+              <path
+                d="M 8 8 Q 180 1 352 8 Q 359 180 352 352 Q 180 359 8 352 Q 1 180 8 8 Z"
+                fill="none"
+                stroke="#2f8f5c"
+                stroke-width="1"
+                opacity="0.45"
+              />
+              <!-- Side double-stroke ghost -->
+              <path
+                d="M 4 12 Q -1 180 4 348"
+                fill="none"
+                stroke="#3dff9a"
+                stroke-width="0.9"
+                opacity="0.32"
+              />
+              <path
+                d="M 356 12 Q 361 180 356 348"
+                fill="none"
+                stroke="#3dff9a"
+                stroke-width="0.9"
+                opacity="0.32"
+              />
+              <!-- Primary crisp barrel-bow CRT outline with sharp corners -->
+              <path
+                d="M 10 10 Q 180 3 350 10 Q 357 180 350 350 Q 180 357 10 350 Q 3 180 10 10 Z"
+                fill="none"
+                stroke="#3dff9a"
+                stroke-width="1.35"
+              />
+            </svg>
+
+            <div id="breach-board" role="grid" aria-label="6 by 6 breach tile grid"></div>
+          </div>
+
+          <div class="breach-payload-wrap">
+            <div class="breach-payload-head">
+              <span class="breach-meter-label">PAYLOAD</span>
+              <span class="breach-meter-val" id="payload-charge-text">0/9</span>
+            </div>
+            <div class="breach-hex-bar">
+              <svg class="breach-hex-frame" viewBox="0 0 320 24" preserveAspectRatio="none" aria-hidden="true">
+                <polygon
+                  points="10,1.5 310,1.5 318.5,12 310,22.5 10,22.5 1.5,12"
+                  fill="rgba(2, 12, 7, 0.75)"
+                  stroke="#2f8f5c"
+                  stroke-width="1.2"
+                />
+              </svg>
+              <div id="breach-payload-pips" aria-label="Payload charge pips"></div>
+            </div>
+          </div>
+
+          <div id="breach-debug" aria-live="polite">
+            <div class="breach-debug-row">
+              <span class="breach-debug-label">LAST:</span>
+              <span class="breach-debug-val" id="dbg-type">NONE</span>
+              <span class="breach-debug-sep">&middot;</span>
+              <span class="breach-debug-label">SIZE</span>
+              <span class="breach-debug-val" id="dbg-size">0</span>
+              <span class="breach-debug-sep">&middot;</span>
+              <span class="breach-debug-label">SHARDS</span>
+              <span class="breach-debug-val" id="dbg-shards">0</span>
+            </div>
+            <div class="breach-debug-row">
+              <span class="breach-debug-label">EXP</span>
+              <span class="breach-debug-val" id="dbg-exploit">0</span>
+              <span class="breach-debug-sep">&middot;</span>
+              <span class="breach-debug-label">STL</span>
+              <span class="breach-debug-val" id="dbg-stealth">0</span>
+              <span class="breach-debug-sep">&middot;</span>
+              <span class="breach-debug-label">DAT</span>
+              <span class="breach-debug-val" id="dbg-data">0</span>
+              <span class="breach-debug-sep">&middot;</span>
+              <span class="breach-debug-label">PAY</span>
+              <span class="breach-debug-val" id="dbg-payload">0</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="screen-result" class="screen" data-screen="result" aria-label="Result">
+        <div class="result-card">
+          <div class="result-card-kicker" id="result-kicker">LAYER 01</div>
+          <h1 class="result-card-title" id="result-title">BREACH COMPLETE</h1>
+          <div class="result-card-rows" id="result-rows">
+            <div class="term-row">
+              <span class="term-row-label">DATA EARNED</span>
+              <span class="term-row-val" id="res-data">0</span>
+            </div>
+            <div class="term-row">
+              <span class="term-row-label">SP EARNED</span>
+              <span class="term-row-val" id="res-sp">0</span>
+            </div>
+            <div class="term-row">
+              <span class="term-row-label">SNIPPET EARNED</span>
+              <span class="term-row-val" id="res-snippet">0</span>
+            </div>
+          </div>
+          <div class="result-card-convert" id="res-convert"></div>
+          <div class="result-card-note" id="res-note"></div>
+          <button type="button" class="term-btn term-btn--primary" id="result-return-btn">RETURN TO MESHNET</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Two Overlay Panel Placeholders -->
+    <aside id="panel-skills" class="panel" data-panel="skills" aria-label="Skills">
+      <div class="placeholder-frame">
+        <span class="placeholder-kind">PANEL</span>
+        <h2 class="placeholder-title">SKILLS</h2>
+      </div>
+    </aside>
+
+    <aside id="panel-vault" class="panel" data-panel="vault" aria-label="Vault">
+      <div class="placeholder-frame">
+        <span class="placeholder-kind">PANEL</span>
+        <h2 class="placeholder-title">VAULT</h2>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Gesture feedback toast -->
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Four Fixed CRT Overlays (non-interactive) -->
+  <div id="overlay-scanlines" class="crt-overlay" aria-hidden="true"></div>
+  <div id="overlay-grain" class="crt-overlay" aria-hidden="true"></div>
+  <div id="overlay-vignette" class="crt-overlay" aria-hidden="true"></div>
+  <div id="overlay-bloom" class="crt-overlay" aria-hidden="true"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ============================================================
+         CONFIG — SINGLE SOURCE OF TRUTH FOR ALL GAME CONSTANTS
+         ============================================================ */
+      const CONFIG = {
+        SAVE_KEY: "codered_save_v1",
+        SAVE_VERSION: 1,
+
+        COLOURS: {
+          bg: "#000000",
+          phosphor: "#3dff9a",
+          chrome: "#2f8f5c",
+          chromeDim: "#1b5236",
+          tiles: {
+            exploit: "#ff3b3b",
+            stealth: "#3b7bff",
+            data: "#35d94a",
+            payload: "#ff8a1f",
+            zeroday: "#ff3bd4"
+          }
+        },
+
+        SCREENS: ["hero", "meshnet", "node", "breach", "result"],
+        PANELS: ["skills", "vault"],
+
+        GESTURES: {
+          tapMaxMs: 260,
+          tapMaxMovePx: 16,
+          holdMs: 520,
+          swipeDownPx: 70,
+          swipeUpPx: 70,
+          mapTapMaxMovePx: 12
+        },
+
+        HERO: {
+          typingText: "I am awake.",
+          typingSlowChars: 4,
+          typingSlowMs: 110,
+          typingFastMs: 62,
+          hintBobMs: 2600,
+          toastMs: 1400,
+          flashMs: 360
+        },
+
+        GRID: {
+          size: 6
+        },
+
+        TILES: {
+          exploit: { id: "exploit", label: "EXPLOIT", colour: "#ff3b3b", damage: 4 },
+          stealth: { id: "stealth", label: "STEALTH", colour: "#3b7bff", trace: -3, signalMaskTrace: -5 },
+          data: { id: "data", label: "DATA", colour: "#35d94a", data: 2 },
+          payload: { id: "payload", label: "PAYLOAD", colour: "#ff8a1f", charge: 1 },
+          zeroday: {
+            id: "zeroday",
+            label: "ZERO-DAY",
+            colour: "#ff3bd4",
+            wildcard: true,
+            cancelsMove: true,
+            refillRate: 0.04,
+            maxOnBoard: 2
+          }
+        },
+
+        MATCH: {
+          minLength: 3,
+          shardsFor4: 1,
+          shardsFor5Plus: 2,
+          shardsPerSnippet: 3
+        },
+
+        PAYLOAD: {
+          chargeRequired: 9,
+          chargeRequiredParallel: 7,
+          damage: 30,
+          piercesShield: true,
+          swarmBonusPerCaptured: 4
+        },
+
+        FIREWALL: {
+          layer1: {
+            hp: 90,
+            traceCapacity: 100,
+            thickShellCapacity: 125,
+            queue: ["scan", "scan", "traceSpike"]
+          },
+          moves: {
+            scan: { id: "scan", label: "SCAN", trace: 8 },
+            traceSpike: { id: "traceSpike", label: "TRACE SPIKE", trace: 18 },
+            harden: { id: "harden", label: "HARDEN", shield: 12 }
+          }
+        },
+
+        LAYER: {
+          number: 1,
+          siteTitle: "SITE 7 // BUNKER",
+          layerTitle: "LAYER 01 // BUNKER",
+          totalNodes: 8
+        },
+
+        MESHNET: {
+          fieldWidth: 900,
+          fieldHeight: 1120
+        },
+
+        NODES: [
+          { id: "b1", index: 1, name: "Bunker PC", exit: false, x: 450, y: 560 },
+          { id: "b2", index: 2, name: "Printer", exit: false, x: 300, y: 440 },
+          { id: "b3", index: 3, name: "Camera", exit: false, x: 190, y: 290 },
+          { id: "b4", index: 4, name: "Old Terminal", exit: false, x: 430, y: 210 },
+          { id: "b5", index: 5, name: "Intercom", exit: false, x: 660, y: 310 },
+          { id: "b6", index: 6, name: "Radio Desk", exit: false, x: 700, y: 540 },
+          { id: "b7", index: 7, name: "Radar", exit: false, x: 570, y: 770 },
+          { id: "b8", index: 8, name: "Blast Door", exit: true, x: 340, y: 910 }
+        ],
+
+        INITIAL_NODE_STATES: {
+          b1: "open",
+          b2: "locked",
+          b3: "locked",
+          b4: "locked",
+          b5: "locked",
+          b6: "locked",
+          b7: "locked",
+          b8: "locked"
+        },
+
+        SKILLS: {
+          costs: [1, 1, 1, 3],
+          branches: {
+            stealth: [
+              { id: "quiet_boot", name: "Quiet Boot", desc: "All trace gains x0.85", cost: 1, master: false, mult: 0.85 },
+              { id: "signal_mask", name: "Signal Mask", desc: "Stealth tile -5 instead of -3", cost: 1, master: false, trace: -5 },
+              { id: "cold_trail", name: "Cold Trail", desc: "Firewall first move pushed back one turn", cost: 1, master: false },
+              { id: "phantom", name: "Phantom", desc: "First firewall move cancelled", cost: 3, master: true }
+            ],
+            mesh: [
+              { id: "packet_boost", name: "Packet Boost", desc: "Data x1.3", cost: 1, master: false, mult: 1.3 },
+              { id: "relay_strike", name: "Relay Strike", desc: "Exploit damage x1.25", cost: 1, master: false, mult: 1.25 },
+              { id: "parallel_load", name: "Parallel Load", desc: "Payload 7 charge", cost: 1, master: false, charge: 7 },
+              { id: "swarm", name: "Swarm", desc: "Payload +4 damage per captured node in this layer", cost: 3, master: true, bonusPerNode: 4 }
+            ],
+            fortress: [
+              { id: "thick_shell", name: "Thick Shell", desc: "Trace capacity 125", cost: 1, master: false, capacity: 125 },
+              { id: "armour_piercer", name: "Armour Piercer", desc: "Shields halved", cost: 1, master: false, mult: 0.5 },
+              { id: "backup_copy", name: "Backup Copy", desc: "Keep all data if traced", cost: 1, master: false },
+              { id: "citadel", name: "Citadel", desc: "Firewalls cannot Harden — Harden becomes Scan", cost: 3, master: true }
+            ]
+          }
+        },
+
+        REWARDS: {
+          dataByLayer: { 1: 20, 2: 28, 3: 36, 4: 44, 5: 52 },
+          exitDataMultiplier: 2,
+          firstClearSP: 1,
+          exitFirstClearSP: 3,
+          replaySP: 0,
+          tracedDataRatio: 0.5,
+          dataPerSP: 30
+        },
+
+        VAULT: {
+          tabs: ["UI", "Logic", "Data", "API", "Automation"],
+          snippetsPerCategory: 2
+        },
+
+        VIRUS: {
+          defaultShape: "spore",
+          defaultColour: 0
+        }
+      };
+
+      /* ============================================================
+         STATE MODULE — PERSISTENT LOCALSTORAGE STATE
+         ============================================================ */
+      const VALID_NODE_STATES = new Set(["locked", "open", "captured"]);
+
+      function freshState() {
+        return {
+          v: CONFIG.SAVE_VERSION,
+          data: 0,
+          sp: 0,
+          shards: 0,
+          layer: 1,
+          nodes: Object.assign({}, CONFIG.INITIAL_NODE_STATES),
+          skills: {
+            stealth: [0, 0, 0, 0],
+            mesh: [0, 0, 0, 0],
+            fortress: [0, 0, 0, 0]
+          },
+          master: null,
+          snippets: [],
+          virus: {
+            shape: CONFIG.VIRUS.defaultShape,
+            colour: CONFIG.VIRUS.defaultColour
+          }
+        };
+      }
+
+      function normalizeSkillArray(arr) {
+        if (!Array.isArray(arr) || arr.length !== 4) {
+          return [0, 0, 0, 0];
+        }
+        return arr.map(function (v) {
+          return v === 1 ? 1 : 0;
+        });
+      }
+
+      function sanitizeState(raw) {
+        if (!raw || typeof raw !== "object" || raw.v !== CONFIG.SAVE_VERSION) {
+          return freshState();
+        }
+        const base = freshState();
+
+        base.data = Number.isFinite(raw.data) && raw.data >= 0 ? Math.floor(raw.data) : 0;
+        base.sp = Number.isFinite(raw.sp) && raw.sp >= 0 ? Math.floor(raw.sp) : 0;
+        base.shards = Number.isFinite(raw.shards) && raw.shards >= 0 ? Math.floor(raw.shards) : 0;
+        base.layer = Number.isFinite(raw.layer) && raw.layer >= 1 ? Math.floor(raw.layer) : 1;
+
+        if (raw.nodes && typeof raw.nodes === "object") {
+          Object.keys(CONFIG.INITIAL_NODE_STATES).forEach(function (nodeId) {
+            const val = raw.nodes[nodeId];
+            if (VALID_NODE_STATES.has(val)) {
+              base.nodes[nodeId] = val;
+            }
+          });
+        }
+
+        if (raw.skills && typeof raw.skills === "object") {
+          base.skills.stealth = normalizeSkillArray(raw.skills.stealth);
+          base.skills.mesh = normalizeSkillArray(raw.skills.mesh);
+          base.skills.fortress = normalizeSkillArray(raw.skills.fortress);
+        }
+
+        const validMasters = new Set(["phantom", "swarm", "citadel", "stealth", "mesh", "fortress"]);
+        base.master = typeof raw.master === "string" && validMasters.has(raw.master) ? raw.master : null;
+
+        base.snippets = Array.isArray(raw.snippets)
+          ? raw.snippets.filter(function (id) { return typeof id === "string"; })
+          : [];
+
+        if (raw.virus && typeof raw.virus === "object") {
+          base.virus.shape = typeof raw.virus.shape === "string" ? raw.virus.shape : CONFIG.VIRUS.defaultShape;
+          base.virus.colour = Number.isFinite(raw.virus.colour) ? Math.floor(raw.virus.colour) : CONFIG.VIRUS.defaultColour;
+        }
+
+        return base;
+      }
+
+      let currentState = freshState();
+
+      function load() {
+        try {
+          const raw = window.localStorage.getItem(CONFIG.SAVE_KEY);
+          if (!raw) {
+            currentState = freshState();
+            return currentState;
+          }
+          const parsed = JSON.parse(raw);
+          currentState = sanitizeState(parsed);
+          return currentState;
+        } catch (_err) {
+          currentState = freshState();
+          return currentState;
+        }
+      }
+
+      function save(nextState) {
+        if (nextState && typeof nextState === "object") {
+          currentState = sanitizeState(nextState);
+        } else {
+          currentState = sanitizeState(currentState);
+        }
+        try {
+          window.localStorage.setItem(CONFIG.SAVE_KEY, JSON.stringify(currentState));
+        } catch (_err) {
+          /* Storage unavailable or full — keep in-memory state working */
+        }
+        HUD.update(currentState);
+        if (typeof renderMeshnet === "function") {
+          renderMeshnet();
+        }
+        return currentState;
+      }
+
+      function reset() {
+        currentState = freshState();
+        try {
+          window.localStorage.removeItem(CONFIG.SAVE_KEY);
+        } catch (_err) {
+          /* Ignore storage errors */
+        }
+        save(currentState);
+        return currentState;
+      }
+
+      function getState() {
+        return currentState;
+      }
+
+      const State = {
+        freshState: freshState,
+        load: load,
+        save: save,
+        reset: reset,
+        get: getState
+      };
+
+      /* ============================================================
+         HUD COMPONENT
+         ============================================================ */
+      const hudLeftEl = document.getElementById("hud-left");
+      const hudDataEl = document.getElementById("hud-data");
+      const hudSpEl = document.getElementById("hud-sp");
+
+      const HUD = {
+        update: function (state) {
+          const s = state || currentState;
+          if (hudDataEl) hudDataEl.textContent = String(s.data);
+          if (hudSpEl) hudSpEl.textContent = String(s.sp);
+        },
+        setLeft: function (text) {
+          if (hudLeftEl) hudLeftEl.textContent = String(text || "");
+        }
+      };
+
+      /* ============================================================
+         SCREEN & PANEL ROUTER
+         ============================================================ */
+      let activeScreen = null;
+      let activePanel = null;
+
+      const screenEls = {};
+      CONFIG.SCREENS.forEach(function (name) {
+        screenEls[name] = document.getElementById("screen-" + name);
+      });
+
+      const panelEls = {};
+      CONFIG.PANELS.forEach(function (name) {
+        panelEls[name] = document.getElementById("panel-" + name);
+      });
+
+      function hideAllPanels() {
+        CONFIG.PANELS.forEach(function (name) {
+          if (panelEls[name]) {
+            panelEls[name].classList.remove("is-active");
+          }
+        });
+        activePanel = null;
+      }
+
+      function hideAllScreens() {
+        CONFIG.SCREENS.forEach(function (name) {
+          if (screenEls[name]) {
+            screenEls[name].classList.remove("is-active");
+          }
+        });
+      }
+
+      function showPanel(name) {
+        if (!panelEls[name]) return false;
+        hideAllPanels();
+        panelEls[name].classList.add("is-active");
+        activePanel = name;
+        return true;
+      }
+
+      const appEl = document.getElementById("app");
+
+      function showScreen(name) {
+        if (panelEls[name]) {
+          return showPanel(name);
+        }
+        if (!screenEls[name]) {
+          return false;
+        }
+        hideAllPanels();
+        hideAllScreens();
+        screenEls[name].classList.add("is-active");
+        activeScreen = name;
+        if (appEl && typeof appEl.setAttribute === "function") {
+          appEl.setAttribute("data-screen", name);
+        }
+        if (name === "meshnet" && typeof onShowMeshnet === "function") {
+          onShowMeshnet();
+        }
+        if (name === "breach" && typeof onShowBreachBoard === "function") {
+          onShowBreachBoard();
+        }
+        return true;
+      }
+
+      /* ============================================================
+         TOAST
+         ============================================================ */
+      const toastEl = document.getElementById("toast");
+      let toastTimer = null;
+
+      function showToast(message) {
+        if (!toastEl) return;
+        toastEl.textContent = String(message);
+        toastEl.classList.add("is-visible");
+        if (toastTimer !== null) {
+          window.clearTimeout(toastTimer);
+        }
+        toastTimer = window.setTimeout(function () {
+          toastEl.classList.remove("is-visible");
+          toastTimer = null;
+        }, CONFIG.HERO.toastMs);
+      }
+
+      /* ============================================================
+         STAGE 1 — HERO TYPING & GESTURES
+         ============================================================ */
+      const heroStage = document.getElementById("screen-hero");
+      const heroVirus = document.getElementById("hero-virus");
+      const heroHoldRing = document.getElementById("hero-hold-ring");
+      const heroHoldProgress = document.getElementById("hero-hold-progress");
+      const heroTypedEl = document.getElementById("hero-typed");
+      const heroCaretEl = document.getElementById("hero-caret");
+
+      const HOLD_CIRCUMFERENCE = 2 * Math.PI * 74;
+      let heroFlashTimer = null;
+      let heroTypingStarted = false;
+
+      function flashVirus() {
+        if (!heroVirus) return;
+        heroVirus.classList.remove("is-flashing");
+        void heroVirus.getBoundingClientRect();
+        heroVirus.classList.add("is-flashing");
+        if (heroFlashTimer !== null) {
+          window.clearTimeout(heroFlashTimer);
+        }
+        heroFlashTimer = window.setTimeout(function () {
+          heroVirus.classList.remove("is-flashing");
+          heroFlashTimer = null;
+        }, CONFIG.HERO.flashMs);
+      }
+
+      function startHeroTyping() {
+        if (heroTypingStarted || !heroTypedEl || !heroCaretEl) return;
+        heroTypingStarted = true;
+        const text = CONFIG.HERO.typingText;
+        let idx = 0;
+
+        heroTypedEl.textContent = "";
+        heroCaretEl.classList.remove("is-blinking");
+
+        function step() {
+          if (idx >= text.length) {
+            heroCaretEl.classList.add("is-blinking");
+            return;
+          }
+          idx += 1;
+          heroTypedEl.textContent = text.slice(0, idx);
+          const delay = idx < CONFIG.HERO.typingSlowChars
+            ? CONFIG.HERO.typingSlowMs
+            : CONFIG.HERO.typingFastMs;
+          window.setTimeout(step, delay);
+        }
+
+        window.setTimeout(step, CONFIG.HERO.typingSlowMs);
+      }
+
+      function setHoldRingProgress(ratio) {
+        if (!heroHoldProgress || !heroHoldRing) return;
+        const clamped = Math.max(0, Math.min(1, ratio));
+        heroHoldProgress.setAttribute(
+          "stroke-dashoffset",
+          String(HOLD_CIRCUMFERENCE * (1 - clamped))
+        );
+        if (clamped > 0) {
+          heroHoldRing.classList.add("is-active");
+        } else {
+          heroHoldRing.classList.remove("is-active");
+        }
+      }
+
+      function initHeroGestures() {
+        if (!heroStage) return;
+
+        let activePointerId = null;
+        let startX = 0;
+        let startY = 0;
+        let startTime = 0;
+        let holdRafId = null;
+        let holdCancelled = false;
+        let gestureFired = false;
+
+        function cancelHold() {
+          holdCancelled = true;
+          if (holdRafId !== null) {
+            window.cancelAnimationFrame(holdRafId);
+            holdRafId = null;
+          }
+          setHoldRingProgress(0);
+        }
+
+        function fireGesture(action) {
+          if (gestureFired) return;
+          gestureFired = true;
+          cancelHold();
+          flashVirus();
+          showToast(action);
+          if (action === "MESHNET") {
+            showScreen("meshnet");
+          }
+        }
+
+        function tickHold() {
+          if (holdCancelled || gestureFired || activePointerId === null) {
+            return;
+          }
+          const elapsed = performance.now() - startTime;
+          const progress = elapsed / CONFIG.GESTURES.holdMs;
+          setHoldRingProgress(progress);
+          if (elapsed >= CONFIG.GESTURES.holdMs) {
+            fireGesture("VAULT");
+            return;
+          }
+          holdRafId = window.requestAnimationFrame(tickHold);
+        }
+
+        heroStage.addEventListener("pointerdown", function (e) {
+          if (e.pointerType === "mouse" && e.button !== 0) return;
+          if (activePointerId !== null) return;
+
+          activePointerId = e.pointerId;
+          startX = e.clientX;
+          startY = e.clientY;
+          startTime = performance.now();
+          holdCancelled = false;
+          gestureFired = false;
+
+          try {
+            heroStage.setPointerCapture(e.pointerId);
+          } catch (_err) {
+            /* Ignore synthetic pointer events without capture target */
+          }
+
+          setHoldRingProgress(0);
+          holdRafId = window.requestAnimationFrame(tickHold);
+        });
+
+        heroStage.addEventListener("pointermove", function (e) {
+          if (e.pointerId !== activePointerId || gestureFired) return;
+
+          const dx = e.clientX - startX;
+          const dy = e.clientY - startY;
+          const dist = Math.hypot(dx, dy);
+
+          if (dist >= CONFIG.GESTURES.tapMaxMovePx && !holdCancelled) {
+            cancelHold();
+          }
+
+          if (dy >= CONFIG.GESTURES.swipeDownPx && dy > Math.abs(dx)) {
+            fireGesture("MESHNET");
+          }
+        });
+
+        function endPress(e) {
+          if (e.pointerId !== activePointerId) return;
+
+          const elapsed = performance.now() - startTime;
+          const dx = e.clientX - startX;
+          const dy = e.clientY - startY;
+          const dist = Math.hypot(dx, dy);
+
+          cancelHold();
+
+          if (
+            e.type === "pointerup" &&
+            !gestureFired &&
+            elapsed < CONFIG.GESTURES.tapMaxMs &&
+            dist < CONFIG.GESTURES.tapMaxMovePx
+          ) {
+            fireGesture("SKILLS");
+          }
+
+          activePointerId = null;
+        }
+
+        heroStage.addEventListener("pointerup", endPress);
+        heroStage.addEventListener("pointercancel", endPress);
+        heroStage.addEventListener("lostpointercapture", function (e) {
+          if (e.pointerId !== activePointerId) return;
+          cancelHold();
+          activePointerId = null;
+        });
+      }
+
+      /* ============================================================
+         STAGE 2 — MESHNET MAP
+         ============================================================ */
+      const meshViewport = document.getElementById("meshnet-viewport");
+      const meshCanvas = document.getElementById("meshnet-canvas");
+      const meshEdgesSvg = document.getElementById("meshnet-edges");
+      const meshNodesLayer = document.getElementById("meshnet-nodes");
+      const meshTitleEl = document.getElementById("meshnet-title");
+      const meshCapturedCountEl = document.getElementById("meshnet-captured-count");
+      const meshCapturedCard = document.getElementById("meshnet-captured-card");
+      const meshCardNameEl = document.getElementById("mesh-card-name");
+      const meshCardCloseBtn = document.getElementById("mesh-card-close");
+      const meshBottomBar = document.getElementById("meshnet-bottom-bar");
+      const meshTopBar = document.getElementById("meshnet-top-bar");
+      const nodeScreenEl = document.getElementById("screen-node");
+
+      let selectedNodeId = null;
+      let panX = 0;
+      let panY = 0;
+      let meshPanInitialized = false;
+
+      function getNodeById(nodeId) {
+        for (let i = 0; i < CONFIG.NODES.length; i += 1) {
+          if (CONFIG.NODES[i].id === nodeId) {
+            return CONFIG.NODES[i];
+          }
+        }
+        return null;
+      }
+
+      function getMeshPanBounds() {
+        const vw = meshViewport && meshViewport.clientWidth ? meshViewport.clientWidth : 390;
+        const vh = meshViewport && meshViewport.clientHeight ? meshViewport.clientHeight : 684;
+        const minX = Math.min(0, vw - CONFIG.MESHNET.fieldWidth);
+        const minY = Math.min(0, vh - CONFIG.MESHNET.fieldHeight);
+        return { vw: vw, vh: vh, minX: minX, maxX: 0, minY: minY, maxY: 0 };
+      }
+
+      function applyMeshPan(x, y) {
+        const bounds = getMeshPanBounds();
+        panX = Math.max(bounds.minX, Math.min(bounds.maxX, x));
+        panY = Math.max(bounds.minY, Math.min(bounds.maxY, y));
+        if (meshCanvas && meshCanvas.style) {
+          meshCanvas.style.transform = "translate3d(" + panX + "px, " + panY + "px, 0)";
+        }
+      }
+
+      function centerMeshOnNode(node) {
+        const bounds = getMeshPanBounds();
+        const targetX = bounds.vw * 0.5 - node.x;
+        const targetY = bounds.vh * 0.5 - node.y;
+        applyMeshPan(targetX, targetY);
+      }
+
+      function showCapturedCard(node) {
+        if (!meshCapturedCard) return;
+        if (meshCardNameEl) {
+          meshCardNameEl.textContent = node.index + " " + node.name.toUpperCase();
+        }
+        meshCapturedCard.classList.add("is-open");
+      }
+
+      function hideCapturedCard() {
+        if (!meshCapturedCard) return;
+        meshCapturedCard.classList.remove("is-open");
+      }
+
+      const nodeKickerEl = document.getElementById("node-kicker");
+      const nodeTitleEl = document.getElementById("node-title");
+      const nodeFwHpEl = document.getElementById("node-fw-hp");
+      const nodeFwMoveEl = document.getElementById("node-fw-move");
+      const nodeRewardEl = document.getElementById("node-reward");
+      const nodeBreachBtn = document.getElementById("node-breach-btn");
+      const nodeBackBtn = document.getElementById("node-back-btn");
+
+      function renderNodeScreen(node) {
+        if (!node) return;
+        const fw = CONFIG.FIREWALL.layer1;
+        const firstMoveId = fw.queue[0];
+        const firstMove = CONFIG.FIREWALL.moves[firstMoveId];
+        const alreadyCaptured = currentState.nodes[node.id] === "captured";
+        const baseData = (CONFIG.REWARDS.dataByLayer[1] || 20) * (node.exit ? CONFIG.REWARDS.exitDataMultiplier : 1);
+        const spReward = node.exit ? CONFIG.REWARDS.exitFirstClearSP : CONFIG.REWARDS.firstClearSP;
+
+        if (nodeKickerEl) {
+          nodeKickerEl.textContent = "NODE 0" + node.index + (node.exit ? " // EXIT GATE" : " // BUNKER");
+        }
+        if (nodeTitleEl) {
+          nodeTitleEl.textContent = node.name.toUpperCase();
+        }
+        if (nodeFwHpEl) {
+          nodeFwHpEl.textContent = String(fw.hp);
+        }
+        if (nodeFwMoveEl) {
+          nodeFwMoveEl.textContent = firstMove ? firstMove.label : "SCAN";
+        }
+        if (nodeRewardEl) {
+          nodeRewardEl.textContent = alreadyCaptured
+            ? baseData + " DATA · SHARDS ONLY"
+            : baseData + " DATA · " + spReward + " SP · 1 SNIPPET";
+        }
+      }
+
+      function openNodeScreen(nodeId) {
+        const node = getNodeById(nodeId);
+        if (!node) return;
+        selectedNodeId = node.id;
+        window.selectedNodeId = node.id;
+        if (nodeScreenEl) {
+          nodeScreenEl.setAttribute("data-node-id", node.id);
+        }
+        renderNodeScreen(node);
+        showScreen("node");
+      }
+
+      function renderMeshnet() {
+        if (!meshEdgesSvg || !meshNodesLayer) return;
+
+        if (meshTitleEl) {
+          meshTitleEl.textContent = CONFIG.LAYER.layerTitle;
+        }
+
+        let capturedCount = 0;
+        const svgNS = "http://www.w3.org/2000/svg";
+
+        meshEdgesSvg.innerHTML = "";
+        for (let i = 0; i < CONFIG.NODES.length - 1; i += 1) {
+          const a = CONFIG.NODES[i];
+          const b = CONFIG.NODES[i + 1];
+          const stateA = currentState.nodes[a.id] || "locked";
+          const line = document.createElementNS(svgNS, "line");
+          line.setAttribute("x1", String(a.x));
+          line.setAttribute("y1", String(a.y));
+          line.setAttribute("x2", String(b.x));
+          line.setAttribute("y2", String(b.y));
+          line.setAttribute(
+            "class",
+            stateA === "captured" ? "mesh-edge is-active" : "mesh-edge"
+          );
+          meshEdgesSvg.appendChild(line);
+        }
+
+        meshNodesLayer.innerHTML = "";
+        CONFIG.NODES.forEach(function (node) {
+          const nodeState = currentState.nodes[node.id] || "locked";
+          if (nodeState === "captured") {
+            capturedCount += 1;
+          }
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "mesh-node" + (node.exit ? " is-exit" : "");
+          btn.setAttribute("data-node-id", node.id);
+          btn.setAttribute("data-state", nodeState);
+          btn.setAttribute("aria-label", node.name + " (" + nodeState + ")");
+          btn.style.left = node.x + "px";
+          btn.style.top = node.y + "px";
+
+          const svg = document.createElementNS(svgNS, "svg");
+          svg.setAttribute("viewBox", "0 0 56 56");
+          svg.setAttribute("class", "mesh-node-svg");
+          svg.setAttribute("aria-hidden", "true");
+
+          const outer = document.createElementNS(svgNS, "circle");
+          outer.setAttribute("cx", "28");
+          outer.setAttribute("cy", "28");
+          outer.setAttribute("r", node.exit ? "23" : "18");
+          outer.setAttribute("class", "mesh-node-ring-outer");
+          svg.appendChild(outer);
+
+          if (node.exit) {
+            const inner = document.createElementNS(svgNS, "circle");
+            inner.setAttribute("cx", "28");
+            inner.setAttribute("cy", "28");
+            inner.setAttribute("r", "16");
+            inner.setAttribute("class", "mesh-node-ring-inner");
+            svg.appendChild(inner);
+          }
+
+          const core = document.createElementNS(svgNS, "circle");
+          core.setAttribute("cx", "28");
+          core.setAttribute("cy", "28");
+          core.setAttribute("r", node.exit ? "9.5" : "11");
+          core.setAttribute("class", "mesh-node-core");
+          svg.appendChild(core);
+
+          const label = document.createElement("span");
+          label.className = "mesh-node-label";
+          label.textContent = node.index + " " + node.name.toUpperCase();
+
+          btn.appendChild(svg);
+          btn.appendChild(label);
+          meshNodesLayer.appendChild(btn);
+        });
+
+        if (meshCapturedCountEl) {
+          meshCapturedCountEl.textContent = capturedCount + "/" + CONFIG.LAYER.totalNodes;
+        }
+      }
+
+      function onShowMeshnet() {
+        hideCapturedCard();
+        renderMeshnet();
+        if (!meshPanInitialized) {
+          meshPanInitialized = true;
+          const focusNode = CONFIG.NODES.find(function (n) {
+            return currentState.nodes[n.id] === "open";
+          }) || CONFIG.NODES[0];
+          centerMeshOnNode(focusNode);
+        } else {
+          applyMeshPan(panX, panY);
+        }
+      }
+
+      function initMeshnet() {
+        if (!meshViewport) return;
+
+        if (meshCardCloseBtn) {
+          meshCardCloseBtn.addEventListener("click", hideCapturedCard);
+        }
+        if (meshCapturedCard) {
+          meshCapturedCard.addEventListener("click", function (e) {
+            if (e.target === meshCapturedCard) {
+              hideCapturedCard();
+            }
+          });
+        }
+
+        function attachSwipeUpBack(el) {
+          if (!el) return;
+          let pid = null;
+          let sy = 0;
+          let sx = 0;
+          let fired = false;
+
+          el.addEventListener("pointerdown", function (e) {
+            if (e.pointerType === "mouse" && e.button !== 0) return;
+            pid = e.pointerId;
+            sx = e.clientX;
+            sy = e.clientY;
+            fired = false;
+          });
+          el.addEventListener("pointermove", function (e) {
+            if (e.pointerId !== pid || fired) return;
+            const dx = e.clientX - sx;
+            const dy = e.clientY - sy;
+            if (dy <= -CONFIG.GESTURES.swipeUpPx && Math.abs(dy) > Math.abs(dx) * 1.2) {
+              fired = true;
+              pid = null;
+              showScreen("hero");
+            }
+          });
+          function reset(e) {
+            if (e.pointerId === pid) pid = null;
+          }
+          el.addEventListener("pointerup", reset);
+          el.addEventListener("pointercancel", reset);
+        }
+
+        attachSwipeUpBack(meshBottomBar);
+        attachSwipeUpBack(meshTopBar);
+
+        let activePointerId = null;
+        let startX = 0;
+        let startY = 0;
+        let startPanX = 0;
+        let startPanY = 0;
+        let startTime = 0;
+        let downNodeId = null;
+        let startedAtBottomEdge = false;
+        let backTriggered = false;
+
+        meshViewport.addEventListener("pointerdown", function (e) {
+          if (e.pointerType === "mouse" && e.button !== 0) return;
+          if (meshCapturedCard && meshCapturedCard.classList.contains("is-open")) return;
+          if (activePointerId !== null) return;
+
+          const bounds = getMeshPanBounds();
+          activePointerId = e.pointerId;
+          startX = e.clientX;
+          startY = e.clientY;
+          startPanX = panX;
+          startPanY = panY;
+          startTime = performance.now();
+          startedAtBottomEdge = panY <= bounds.minY + 1;
+          backTriggered = false;
+
+          const nodeBtn = e.target && e.target.closest ? e.target.closest(".mesh-node") : null;
+          downNodeId = nodeBtn ? nodeBtn.getAttribute("data-node-id") : null;
+
+          meshViewport.classList.add("is-dragging");
+          try {
+            meshViewport.setPointerCapture(e.pointerId);
+          } catch (_err) {
+            /* Ignore synthetic pointer events */
+          }
+        });
+
+        meshViewport.addEventListener("pointermove", function (e) {
+          if (e.pointerId !== activePointerId || backTriggered) return;
+
+          const dx = e.clientX - startX;
+          const dy = e.clientY - startY;
+          const bounds = getMeshPanBounds();
+
+          applyMeshPan(startPanX + dx, startPanY + dy);
+
+          /* Overscroll pull-up past bottom clamp edge returns to HERO */
+          const overscrollUp = (bounds.minY - (startPanY + dy));
+          if (
+            startedAtBottomEdge &&
+            overscrollUp >= CONFIG.GESTURES.swipeUpPx &&
+            Math.abs(dy) > Math.abs(dx) * 1.2
+          ) {
+            backTriggered = true;
+            activePointerId = null;
+            meshViewport.classList.remove("is-dragging");
+            showScreen("hero");
+          }
+        });
+
+        function finishPointer(e) {
+          if (e.pointerId !== activePointerId) return;
+
+          const elapsed = performance.now() - startTime;
+          const dx = e.clientX - startX;
+          const dy = e.clientY - startY;
+          const dist = Math.hypot(dx, dy);
+
+          meshViewport.classList.remove("is-dragging");
+          activePointerId = null;
+
+          if (
+            e.type === "pointerup" &&
+            !backTriggered &&
+            downNodeId &&
+            dist < CONFIG.GESTURES.mapTapMaxMovePx &&
+            elapsed < 380
+          ) {
+            const node = getNodeById(downNodeId);
+            if (!node) return;
+            const nodeState = currentState.nodes[node.id] || "locked";
+            if (nodeState === "open") {
+              openNodeScreen(node.id);
+            } else if (nodeState === "captured") {
+              showCapturedCard(node);
+            }
+          }
+
+          downNodeId = null;
+        }
+
+        meshViewport.addEventListener("pointerup", finishPointer);
+        meshViewport.addEventListener("pointercancel", finishPointer);
+        meshViewport.addEventListener("lostpointercapture", function (e) {
+          if (e.pointerId !== activePointerId) return;
+          meshViewport.classList.remove("is-dragging");
+          activePointerId = null;
+          downNodeId = null;
+        });
+
+        window.addEventListener("resize", function () {
+          if (activeScreen === "meshnet") {
+            applyMeshPan(panX, panY);
+          }
+        });
+      }
+
+      /* ============================================================
+         STAGE 3A — BREACH MATCH-3 BOARD (NO FIREWALL/TURN ORDER YET)
+         ============================================================ */
+      const breachBoardEl = document.getElementById("breach-board");
+      const dbgTypeEl = document.getElementById("dbg-type");
+      const dbgSizeEl = document.getElementById("dbg-size");
+      const dbgShardsEl = document.getElementById("dbg-shards");
+      const dbgExploitEl = document.getElementById("dbg-exploit");
+      const dbgStealthEl = document.getElementById("dbg-stealth");
+      const dbgDataEl = document.getElementById("dbg-data");
+      const dbgPayloadEl = document.getElementById("dbg-payload");
+
+      const BOARD_SIZE = CONFIG.GRID.size;
+      const BASE_TILE_TYPES = ["exploit", "stealth", "data", "payload"];
+      const TILE_HOOK_VALUES = {
+        exploit: CONFIG.TILES.exploit.damage,
+        stealth: Math.abs(CONFIG.TILES.stealth.trace),
+        data: CONFIG.TILES.data.data,
+        payload: CONFIG.TILES.payload.charge
+      };
+
+      /* Hard-edged flat pixel SVG glyphs matching locked symbols */
+      const TILE_GLYPHS = {
+        exploit:
+          '<svg viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true">' +
+            '<rect x="0.75" y="0.75" width="22.5" height="22.5" fill="#000000" stroke="#ff3b3b" stroke-width="1.5"/>' +
+            '<rect x="6" y="6" width="12" height="12" fill="#ff3b3b"/>' +
+            '<rect x="3" y="3" width="1.5" height="1.5" fill="#ff3b3b"/>' +
+            '<rect x="7" y="3" width="1.5" height="1.5" fill="#ff3b3b"/>' +
+            '<rect x="11.25" y="3" width="1.5" height="1.5" fill="#ff3b3b"/>' +
+            '<rect x="15.5" y="3" width="1.5" height="1.5" fill="#ff3b3b"/>' +
+            '<rect x="19.5" y="3" width="1.5" height="1.5" fill="#ff3b3b"/>' +
+            '<rect x="3" y="7" width="1.5" height="1.5" fill="#ff3b3b"/>' +
+            '<rect x="19.5" y="7" width="1.5" height="1.5" fill="#ff3b3b"/>' +
+            '<rect x="3" y="11.25" width="1.5" height="1.5" fill="#ff3b3b"/>' +
+            '<rect x="19.5" y="11.25" width="1.5" height="1.5" fill="#ff3b3b"/>' +
+            '<rect x="3" y="15.5" width="1.5" height="1.5" fill="#ff3b3b"/>' +
+            '<rect x="19.5" y="15.5" width="1.5" height="1.5" fill="#ff3b3b"/>' +
+            '<rect x="3" y="19.5" width="1.5" height="1.5" fill="#ff3b3b"/>' +
+            '<rect x="7" y="19.5" width="1.5" height="1.5" fill="#ff3b3b"/>' +
+            '<rect x="11.25" y="19.5" width="1.5" height="1.5" fill="#ff3b3b"/>' +
+            '<rect x="15.5" y="19.5" width="1.5" height="1.5" fill="#ff3b3b"/>' +
+            '<rect x="19.5" y="19.5" width="1.5" height="1.5" fill="#ff3b3b"/>' +
+          '</svg>',
+
+        stealth:
+          '<svg viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true">' +
+            '<rect x="0.75" y="0.75" width="22.5" height="22.5" fill="#000000" stroke="#3b7bff" stroke-width="1.5"/>' +
+            /* Diagonal parallel streaks */
+            '<polygon points="4,10 10,4 12.2,4 4,12.2" fill="#3b7bff"/>' +
+            '<polygon points="4,16.5 16.5,4 19,4 4,19" fill="#3b7bff"/>' +
+            '<polygon points="8.2,20 20,8.2 20,10.8 10.8,20" fill="#3b7bff"/>' +
+            '<polygon points="15.5,20 20,15.5 20,17.8 17.8,20" fill="#3b7bff"/>' +
+            '<rect x="4" y="4" width="2" height="2" fill="#3b7bff"/>' +
+            '<rect x="18" y="18" width="2" height="2" fill="#3b7bff"/>' +
+          '</svg>',
+
+        data:
+          '<svg viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true">' +
+            '<rect x="0.75" y="0.75" width="22.5" height="22.5" fill="#000000" stroke="#35d94a" stroke-width="1.5"/>' +
+            '<rect x="4.5" y="4.5" width="3.5" height="3.5" fill="#35d94a"/>' +
+            '<rect x="10.25" y="4.5" width="3.5" height="3.5" fill="#35d94a"/>' +
+            '<rect x="16" y="4.5" width="3.5" height="3.5" fill="#35d94a"/>' +
+            '<rect x="4.5" y="10.25" width="3.5" height="3.5" fill="#35d94a"/>' +
+            '<rect x="10.25" y="10.25" width="3.5" height="3.5" fill="#35d94a"/>' +
+            '<rect x="16" y="10.25" width="3.5" height="3.5" fill="#35d94a"/>' +
+            '<rect x="4.5" y="16" width="3.5" height="3.5" fill="#35d94a"/>' +
+            '<rect x="10.25" y="16" width="3.5" height="3.5" fill="#35d94a"/>' +
+            '<rect x="16" y="16" width="3.5" height="3.5" fill="#35d94a"/>' +
+          '</svg>',
+
+        payload:
+          '<svg viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true">' +
+            '<rect x="0.75" y="0.75" width="22.5" height="22.5" fill="#000000" stroke="#ff8a1f" stroke-width="1.5"/>' +
+            /* Blocky pixel ring with hollow centre */
+            '<rect x="7" y="4" width="3" height="3" fill="#ff8a1f"/>' +
+            '<rect x="14" y="4" width="3" height="3" fill="#ff8a1f"/>' +
+            '<rect x="4" y="7" width="3" height="3" fill="#ff8a1f"/>' +
+            '<rect x="10.5" y="7" width="3" height="3" fill="#ff8a1f"/>' +
+            '<rect x="17" y="7" width="3" height="3" fill="#ff8a1f"/>' +
+            '<rect x="4" y="14" width="3" height="3" fill="#ff8a1f"/>' +
+            '<rect x="7" y="10.5" width="3" height="3" fill="#ff8a1f"/>' +
+            '<rect x="14" y="10.5" width="3" height="3" fill="#ff8a1f"/>' +
+            '<rect x="17" y="14" width="3" height="3" fill="#ff8a1f"/>' +
+            '<rect x="10.5" y="14" width="3" height="3" fill="#ff8a1f"/>' +
+            '<rect x="7" y="17" width="3" height="3" fill="#ff8a1f"/>' +
+            '<rect x="14" y="17" width="3" height="3" fill="#ff8a1f"/>' +
+          '</svg>',
+
+        zeroday:
+          '<svg viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true">' +
+            '<rect x="0.75" y="0.75" width="22.5" height="22.5" fill="#000000" stroke="#ff3bd4" stroke-width="1.5"/>' +
+            /* Hollow pixel ring centre + jagged cracks radiating to edges */
+            '<rect x="8.5" y="6.5" width="7" height="1.5" fill="#ff3bd4"/>' +
+            '<rect x="8.5" y="16" width="7" height="1.5" fill="#ff3bd4"/>' +
+            '<rect x="6.5" y="8.5" width="1.5" height="7" fill="#ff3bd4"/>' +
+            '<rect x="16" y="8.5" width="1.5" height="7" fill="#ff3bd4"/>' +
+            '<rect x="7.5" y="7.5" width="1.5" height="1.5" fill="#ff3bd4"/>' +
+            '<rect x="15" y="7.5" width="1.5" height="1.5" fill="#ff3bd4"/>' +
+            '<rect x="7.5" y="15" width="1.5" height="1.5" fill="#ff3bd4"/>' +
+            '<rect x="15" y="15" width="1.5" height="1.5" fill="#ff3bd4"/>' +
+            /* Cracks radiating outward */
+            '<path d="M12 6.5 V4 H13 V1.5 M12 17.5 V20 H10.5 V22.5 M6.5 12 H4 V10.5 H1.5 M17.5 12 H20 V13.5 H22.5" fill="none" stroke="#ff3bd4" stroke-width="1.4"/>' +
+            '<path d="M7.5 7.5 L5.5 5.5 V3.5 L3.5 3.5 M16.5 7.5 L18.5 5.5 H20.5 M7.5 16.5 L5.5 18.5 H3.5 M16.5 16.5 L18.5 18.5 V20.5" fill="none" stroke="#ff3bd4" stroke-width="1.3"/>' +
+            '<rect x="10" y="3" width="1.5" height="2" fill="#ff3bd4"/>' +
+            '<rect x="14" y="19" width="1.5" height="2" fill="#ff3bd4"/>' +
+            '<rect x="3" y="14" width="2" height="1.5" fill="#ff3bd4"/>' +
+            '<rect x="19" y="8.5" width="2" height="1.5" fill="#ff3bd4"/>' +
+          '</svg>'
+      };
+
+      let board = [];
+      let selectedCell = null;
+      let boardBusy = false;
+      let boardInitialized = false;
+      let nextTileId = 1;
+      let totalHookScores = { exploit: 0, stealth: 0, data: 0, payload: 0 };
+      let totalShardsEarned = 0;
+      let lastMatchSummary = { type: "NONE", size: 0, shards: 0 };
+
+      function randomBaseType() {
+        return BASE_TILE_TYPES[Math.floor(Math.random() * BASE_TILE_TYPES.length)];
+      }
+
+      function countZeroDays(grid) {
+        let count = 0;
+        for (let r = 0; r < BOARD_SIZE; r += 1) {
+          for (let c = 0; c < BOARD_SIZE; c += 1) {
+            if (grid[r] && grid[r][c] && grid[r][c].type === "zeroday") {
+              count += 1;
+            }
+          }
+        }
+        return count;
+      }
+
+      function makeTile(type) {
+        const id = nextTileId;
+        nextTileId += 1;
+        return { id: id, type: type };
+      }
+
+      function pickRefillType(grid) {
+        if (
+          countZeroDays(grid) < CONFIG.TILES.zeroday.maxOnBoard &&
+          Math.random() < CONFIG.TILES.zeroday.refillRate
+        ) {
+          return "zeroday";
+        }
+        return randomBaseType();
+      }
+
+      function findMatches(grid) {
+        const runs = [];
+
+        function scanLine(coords) {
+          BASE_TILE_TYPES.forEach(function (colour) {
+            let start = 0;
+            while (start < coords.length) {
+              const p0 = coords[start];
+              const t0 = grid[p0.r] && grid[p0.r][p0.c];
+              if (!t0 || (t0.type !== colour && t0.type !== "zeroday")) {
+                start += 1;
+                continue;
+              }
+              let end = start;
+              let hasColourTile = false;
+              while (end < coords.length) {
+                const pe = coords[end];
+                const te = grid[pe.r] && grid[pe.r][pe.c];
+                if (!te || (te.type !== colour && te.type !== "zeroday")) {
+                  break;
+                }
+                if (te.type === colour) {
+                  hasColourTile = true;
+                }
+                end += 1;
+              }
+              const len = end - start;
+              if (len >= CONFIG.MATCH.minLength && hasColourTile) {
+                runs.push({
+                  type: colour,
+                  length: len,
+                  cells: coords.slice(start, end)
+                });
+              }
+              start = end;
+            }
+          });
+        }
+
+        for (let r = 0; r < BOARD_SIZE; r += 1) {
+          const rowCoords = [];
+          for (let c = 0; c < BOARD_SIZE; c += 1) {
+            rowCoords.push({ r: r, c: c });
+          }
+          scanLine(rowCoords);
+        }
+
+        for (let c = 0; c < BOARD_SIZE; c += 1) {
+          const colCoords = [];
+          for (let r = 0; r < BOARD_SIZE; r += 1) {
+            colCoords.push({ r: r, c: c });
+          }
+          scanLine(colCoords);
+        }
+
+        return runs;
+      }
+
+      function scoreMatchRuns(grid, runs) {
+        let shards = 0;
+        const uniqueCells = new Map();
+        const typeCounts = { exploit: 0, stealth: 0, data: 0, payload: 0 };
+        const rawTypeCounts = { exploit: 0, stealth: 0, data: 0, payload: 0, zeroday: 0 };
+
+        runs.forEach(function (run) {
+          if (run.length === 4) {
+            shards += CONFIG.MATCH.shardsFor4;
+          } else if (run.length >= 5) {
+            shards += CONFIG.MATCH.shardsFor5Plus;
+          }
+
+          run.cells.forEach(function (pos) {
+            const key = pos.r + "," + pos.c;
+            if (!uniqueCells.has(key)) {
+              const tile = grid[pos.r][pos.c];
+              const actualType = tile ? tile.type : run.type;
+              if (actualType in rawTypeCounts) {
+                rawTypeCounts[actualType] += 1;
+              }
+              const scoredType = tile && tile.type !== "zeroday" ? tile.type : run.type;
+              uniqueCells.set(key, { r: pos.r, c: pos.c, type: scoredType, rawType: actualType });
+              if (scoredType in typeCounts) {
+                typeCounts[scoredType] += 1;
+              }
+            }
+          });
+        });
+
+        const scores = {
+          exploit: typeCounts.exploit * TILE_HOOK_VALUES.exploit,
+          stealth: typeCounts.stealth * TILE_HOOK_VALUES.stealth,
+          data: typeCounts.data * TILE_HOOK_VALUES.data,
+          payload: typeCounts.payload * TILE_HOOK_VALUES.payload
+        };
+
+        const primaryRun = runs.reduce(function (best, cur) {
+          return !best || cur.length > best.length ? cur : best;
+        }, null);
+
+        return {
+          runs: runs,
+          cells: Array.from(uniqueCells.values()),
+          typeCounts: typeCounts,
+          rawTypeCounts: rawTypeCounts,
+          scores: scores,
+          shards: shards,
+          primaryType: primaryRun ? primaryRun.type : "NONE",
+          primarySize: primaryRun ? primaryRun.length : 0
+        };
+      }
+
+      function hasAnyValidMove(grid) {
+        function testSwap(r1, c1, r2, c2) {
+          const tmp = grid[r1][c1];
+          grid[r1][c1] = grid[r2][c2];
+          grid[r2][c2] = tmp;
+          const ok = findMatches(grid).length > 0;
+          grid[r2][c2] = grid[r1][c1];
+          grid[r1][c1] = tmp;
+          return ok;
+        }
+        for (let r = 0; r < BOARD_SIZE; r += 1) {
+          for (let c = 0; c < BOARD_SIZE; c += 1) {
+            if (c + 1 < BOARD_SIZE && testSwap(r, c, r, c + 1)) return true;
+            if (r + 1 < BOARD_SIZE && testSwap(r, c, r + 1, c)) return true;
+          }
+        }
+        return false;
+      }
+
+      function generateBoard() {
+        let attempts = 0;
+        let grid = [];
+        do {
+          attempts += 1;
+          grid = [];
+          for (let r = 0; r < BOARD_SIZE; r += 1) {
+            grid.push(new Array(BOARD_SIZE).fill(null));
+          }
+
+          for (let r = 0; r < BOARD_SIZE; r += 1) {
+            for (let c = 0; c < BOARD_SIZE; c += 1) {
+              const candidates = BASE_TILE_TYPES.slice();
+              if (
+                countZeroDays(grid) < CONFIG.TILES.zeroday.maxOnBoard &&
+                Math.random() < CONFIG.TILES.zeroday.refillRate
+              ) {
+                candidates.unshift("zeroday");
+              }
+
+              let chosen = null;
+              for (let tries = 0; tries < 24; tries += 1) {
+                const pick = tries === 0 && candidates[0] === "zeroday"
+                  ? "zeroday"
+                  : BASE_TILE_TYPES[Math.floor(Math.random() * BASE_TILE_TYPES.length)];
+                grid[r][c] = makeTile(pick);
+                if (findMatches(grid).length === 0) {
+                  chosen = grid[r][c];
+                  break;
+                }
+                grid[r][c] = null;
+              }
+              if (!chosen) {
+                grid[r][c] = makeTile(randomBaseType());
+              }
+            }
+          }
+        } while ((findMatches(grid).length > 0 || !hasAnyValidMove(grid)) && attempts < 30);
+
+        board = grid;
+        return board;
+      }
+
+      function updateBreachDebugUI() {
+        if (dbgTypeEl) dbgTypeEl.textContent = String(lastMatchSummary.type).toUpperCase();
+        if (dbgSizeEl) dbgSizeEl.textContent = String(lastMatchSummary.size);
+        if (dbgShardsEl) dbgShardsEl.textContent = String(lastMatchSummary.shards);
+        if (dbgExploitEl) dbgExploitEl.textContent = String(totalHookScores.exploit);
+        if (dbgStealthEl) dbgStealthEl.textContent = String(totalHookScores.stealth);
+        if (dbgDataEl) dbgDataEl.textContent = String(totalHookScores.data);
+        if (dbgPayloadEl) dbgPayloadEl.textContent = String(totalHookScores.payload);
+      }
+
+      function renderBoard(matchedKeys, dropOffsets) {
+        if (!breachBoardEl) return;
+        breachBoardEl.innerHTML = "";
+
+        for (let r = 0; r < BOARD_SIZE; r += 1) {
+          for (let c = 0; c < BOARD_SIZE; c += 1) {
+            const tile = board[r] && board[r][c];
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "tile breach-tile";
+            btn.setAttribute("role", "gridcell");
+            btn.setAttribute("data-r", String(r));
+            btn.setAttribute("data-c", String(c));
+            btn.setAttribute("data-type", tile ? tile.type : "");
+            btn.setAttribute("aria-label", tile ? CONFIG.TILES[tile.type].label : "EMPTY");
+
+            if (selectedCell && selectedCell.r === r && selectedCell.c === c) {
+              btn.classList.add("is-selected");
+            }
+            if (matchedKeys && matchedKeys.has(r + "," + c)) {
+              btn.classList.add("is-matched");
+            }
+
+            if (tile && TILE_GLYPHS[tile.type]) {
+              btn.innerHTML = TILE_GLYPHS[tile.type];
+            }
+
+            if (dropOffsets && dropOffsets[r + "," + c]) {
+              const offsetRows = dropOffsets[r + "," + c];
+              btn.classList.add("is-no-transition");
+              btn.style.transform = "translate3d(0, " + (-offsetRows * 100) + "%, 0)";
+            }
+
+            breachBoardEl.appendChild(btn);
+          }
+        }
+
+        if (dropOffsets && breachBoardEl.querySelectorAll) {
+          void breachBoardEl.offsetHeight;
+          const tiles = breachBoardEl.querySelectorAll(".is-no-transition");
+          tiles.forEach(function (el) {
+            el.classList.remove("is-no-transition");
+            el.style.transform = "translate3d(0, 0, 0)";
+          });
+        }
+      }
+
+      function dropAndRefill(grid) {
+        const dropOffsets = {};
+        for (let c = 0; c < BOARD_SIZE; c += 1) {
+          let writeRow = BOARD_SIZE - 1;
+          for (let r = BOARD_SIZE - 1; r >= 0; r -= 1) {
+            if (grid[r][c] !== null) {
+              if (writeRow !== r) {
+                grid[writeRow][c] = grid[r][c];
+                grid[r][c] = null;
+                dropOffsets[writeRow + "," + c] = writeRow - r;
+              }
+              writeRow -= 1;
+            }
+          }
+          const emptyCount = writeRow + 1;
+          for (let r = writeRow; r >= 0; r -= 1) {
+            const type = pickRefillType(grid);
+            grid[r][c] = makeTile(type);
+            dropOffsets[r + "," + c] = emptyCount;
+          }
+        }
+        return dropOffsets;
+      }
+
+      function getTileEl(r, c) {
+        if (!breachBoardEl || !breachBoardEl.querySelector) return null;
+        return breachBoardEl.querySelector('[data-r="' + r + '"][data-c="' + c + '"]');
+      }
+
+      function animateSwapPair(a, b, revert, done) {
+        const elA = getTileEl(a.r, a.c);
+        const elB = getTileEl(b.r, b.c);
+        if (!elA || !elB) {
+          done();
+          return;
+        }
+        const dx = b.c - a.c;
+        const dy = b.r - a.r;
+        elA.style.zIndex = "3";
+        elB.style.zIndex = "3";
+        elA.style.transform = "translate3d(" + (dx * 100) + "%, " + (dy * 100) + "%, 0)";
+        elB.style.transform = "translate3d(" + (-dx * 100) + "%, " + (-dy * 100) + "%, 0)";
+
+        window.setTimeout(function () {
+          if (revert) {
+            elA.style.transform = "translate3d(0, 0, 0)";
+            elB.style.transform = "translate3d(0, 0, 0)";
+            window.setTimeout(done, 160);
+          } else {
+            done();
+          }
+        }, 150);
+      }
+
+      /* ============================================================
+         STAGE 3B — FIREWALL, TURN MACHINE & OUTCOMES
+         ============================================================ */
+      const breachNodeNameEl = document.getElementById("breach-node-name");
+      const breachBailBtn = document.getElementById("breach-bail-btn");
+      const fwHpTextEl = document.getElementById("fw-hp-text");
+      const fwHpBarEl = document.getElementById("fw-hp-bar");
+      const fwShieldTextEl = document.getElementById("fw-shield-text");
+      const fwTraceTextEl = document.getElementById("fw-trace-text");
+      const fwTraceBarEl = document.getElementById("fw-trace-bar");
+      const breachDataTextEl = document.getElementById("breach-data-text");
+      const breachTelegraphEl = document.getElementById("breach-telegraph");
+      const payloadChargeTextEl = document.getElementById("payload-charge-text");
+      const payloadPipsEl = document.getElementById("breach-payload-pips");
+      const resultKindEl = document.getElementById("result-placeholder-kind");
+      const resultTitleEl = document.getElementById("result-placeholder-title");
+      const resultStatsEl = document.getElementById("result-placeholder-stats");
+
+      let breachState = null;
+      let lastBreachResult = null;
+
+      function freshBreachState() {
+        const fw = CONFIG.FIREWALL.layer1;
+        const queue = fw.queue.slice();
+        return {
+          nodeId: selectedNodeId || "b1",
+          fwHpMax: fw.hp,
+          fwHp: fw.hp,
+          fwShield: 0,
+          trace: 0,
+          traceCapacity: fw.traceCapacity,
+          payloadCharge: 0,
+          payloadRequired: CONFIG.PAYLOAD.chargeRequired,
+          queue: queue,
+          queueIndex: 0,
+          telegraphedMove: queue[0],
+          telegraphCancelled: false,
+          dataEarned: 0,
+          shardsEarned: 0,
+          turnNumber: 1,
+          ended: false
+        };
+      }
+
+      function renderPayloadPips() {
+        if (!payloadPipsEl || !breachState) return;
+        const req = breachState.payloadRequired;
+        const filled = Math.min(req, Math.max(0, breachState.payloadCharge));
+        payloadPipsEl.innerHTML = "";
+        for (let i = 0; i < req; i += 1) {
+          const pip = document.createElement("span");
+          pip.className = "payload-pip" + (i < filled ? " is-filled" : "");
+          payloadPipsEl.appendChild(pip);
+        }
+        if (payloadChargeTextEl) {
+          payloadChargeTextEl.textContent = filled + "/" + req;
+        }
+      }
+
+      function renderBreachHUD() {
+        if (!breachState) return;
+        const node = getNodeById(breachState.nodeId);
+        if (breachNodeNameEl) {
+          breachNodeNameEl.textContent = node
+            ? node.name.toUpperCase() + " // L01"
+            : "BREACH // LAYER 01";
+        }
+        if (fwHpTextEl) {
+          fwHpTextEl.textContent = breachState.fwHp + "/" + breachState.fwHpMax;
+        }
+        if (fwHpBarEl && fwHpBarEl.style) {
+          const hpRatio = Math.max(0, Math.min(1, breachState.fwHp / breachState.fwHpMax));
+          fwHpBarEl.style.transform = "scaleX(" + hpRatio + ")";
+        }
+        if (fwShieldTextEl) {
+          fwShieldTextEl.textContent = String(breachState.fwShield);
+        }
+        if (fwTraceTextEl) {
+          fwTraceTextEl.textContent = breachState.trace + "/" + breachState.traceCapacity;
+        }
+        if (fwTraceBarEl && fwTraceBarEl.style) {
+          const traceRatio = Math.max(0, Math.min(1, breachState.trace / breachState.traceCapacity));
+          fwTraceBarEl.style.transform = "scaleX(" + traceRatio + ")";
+          if (traceRatio >= 0.7) {
+            fwTraceBarEl.classList.add("is-high");
+          } else {
+            fwTraceBarEl.classList.remove("is-high");
+          }
+        }
+        if (breachDataTextEl) {
+          breachDataTextEl.textContent = String(breachState.dataEarned);
+        }
+        if (breachTelegraphEl) {
+          const moveDef = CONFIG.FIREWALL.moves[breachState.telegraphedMove];
+          const moveLabel = moveDef ? moveDef.label : "SCAN";
+          if (breachState.telegraphCancelled) {
+            breachTelegraphEl.textContent = "NEXT: " + moveLabel + " · CANCELLED";
+            breachTelegraphEl.classList.add("is-cancelled");
+          } else {
+            breachTelegraphEl.textContent = "NEXT: " + moveLabel;
+            breachTelegraphEl.classList.remove("is-cancelled");
+          }
+        }
+        renderPayloadPips();
+      }
+
+      function applyDamageToFirewall(amount, piercesShield) {
+        if (!breachState || amount <= 0) return;
+        let remaining = amount;
+        if (!piercesShield && breachState.fwShield > 0) {
+          const absorbed = Math.min(breachState.fwShield, remaining);
+          breachState.fwShield -= absorbed;
+          remaining -= absorbed;
+        }
+        if (remaining > 0) {
+          breachState.fwHp = Math.max(0, breachState.fwHp - remaining);
+        }
+      }
+
+      function applyWaveEffects(wave) {
+        if (!breachState || !wave) return;
+        const raw = wave.rawTypeCounts || {
+          exploit: 0,
+          stealth: 0,
+          data: 0,
+          payload: 0,
+          zeroday: 0
+        };
+
+        /* Exploit: 4 damage per tile, absorbed 1:1 by shield */
+        if (raw.exploit > 0) {
+          applyDamageToFirewall(raw.exploit * CONFIG.TILES.exploit.damage, false);
+        }
+
+        /* Stealth: -3 trace per tile (floor at 0) */
+        if (raw.stealth > 0) {
+          breachState.trace = Math.max(
+            0,
+            breachState.trace + raw.stealth * CONFIG.TILES.stealth.trace
+          );
+        }
+
+        /* Data: +2 data per tile */
+        if (raw.data > 0) {
+          breachState.dataEarned += raw.data * CONFIG.TILES.data.data;
+        }
+
+        /* Zero-Day: cancels the telegraphed firewall move */
+        if (raw.zeroday > 0) {
+          breachState.telegraphCancelled = true;
+          showToast("MOVE CANCELLED");
+        }
+
+        /* Shards from 4 / 5+ matches */
+        if (wave.shards > 0) {
+          breachState.shardsEarned += wave.shards;
+        }
+
+        /* Payload: +1 charge per tile; auto-fires at 9 (30 dmg, pierces shield, resets to 0) */
+        if (raw.payload > 0) {
+          breachState.payloadCharge += raw.payload * CONFIG.TILES.payload.charge;
+          if (breachState.payloadCharge >= breachState.payloadRequired) {
+            applyDamageToFirewall(CONFIG.PAYLOAD.damage, CONFIG.PAYLOAD.piercesShield);
+            breachState.payloadCharge = 0;
+            showToast("PAYLOAD FIRED · -" + CONFIG.PAYLOAD.damage + " HP");
+          }
+        }
+
+        renderBreachHUD();
+      }
+
+      function executeFirewallMove() {
+        if (!breachState || breachState.ended) return;
+
+        if (breachState.telegraphCancelled) {
+          breachState.telegraphCancelled = false;
+          renderBreachHUD();
+          return;
+        }
+
+        const moveId = breachState.telegraphedMove;
+        const move = CONFIG.FIREWALL.moves[moveId];
+        if (!move) return;
+
+        if (moveId === "harden") {
+          breachState.fwShield += move.shield || 12;
+        } else if (typeof move.trace === "number") {
+          breachState.trace += move.trace;
+        }
+        renderBreachHUD();
+      }
+
+      function telegraphNextFirewallMove() {
+        if (!breachState || breachState.ended) return;
+        breachState.queueIndex = (breachState.queueIndex + 1) % breachState.queue.length;
+        breachState.telegraphedMove = breachState.queue[breachState.queueIndex];
+        breachState.turnNumber += 1;
+        renderBreachHUD();
+      }
+
+      const resultKickerEl = document.getElementById("result-kicker");
+      const resultHeadingEl = document.getElementById("result-title");
+      const resDataEl = document.getElementById("res-data");
+      const resSpEl = document.getElementById("res-sp");
+      const resSnippetEl = document.getElementById("res-snippet");
+      const resConvertEl = document.getElementById("res-convert");
+      const resNoteEl = document.getElementById("res-note");
+      const resultReturnBtn = document.getElementById("result-return-btn");
+
+      const SNIPPET_POOL_IDS = [
+        "s1", "s2", "s3", "s4", "s5",
+        "s6", "s7", "s8", "s9", "s10"
+      ];
+
+      function unlockNextSnippetId() {
+        for (let i = 0; i < SNIPPET_POOL_IDS.length; i += 1) {
+          const id = SNIPPET_POOL_IDS[i];
+          if (currentState.snippets.indexOf(id) === -1) {
+            currentState.snippets.push(id);
+            return id;
+          }
+        }
+        return null;
+      }
+
+      function renderResultScreen(res) {
+        const node = getNodeById(res.nodeId);
+        if (resultKickerEl) {
+          resultKickerEl.textContent = node
+            ? node.name.toUpperCase() + " // LAYER 01"
+            : "LAYER 01";
+        }
+        if (resultHeadingEl) {
+          if (res.outcome === "WIN") {
+            resultHeadingEl.textContent = "BREACH COMPLETE";
+          } else if (res.outcome === "TRACED") {
+            resultHeadingEl.textContent = "TRACE COMPLETE";
+          } else {
+            resultHeadingEl.textContent = "DISCONNECTED";
+          }
+        }
+        if (resDataEl) {
+          resDataEl.textContent = res.data > 0 ? "+" + res.data : "0";
+        }
+        if (resSpEl) {
+          resSpEl.textContent = res.sp > 0 ? "+" + res.sp : "0";
+        }
+        if (resSnippetEl) {
+          resSnippetEl.textContent = res.snippets > 0 ? "+" + res.snippets : "0";
+        }
+        if (resConvertEl) {
+          if (res.shardsConverted > 0) {
+            const consumed = res.shardsConverted * CONFIG.MATCH.shardsPerSnippet;
+            resConvertEl.textContent =
+              consumed + " SHARDS \u2192 +" + res.shardsConverted + " SNIPPET" +
+              (res.shardsConverted > 1 ? "S" : "");
+            resConvertEl.classList.add("is-visible");
+          } else {
+            resConvertEl.textContent = "";
+            resConvertEl.classList.remove("is-visible");
+          }
+        }
+        if (resNoteEl) {
+          if (res.outcome === "WIN") {
+            resNoteEl.textContent = res.replay
+              ? "REPLAY · SHARDS " + currentState.shards + "/" + CONFIG.MATCH.shardsPerSnippet
+              : "NODE CAPTURED · SHARDS " + currentState.shards + "/" + CONFIG.MATCH.shardsPerSnippet;
+          } else if (res.outcome === "TRACED") {
+            resNoteEl.textContent = "HALF DATA RETAINED";
+          } else {
+            resNoteEl.textContent = "NOTHING RETAINED";
+          }
+        }
+      }
+
+      function endBreach(outcome) {
+        if (!breachState || breachState.ended) return null;
+        breachState.ended = true;
+        boardBusy = true;
+
+        const node = getNodeById(breachState.nodeId) || CONFIG.NODES[0];
+        let dataEarned = 0;
+        let spEarned = 0;
+        let snippetsEarned = 0;
+        let shardsEarned = 0;
+        let shardsConverted = 0;
+        let isReplay = false;
+
+        if (outcome === "WIN") {
+          isReplay = currentState.nodes[node.id] === "captured";
+          const clearData = (CONFIG.REWARDS.dataByLayer[1] || 20) *
+            (node.exit ? CONFIG.REWARDS.exitDataMultiplier : 1);
+
+          dataEarned = clearData + breachState.dataEarned;
+          shardsEarned = breachState.shardsEarned;
+          currentState.data += dataEarned;
+
+          if (!isReplay) {
+            spEarned = node.exit ? CONFIG.REWARDS.exitFirstClearSP : CONFIG.REWARDS.firstClearSP;
+            currentState.sp += spEarned;
+            unlockNextSnippetId();
+            snippetsEarned += 1;
+          }
+
+          /* Mark node captured and unlock next node in order (none after node 8) */
+          currentState.nodes[node.id] = "captured";
+          if (!node.exit) {
+            const nextNode = CONFIG.NODES.find(function (n) {
+              return n.index === node.index + 1;
+            });
+            if (nextNode && currentState.nodes[nextNode.id] === "locked") {
+              currentState.nodes[nextNode.id] = "open";
+            }
+          }
+
+          /* Auto-convert 3 shards -> 1 snippet */
+          const totalShards = currentState.shards + shardsEarned;
+          shardsConverted = Math.floor(totalShards / CONFIG.MATCH.shardsPerSnippet);
+          currentState.shards = totalShards % CONFIG.MATCH.shardsPerSnippet;
+          for (let i = 0; i < shardsConverted; i += 1) {
+            unlockNextSnippetId();
+            snippetsEarned += 1;
+          }
+
+          save(currentState);
+        } else if (outcome === "TRACED") {
+          dataEarned = Math.floor(breachState.dataEarned * CONFIG.REWARDS.tracedDataRatio);
+          currentState.data += dataEarned;
+          save(currentState);
+        }
+
+        const result = {
+          outcome: outcome,
+          nodeId: node.id,
+          replay: isReplay,
+          data: dataEarned,
+          sp: spEarned,
+          snippets: snippetsEarned,
+          shards: shardsEarned,
+          shardsConverted: shardsConverted,
+          shardsBalance: currentState.shards,
+          trace: breachState.trace,
+          traceCapacity: breachState.traceCapacity,
+          fwHp: breachState.fwHp,
+          fwShield: breachState.fwShield,
+          turns: breachState.turnNumber
+        };
+        lastBreachResult = result;
+        window.lastBreachResult = result;
+        renderResultScreen(result);
+        showScreen("result");
+        return result;
+      }
+
+      function finalizePlayerTurn(onComplete) {
+        if (!breachState || breachState.ended) {
+          boardBusy = false;
+          if (typeof onComplete === "function") onComplete();
+          return;
+        }
+
+        /* 3. Win check: firewall HP <= 0 -> WIN (before firewall moves) */
+        if (breachState.fwHp <= 0) {
+          endBreach("WIN");
+          if (typeof onComplete === "function") onComplete("WIN");
+          return;
+        }
+
+        /* 4. Firewall executes telegraphed move (or skips if cancelled by Zero-Day) */
+        executeFirewallMove();
+
+        /* 5. Trace check: trace >= capacity -> TRACED */
+        if (breachState.trace >= breachState.traceCapacity) {
+          endBreach("TRACED");
+          if (typeof onComplete === "function") onComplete("TRACED");
+          return;
+        }
+
+        /* 6. Telegraph next move -> player turn */
+        telegraphNextFirewallMove();
+        boardBusy = false;
+        if (typeof onComplete === "function") onComplete("CONTINUE");
+      }
+
+      function resolveCascades(onComplete) {
+        if (breachState && breachState.ended) {
+          boardBusy = false;
+          if (typeof onComplete === "function") onComplete();
+          return;
+        }
+
+        const runs = findMatches(board);
+        if (runs.length === 0) {
+          if (!hasAnyValidMove(board)) {
+            generateBoard();
+            renderBoard();
+          }
+          finalizePlayerTurn(onComplete);
+          return;
+        }
+
+        const result = scoreMatchRuns(board, runs);
+        const matchedKeys = new Set();
+        result.cells.forEach(function (cell) {
+          matchedKeys.add(cell.r + "," + cell.c);
+        });
+
+        totalHookScores.exploit += result.scores.exploit;
+        totalHookScores.stealth += result.scores.stealth;
+        totalHookScores.data += result.scores.data;
+        totalHookScores.payload += result.scores.payload;
+        totalShardsEarned += result.shards;
+        lastMatchSummary = {
+          type: result.primaryType,
+          size: result.primarySize,
+          shards: result.shards
+        };
+        updateBreachDebugUI();
+
+        /* 2. Apply wave effects (exploit, stealth, data, payload, zeroday, shards) */
+        applyWaveEffects(result);
+
+        renderBoard(matchedKeys);
+
+        window.setTimeout(function () {
+          result.cells.forEach(function (cell) {
+            board[cell.r][cell.c] = null;
+          });
+          const dropOffsets = dropAndRefill(board);
+          renderBoard(null, dropOffsets);
+          window.setTimeout(function () {
+            resolveCascades(onComplete);
+          }, 190);
+        }, 130);
+      }
+
+      function attemptSwap(a, b, onComplete) {
+        if (boardBusy || (breachState && breachState.ended)) return false;
+        const dist = Math.abs(a.r - b.r) + Math.abs(a.c - b.c);
+        if (dist !== 1) return false;
+
+        boardBusy = true;
+        selectedCell = null;
+
+        const tmp = board[a.r][a.c];
+        board[a.r][a.c] = board[b.r][b.c];
+        board[b.r][b.c] = tmp;
+
+        const valid = findMatches(board).length > 0;
+        if (!valid) {
+          /* Revert immediately in data model; consumes no turn */
+          board[b.r][b.c] = board[a.r][a.c];
+          board[a.r][a.c] = tmp;
+          animateSwapPair(a, b, true, function () {
+            renderBoard();
+            boardBusy = false;
+            if (typeof onComplete === "function") onComplete(false);
+          });
+          return false;
+        }
+
+        animateSwapPair(a, b, false, function () {
+          renderBoard();
+          resolveCascades(function (turnResult) {
+            if (typeof onComplete === "function") onComplete(true, turnResult);
+          });
+        });
+        return true;
+      }
+
+      function startBreach() {
+        boardInitialized = true;
+        selectedCell = null;
+        boardBusy = false;
+        totalHookScores = { exploit: 0, stealth: 0, data: 0, payload: 0 };
+        totalShardsEarned = 0;
+        lastMatchSummary = { type: "NONE", size: 0, shards: 0 };
+        breachState = freshBreachState();
+        generateBoard();
+        renderBreachHUD();
+        updateBreachDebugUI();
+        renderBoard();
+      }
+
+      function onShowBreachBoard() {
+        if (!boardInitialized || !breachState || breachState.ended) {
+          startBreach();
+        } else {
+          renderBreachHUD();
+          renderBoard();
+        }
+      }
+
+      function initBreachBoard() {
+        if (nodeBreachBtn) {
+          nodeBreachBtn.addEventListener("click", function () {
+            startBreach();
+            showScreen("breach");
+          });
+        }
+
+        if (nodeBackBtn) {
+          nodeBackBtn.addEventListener("click", function () {
+            showScreen("meshnet");
+          });
+        }
+
+        if (resultReturnBtn) {
+          resultReturnBtn.addEventListener("click", function () {
+            showScreen("meshnet");
+          });
+        }
+
+        if (breachBailBtn) {
+          breachBailBtn.addEventListener("click", function () {
+            if (!breachState || breachState.ended) return;
+            endBreach("BAIL");
+          });
+        }
+
+        if (!breachBoardEl) return;
+
+        breachBoardEl.addEventListener("click", function (e) {
+          if (boardBusy || (breachState && breachState.ended)) return;
+          const tileBtn = e.target && e.target.closest ? e.target.closest(".breach-tile") : null;
+          if (!tileBtn) return;
+
+          const r = Number(tileBtn.getAttribute("data-r"));
+          const c = Number(tileBtn.getAttribute("data-c"));
+          if (!Number.isFinite(r) || !Number.isFinite(c)) return;
+
+          if (!selectedCell) {
+            selectedCell = { r: r, c: c };
+            renderBoard();
+            return;
+          }
+
+          if (selectedCell.r === r && selectedCell.c === c) {
+            selectedCell = null;
+            renderBoard();
+            return;
+          }
+
+          const dist = Math.abs(selectedCell.r - r) + Math.abs(selectedCell.c - c);
+          if (dist === 1) {
+            attemptSwap(selectedCell, { r: r, c: c });
+          } else {
+            selectedCell = { r: r, c: c };
+            renderBoard();
+          }
+        });
+      }
+
+      /* Prevent pinch zoom on iOS Safari */
+      document.addEventListener("gesturestart", function (e) {
+        e.preventDefault();
+      }, { passive: false });
+
+      /* ============================================================
+         EXPOSE PUBLIC API FOR CONSOLE TESTING & LATER STAGES
+         ============================================================ */
+      window.CONFIG = CONFIG;
+      window.State = State;
+      window.HUD = HUD;
+      window.showScreen = showScreen;
+      window.showPanel = showPanel;
+      window.hideAllPanels = hideAllPanels;
+      window.showToast = showToast;
+      window.renderMeshnet = renderMeshnet;
+      window.openNodeScreen = openNodeScreen;
+      window.selectedNodeId = selectedNodeId;
+      window.getSelectedNode = function () { return getNodeById(selectedNodeId); };
+      window.getMeshPan = function () { return { x: panX, y: panY, bounds: getMeshPanBounds() }; };
+      window.getActiveScreen = function () { return activeScreen; };
+      window.getActivePanel = function () { return activePanel; };
+      window.BreachBoard = {
+        startBreach: startBreach,
+        generateBoard: generateBoard,
+        findMatches: findMatches,
+        scoreMatchRuns: scoreMatchRuns,
+        dropAndRefill: dropAndRefill,
+        attemptSwap: attemptSwap,
+        renderBoard: renderBoard,
+        renderBreachHUD: renderBreachHUD,
+        applyDamageToFirewall: applyDamageToFirewall,
+        executeFirewallMove: executeFirewallMove,
+        finalizePlayerTurn: finalizePlayerTurn,
+        endBreach: endBreach,
+        countZeroDays: countZeroDays,
+        getBoard: function () { return board; },
+        setBoard: function (next) { board = next; renderBoard(); },
+        getBreachState: function () { return breachState; },
+        getLastResult: function () { return lastBreachResult; },
+        getLastMatch: function () { return lastMatchSummary; },
+        getScores: function () { return Object.assign({}, totalHookScores); },
+        getShards: function () { return totalShardsEarned; }
+      };
+
+      /* ============================================================
+         BOOT
+         ============================================================ */
+      load();
+      HUD.setLeft(CONFIG.LAYER.siteTitle);
+      HUD.update(currentState);
+      initMeshnet();
+      renderMeshnet();
+      initBreachBoard();
+      showScreen("hero");
+      initHeroGestures();
+      startHeroTyping();
+    })();
+  </script>
+</body>
+</html>

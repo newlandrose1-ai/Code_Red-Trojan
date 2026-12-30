@@ -1,0 +1,6 @@
+{
+  "name": "CODE_RED: TROJAN",
+  "description": "Portrait CRT terminal breach game shell with phosphor-green art system, screen router, and persistent local state.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
