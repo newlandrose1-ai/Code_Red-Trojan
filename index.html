@@ -21,18 +21,81 @@
   />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary" />
+  <script>
+    (function () {
+      var palettes = [
+        {
+          accent: "#3dff9a", mid: "#2f8f5c", dim: "#1b5236", text: "#5ccf95",
+          glow: "rgba(61, 255, 154, 0.45)", bright: "#8dffc4",
+          rgb: "61, 255, 154", midRgb: "47, 143, 92", dimRgb: "27, 82, 54",
+          textRgb: "92, 207, 149", brightRgb: "141, 255, 196"
+        },
+        {
+          accent: "#ffb347", mid: "#a86a1e", dim: "#5c3a10", text: "#ffc978",
+          glow: "rgba(255, 179, 71, 0.45)", bright: "#ffd89b",
+          rgb: "255, 179, 71", midRgb: "168, 106, 30", dimRgb: "92, 58, 16",
+          textRgb: "255, 201, 120", brightRgb: "255, 216, 155"
+        },
+        {
+          accent: "#5ad8ff", mid: "#2f7f9c", dim: "#1a4a5c", text: "#7fe0ff",
+          glow: "rgba(90, 216, 255, 0.45)", bright: "#a8ecff",
+          rgb: "90, 216, 255", midRgb: "47, 127, 156", dimRgb: "26, 74, 92",
+          textRgb: "127, 224, 255", brightRgb: "168, 236, 255"
+        }
+      ];
+      var idx = 0;
+      try {
+        var raw = window.localStorage.getItem("codered_save_v1");
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && parsed.virus && typeof parsed.virus.colour === "number") {
+            var c = Math.floor(parsed.virus.colour);
+            if (c >= 0 && c <= 2) idx = c;
+          }
+        }
+      } catch (_e) {
+        idx = 0;
+      }
+      var p = palettes[idx];
+      var root = document.documentElement.style;
+      root.setProperty("--accent", p.accent);
+      root.setProperty("--accent-mid", p.mid);
+      root.setProperty("--accent-dim", p.dim);
+      root.setProperty("--accent-text", p.text);
+      root.setProperty("--accent-glow", p.glow);
+      root.setProperty("--accent-bright", p.bright);
+      root.setProperty("--accent-rgb", p.rgb);
+      root.setProperty("--accent-mid-rgb", p.midRgb);
+      root.setProperty("--accent-dim-rgb", p.dimRgb);
+      root.setProperty("--accent-text-rgb", p.textRgb);
+      root.setProperty("--accent-bright-rgb", p.brightRgb);
+    })();
+  </script>
   <style>
     /* ============================================================
-       DESIGN TOKENS — LOCKED PALETTE & TYPOGRAPHY
+       DESIGN TOKENS — ACCENT PALETTE & LOCKED TILE COLOURS
        ============================================================ */
     :root {
       --bg: #000000;
-      --phosphor: #3dff9a;
-      --text: #5ccf95;
-      --chrome: #2f8f5c;
-      --chrome-dim: #1b5236;
+      --accent: #3dff9a;
+      --accent-mid: #2f8f5c;
+      --accent-dim: #1b5236;
+      --accent-text: #5ccf95;
+      --accent-glow: rgba(61, 255, 154, 0.45);
+      --accent-bright: #8dffc4;
+      --accent-rgb: 61, 255, 154;
+      --accent-mid-rgb: 47, 143, 92;
+      --accent-dim-rgb: 27, 82, 54;
+      --accent-text-rgb: 92, 207, 149;
+      --accent-bright-rgb: 141, 255, 196;
 
-      /* Flat, hard-edged game tile colours (zero glow/gradient/radius) */
+      /* Legacy semantic aliases driven by active accent palette */
+      --phosphor: var(--accent);
+      --text: var(--accent-text);
+      --chrome: var(--accent-mid);
+      --chrome-dim: var(--accent-dim);
+
+      /* Flat, hard-edged game tile colours (LOCKED — never re-tint) */
       --tile-exploit: #ff3b3b;
       --tile-stealth: #3b7bff;
       --tile-data: #35d94a;
@@ -44,8 +107,8 @@
       --label-track: 0.12em;
       --hud-h: 56px;
 
-      --bloom-text: 0 0 8px rgba(61, 255, 154, 0.48), 0 0 18px rgba(61, 255, 154, 0.18);
-      --bloom-chrome: 0 0 6px rgba(47, 143, 92, 0.45);
+      --bloom-text: 0 0 8px var(--accent-glow), 0 0 18px rgba(var(--accent-rgb), 0.18);
+      --bloom-chrome: 0 0 6px rgba(var(--accent-mid-rgb), 0.45);
     }
 
     /* ============================================================
@@ -91,8 +154,12 @@
       height: 100dvh;
       max-width: 100vw;
       margin: 0 auto;
-      overflow: hidden;
+      overflow: visible;
       background: var(--bg);
+    }
+
+    main {
+      overflow: visible;
     }
 
     /* ============================================================
@@ -109,7 +176,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      z-index: 40;
+      z-index: 20;
       pointer-events: none;
       font-size: 12px;
       letter-spacing: 0.12em;
@@ -275,7 +342,7 @@
       z-index: 30;
       background: rgba(0, 0, 0, 0.94);
       border: 1px solid var(--chrome-dim);
-      box-shadow: inset 0 0 28px rgba(61, 255, 154, 0.06);
+      box-shadow: inset 0 0 28px rgba(var(--accent-rgb), 0.06);
     }
 
     .panel.is-active {
@@ -300,7 +367,7 @@
       max-width: 100%;
       text-align: center;
       border: 1px solid var(--chrome-dim);
-      box-shadow: 0 0 18px rgba(47, 143, 92, 0.14), inset 0 0 14px rgba(61, 255, 154, 0.05);
+      box-shadow: 0 0 18px rgba(var(--accent-mid-rgb), 0.14), inset 0 0 14px rgba(var(--accent-rgb), 0.05);
     }
 
     .placeholder-kind {
@@ -332,6 +399,7 @@
        ============================================================ */
     #screen-hero {
       padding: 0;
+      overflow: visible;
       touch-action: none;
       cursor: pointer;
     }
@@ -342,14 +410,15 @@
       left: 8%;
       right: 8%;
       height: 1.1px;
+      z-index: 10;
       background: linear-gradient(
         to right,
-        rgba(27, 82, 54, 0) 0%,
+        rgba(var(--accent-dim-rgb), 0) 0%,
         var(--chrome-dim) 10%,
         var(--chrome-dim) 90%,
-        rgba(27, 82, 54, 0) 100%
+        rgba(var(--accent-dim-rgb), 0) 100%
       );
-      box-shadow: 0 0 8px rgba(47, 143, 92, 0.35);
+      box-shadow: 0 0 8px rgba(var(--accent-mid-rgb), 0.35);
       pointer-events: none;
     }
 
@@ -369,14 +438,15 @@
       top: 30%;
       height: 40%;
       width: 1.1px;
+      z-index: 10;
       background: linear-gradient(
         to bottom,
-        rgba(47, 143, 92, 0) 0%,
+        rgba(var(--accent-mid-rgb), 0) 0%,
         var(--chrome) 14%,
         var(--chrome) 86%,
-        rgba(47, 143, 92, 0) 100%
+        rgba(var(--accent-mid-rgb), 0) 100%
       );
-      box-shadow: 0 0 9px rgba(61, 255, 154, 0.28);
+      box-shadow: 0 0 9px rgba(var(--accent-rgb), 0.28);
       transform: translateX(-50%);
       pointer-events: none;
     }
@@ -394,9 +464,10 @@
       position: absolute;
       top: 50%;
       height: 1.1px;
+      z-index: 10;
       transform: translateY(-50%);
       background: var(--chrome);
-      box-shadow: 0 0 9px rgba(61, 255, 154, 0.3);
+      box-shadow: 0 0 9px rgba(var(--accent-rgb), 0.3);
       pointer-events: none;
     }
 
@@ -410,35 +481,111 @@
       width: 13%;
     }
 
-    /* Virus centred inside the H gap — enlarged */
+    /* Virus sits atop the page: above rails/H (z:10) and HUD (z:20) */
     #hero-virus-wrap {
       position: absolute;
       left: 50%;
       top: 50%;
-      width: min(46vw, 210px);
-      height: min(46vw, 210px);
+      width: clamp(200px, 64vw, 300px);
+      height: clamp(200px, 64vw, 300px);
       transform: translate(-50%, -50%);
-      pointer-events: none;
+      z-index: 30;
+      overflow: visible;
+      pointer-events: auto;
       display: flex;
       align-items: center;
       justify-content: center;
+      transition:
+        top 200ms cubic-bezier(0.16, 1, 0.3, 1),
+        transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Live preview position above 62% Customise bottom sheet */
+    #app[data-panel="customise"] #hero-virus-wrap {
+      top: 20%;
+      transform: translate(-50%, -50%) scale(0.76);
+    }
+
+    /* Separate contact shadow beneath the virus (NOT inside the SVG) */
+    #hero-virus-contact-shadow {
+      position: absolute;
+      left: 50%;
+      bottom: -8px;
+      width: 60%;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--accent);
+      filter: blur(10px);
+      opacity: 0.14;
+      transform: translateX(-50%) scaleX(1);
+      pointer-events: none;
+      will-change: transform, opacity;
+      animation: virus-contact-shadow 4.2s ease-in-out infinite;
+    }
+
+    /* Float and sway run on separate elements so they never fight */
+    #hero-virus-float {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      will-change: transform;
+      animation: virus-float 4.2s ease-in-out infinite;
+    }
+
+    #hero-virus-sway {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      will-change: transform;
+      animation: virus-sway 7s ease-in-out infinite;
     }
 
     #hero-virus {
       width: 100%;
       height: 100%;
       overflow: visible;
+      pointer-events: none;
       filter:
-        drop-shadow(0 0 5px rgba(61, 255, 154, 0.55))
-        drop-shadow(0 0 14px rgba(47, 143, 92, 0.38));
+        drop-shadow(0 18px 26px rgba(var(--accent-rgb), 0.30))
+        drop-shadow(0 4px 0 rgba(0, 0, 0, 0.85));
       transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), filter 180ms ease;
     }
 
     #hero-virus.is-flashing {
       transform: scale(1.1);
       filter:
-        drop-shadow(0 0 10px rgba(61, 255, 154, 1))
-        drop-shadow(0 0 26px rgba(61, 255, 154, 0.85));
+        drop-shadow(0 18px 28px rgba(var(--accent-rgb), 0.55))
+        drop-shadow(0 0 18px rgba(var(--accent-rgb), 0.72))
+        drop-shadow(0 4px 0 rgba(0, 0, 0, 0.9));
+    }
+
+    @keyframes virus-float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    @keyframes virus-sway {
+      0%, 100% { transform: rotate(-1.5deg); }
+      50% { transform: rotate(1.5deg); }
+    }
+
+    @keyframes virus-contact-shadow {
+      0%, 100% {
+        transform: translateX(-50%) scaleX(1);
+        opacity: 0.14;
+      }
+      50% {
+        transform: translateX(-50%) scaleX(0.9);
+        opacity: 0.08;
+      }
     }
 
     /* Hold progress ring surrounding the virus */
@@ -459,22 +606,22 @@
 
     #hero-hold-progress {
       fill: none;
-      stroke: var(--phosphor);
+      stroke: var(--accent);
       stroke-width: 2;
       stroke-linecap: square;
       transform: rotate(-90deg);
       transform-origin: 80px 80px;
-      filter: drop-shadow(0 0 6px rgba(61, 255, 154, 0.8));
+      filter: drop-shadow(0 0 6px rgba(var(--accent-rgb), 0.8));
     }
 
     #hero-hold-track {
       fill: none;
-      stroke: var(--chrome-dim);
+      stroke: var(--accent-dim);
       stroke-width: 1;
       opacity: 0.45;
     }
 
-    /* Virus orbital animations (only the virus animates continuously here) */
+    /* Virus SPORE orbital animations */
     .virus-orbit-a {
       animation: virus-spin 9s linear infinite;
     }
@@ -487,13 +634,43 @@
       animation: virus-spin 26s linear infinite;
     }
 
+    /* Virus SHARD plate counter-rotations (11s / 17s / 24s) */
+    .virus-shard-orbit-a {
+      animation: virus-spin 11s linear infinite;
+    }
+
+    .virus-shard-orbit-b {
+      animation: virus-spin 17s linear infinite reverse;
+    }
+
+    .virus-shard-orbit-c {
+      animation: virus-spin 24s linear infinite;
+    }
+
+    .virus-shard-core {
+      transform-origin: 0px 0px;
+      animation: virus-shard-pulse 2.8s ease-in-out infinite;
+    }
+
+    /* Virus WORM undulating segments (period 3.2s, amplitude 4px, 90ms lag) */
+    .virus-worm-seg {
+      animation: virus-worm-wave 3.2s ease-in-out infinite;
+    }
+
+    .virus-worm-seg-0 { animation-delay: 0ms; }
+    .virus-worm-seg-1 { animation-delay: 90ms; }
+    .virus-worm-seg-2 { animation-delay: 180ms; }
+    .virus-worm-seg-3 { animation-delay: 270ms; }
+    .virus-worm-seg-4 { animation-delay: 360ms; }
+    .virus-worm-seg-5 { animation-delay: 450ms; }
+
     .virus-core-ring {
       transform-origin: 0px 0px;
       animation: virus-pulse 2.8s ease-in-out infinite;
     }
 
     .virus-core-dot {
-      animation: virus-flicker 3.6s steps(1, end) infinite;
+      animation: virus-flicker 2.2s ease-in-out infinite;
     }
 
     @keyframes virus-spin {
@@ -512,11 +689,21 @@
       }
     }
 
+    @keyframes virus-shard-pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+
+    @keyframes virus-worm-wave {
+      0%, 100% { transform: translateY(-4px); }
+      50% { transform: translateY(4px); }
+    }
+
     @keyframes virus-flicker {
-      0%, 18%, 22%, 61%, 63%, 100% { opacity: 1; }
-      19% { opacity: 0.45; }
-      21% { opacity: 0.82; }
-      62% { opacity: 0.35; }
+      0%, 100% { opacity: 1; }
+      45% { opacity: 0.72; }
+      55% { opacity: 1; }
+      82% { opacity: 0.78; }
     }
 
     /* Bottom centre hex hint bar + downward chevron (2.6s bob loop) */
@@ -537,7 +724,7 @@
       width: 72px;
       height: 24px;
       overflow: visible;
-      filter: drop-shadow(0 0 5px rgba(61, 255, 154, 0.42));
+      filter: drop-shadow(0 0 5px rgba(var(--accent-rgb), 0.42));
       animation: hint-bob 2.6s ease-in-out infinite;
     }
 
@@ -545,7 +732,7 @@
       width: 10px;
       height: 8px;
       overflow: visible;
-      filter: drop-shadow(0 0 4px rgba(61, 255, 154, 0.45));
+      filter: drop-shadow(0 0 4px rgba(var(--accent-rgb), 0.45));
       animation: hint-bob 2.6s ease-in-out infinite;
     }
 
@@ -565,7 +752,7 @@
       padding: 8px 16px;
       background: rgba(0, 0, 0, 0.94);
       border: 1px solid var(--chrome);
-      box-shadow: 0 0 14px rgba(61, 255, 154, 0.28), inset 0 0 8px rgba(61, 255, 154, 0.08);
+      box-shadow: 0 0 14px rgba(var(--accent-rgb), 0.28), inset 0 0 8px rgba(var(--accent-rgb), 0.08);
       color: var(--text);
       text-shadow: var(--bloom-chrome);
       font-size: 12px;
@@ -613,7 +800,7 @@
       width: 78px;
       height: 24px;
       overflow: visible;
-      filter: drop-shadow(0 0 8px rgba(61, 255, 154, 0.55));
+      filter: drop-shadow(0 0 8px rgba(var(--accent-rgb), 0.55));
       animation: boot-pulse 1.8s ease-in-out infinite;
     }
 
@@ -651,7 +838,7 @@
       padding: 24px 20px;
       border: 1px solid var(--chrome);
       background: #000000;
-      box-shadow: 0 0 22px rgba(47, 143, 92, 0.34), inset 0 0 18px rgba(61, 255, 154, 0.06);
+      box-shadow: 0 0 22px rgba(var(--accent-mid-rgb), 0.34), inset 0 0 18px rgba(var(--accent-rgb), 0.06);
       display: flex;
       flex-direction: column;
       gap: 20px;
@@ -689,7 +876,7 @@
     .confirm-btn--primary {
       border-color: var(--phosphor);
       color: var(--phosphor);
-      background: rgba(61, 255, 154, 0.1);
+      background: rgba(var(--accent-rgb), 0.1);
       text-shadow: var(--bloom-text);
     }
 
@@ -720,7 +907,7 @@
     #session-closed-hex {
       width: 72px;
       height: 24px;
-      filter: drop-shadow(0 0 6px rgba(47, 143, 92, 0.5));
+      filter: drop-shadow(0 0 6px rgba(var(--accent-mid-rgb), 0.5));
     }
 
     /* ============================================================
@@ -770,10 +957,10 @@
       align-items: center;
       justify-content: center;
       border: 1px solid var(--chrome);
-      background: rgba(2, 12, 7, 0.85);
+      background: linear-gradient(rgba(var(--accent-dim-rgb), 0.24), rgba(var(--accent-dim-rgb), 0.24)), rgba(0, 0, 0, 0.85);
       box-shadow:
-        0 0 12px rgba(47, 143, 92, 0.34),
-        inset 0 0 14px rgba(61, 255, 154, 0.08);
+        0 0 12px rgba(var(--accent-mid-rgb), 0.34),
+        inset 0 0 14px rgba(var(--accent-rgb), 0.08);
     }
 
     /* Outer double-line rail */
@@ -783,7 +970,7 @@
       inset: -4px -3px;
       border-top: 1px solid var(--chrome-dim);
       border-bottom: 1px solid var(--chrome-dim);
-      box-shadow: 0 0 8px rgba(47, 143, 92, 0.25);
+      box-shadow: 0 0 8px rgba(var(--accent-mid-rgb), 0.25);
       pointer-events: none;
     }
 
@@ -792,7 +979,7 @@
       content: "";
       position: absolute;
       inset: 3px;
-      border: 1px solid rgba(47, 143, 92, 0.65);
+      border: 1px solid rgba(var(--accent-mid-rgb), 0.65);
       pointer-events: none;
     }
 
@@ -810,13 +997,13 @@
     .mesh-bracket--l {
       left: -6px;
       border-left: 1px solid var(--chrome);
-      box-shadow: -3px 0 8px rgba(47, 143, 92, 0.25);
+      box-shadow: -3px 0 8px rgba(var(--accent-mid-rgb), 0.25);
     }
 
     .mesh-bracket--r {
       right: -6px;
       border-right: 1px solid var(--chrome);
-      box-shadow: 3px 0 8px rgba(47, 143, 92, 0.25);
+      box-shadow: 3px 0 8px rgba(var(--accent-mid-rgb), 0.25);
     }
 
     .mesh-corner-sq {
@@ -858,8 +1045,8 @@
       background:
         radial-gradient(
           ellipse 85% 75% at 50% 50%,
-          #051a0e 0%,
-          #020c06 58%,
+          rgba(var(--accent-dim-rgb), 0.34) 0%,
+          rgba(var(--accent-dim-rgb), 0.14) 58%,
           #000000 100%
         );
       touch-action: none;
@@ -895,10 +1082,10 @@
       transform: translate3d(0px, 0px, 0px);
       will-change: transform;
       background-image:
-        linear-gradient(to right, rgba(61, 255, 154, 0.055) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(61, 255, 154, 0.055) 1px, transparent 1px),
-        radial-gradient(circle at 50% 50%, transparent 118px, rgba(47, 143, 92, 0.09) 119px, transparent 120px),
-        radial-gradient(circle at 50% 50%, transparent 210px, rgba(47, 143, 92, 0.06) 211px, transparent 212px);
+        linear-gradient(to right, rgba(var(--accent-rgb), 0.055) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(var(--accent-rgb), 0.055) 1px, transparent 1px),
+        radial-gradient(circle at 50% 50%, transparent 118px, rgba(var(--accent-mid-rgb), 0.09) 119px, transparent 120px),
+        radial-gradient(circle at 50% 50%, transparent 210px, rgba(var(--accent-mid-rgb), 0.06) 211px, transparent 212px);
       background-size: 40px 40px, 40px 40px, 100% 100%, 100% 100%;
     }
 
@@ -919,7 +1106,7 @@
 
     .mesh-edge.is-active {
       stroke: var(--chrome);
-      filter: drop-shadow(0 0 4px rgba(61, 255, 154, 0.35));
+      filter: drop-shadow(0 0 4px rgba(var(--accent-rgb), 0.35));
     }
 
     /* Nodes on the pannable field (56px circle, 64px hit area) */
@@ -965,7 +1152,7 @@
       stroke: none;
     }
 
-    /* Locked: 1px #1b5236 outline, no fill */
+    /* Locked: 1px var(--accent-dim) outline, no fill */
     .mesh-node[data-state="locked"] .mesh-node-ring-outer,
     .mesh-node[data-state="locked"] .mesh-node-ring-inner {
       stroke: var(--chrome-dim);
@@ -981,9 +1168,9 @@
       color: var(--chrome-dim);
     }
 
-    /* Open: 2px #3dff9a outline with pulse */
+    /* Open: 2px var(--accent) outline with pulse */
     .mesh-node[data-state="open"] .mesh-node-svg {
-      filter: drop-shadow(0 0 7px rgba(61, 255, 154, 0.65));
+      filter: drop-shadow(0 0 7px rgba(var(--accent-rgb), 0.65));
       animation: mesh-node-pulse 2s ease-in-out infinite;
     }
 
@@ -1003,9 +1190,9 @@
       text-shadow: var(--bloom-text);
     }
 
-    /* Captured: solid #2f8f5c fill with #3dff9a 1px inner ring */
+    /* Captured: solid var(--accent-mid) fill with var(--accent) 1px inner ring */
     .mesh-node[data-state="captured"] .mesh-node-svg {
-      filter: drop-shadow(0 0 6px rgba(61, 255, 154, 0.4));
+      filter: drop-shadow(0 0 6px rgba(var(--accent-rgb), 0.4));
     }
 
     .mesh-node[data-state="captured"] .mesh-node-ring-outer {
@@ -1078,9 +1265,9 @@
     .mesh-card-box {
       width: min(290px, 100%);
       padding: 22px 20px 18px;
-      background: rgba(2, 10, 6, 0.96);
+      background: rgba(0, 0, 0, 0.96);
       border: 1px solid var(--chrome);
-      box-shadow: 0 0 22px rgba(47, 143, 92, 0.34), inset 0 0 18px rgba(61, 255, 154, 0.06);
+      box-shadow: 0 0 22px rgba(var(--accent-mid-rgb), 0.34), inset 0 0 18px rgba(var(--accent-rgb), 0.06);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -1117,11 +1304,11 @@
       letter-spacing: 0.12em;
       text-transform: uppercase;
       cursor: pointer;
-      box-shadow: 0 0 10px rgba(47, 143, 92, 0.25);
+      box-shadow: 0 0 10px rgba(var(--accent-mid-rgb), 0.25);
     }
 
     .mesh-card-btn:active {
-      background: rgba(61, 255, 154, 0.12);
+      background: rgba(var(--accent-rgb), 0.12);
     }
 
     /* ============================================================
@@ -1177,12 +1364,12 @@
       letter-spacing: 0.12em;
       text-transform: uppercase;
       cursor: pointer;
-      box-shadow: 0 0 8px rgba(47, 143, 92, 0.25);
+      box-shadow: 0 0 8px rgba(var(--accent-mid-rgb), 0.25);
       flex-shrink: 0;
     }
 
     #breach-bail-btn:active {
-      background: rgba(61, 255, 154, 0.14);
+      background: rgba(var(--accent-rgb), 0.14);
     }
 
     .breach-meters {
@@ -1192,7 +1379,7 @@
       padding: 8px 10px;
       border: 1px solid var(--chrome-dim);
       background: rgba(0, 0, 0, 0.85);
-      box-shadow: 0 0 12px rgba(47, 143, 92, 0.18), inset 0 0 12px rgba(61, 255, 154, 0.04);
+      box-shadow: 0 0 12px rgba(var(--accent-mid-rgb), 0.18), inset 0 0 12px rgba(var(--accent-rgb), 0.04);
     }
 
     .breach-meter-row {
@@ -1230,7 +1417,7 @@
       position: relative;
       height: 10px;
       width: 100%;
-      background: #04120a;
+      background: rgba(var(--accent-dim-rgb), 0.24);
       border: 1px solid var(--chrome-dim);
       overflow: hidden;
     }
@@ -1241,7 +1428,7 @@
       transform-origin: left center;
       transform: scaleX(1);
       background: var(--phosphor);
-      box-shadow: 0 0 8px rgba(61, 255, 154, 0.6);
+      box-shadow: 0 0 8px rgba(var(--accent-rgb), 0.6);
       transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1);
     }
 
@@ -1253,36 +1440,36 @@
     .breach-bar-fill--trace {
       transform: scaleX(0);
       background: var(--chrome);
-      box-shadow: 0 0 8px rgba(47, 143, 92, 0.65);
+      box-shadow: 0 0 8px rgba(var(--accent-mid-rgb), 0.65);
     }
 
     .breach-bar-fill--trace.is-high {
       background: var(--phosphor);
-      box-shadow: 0 0 10px rgba(61, 255, 154, 0.85);
+      box-shadow: 0 0 10px rgba(var(--accent-rgb), 0.85);
     }
 
     .breach-bar-fill--trace.is-trace-pulse {
-      background: #8dffc4;
-      box-shadow: 0 0 14px rgba(141, 255, 196, 0.95);
+      background: var(--accent-bright);
+      box-shadow: 0 0 14px rgba(var(--accent-bright-rgb), 0.95);
     }
 
     .breach-bar-track.is-trace-edge {
-      border-color: #8dffc4;
-      box-shadow: 0 0 10px rgba(141, 255, 196, 0.6);
+      border-color: var(--accent-bright);
+      box-shadow: 0 0 10px rgba(var(--accent-bright-rgb), 0.6);
     }
 
     #breach-telegraph {
       padding: 6px 10px;
       margin-bottom: 8px;
       border: 1px solid var(--chrome);
-      background: rgba(2, 12, 7, 0.8);
+      background: linear-gradient(rgba(var(--accent-dim-rgb), 0.22), rgba(var(--accent-dim-rgb), 0.22)), rgba(0, 0, 0, 0.82);
       text-align: center;
       font-size: 14px;
       letter-spacing: 0.04em;
       line-height: 1.5;
       color: var(--text);
       text-shadow: var(--bloom-chrome);
-      box-shadow: 0 0 10px rgba(47, 143, 92, 0.22);
+      box-shadow: 0 0 10px rgba(var(--accent-mid-rgb), 0.22);
       white-space: nowrap;
     }
 
@@ -1334,7 +1521,7 @@
       width: 100%;
       height: 100%;
       pointer-events: none;
-      filter: drop-shadow(0 0 6px rgba(61, 255, 154, 0.35));
+      filter: drop-shadow(0 0 6px rgba(var(--accent-rgb), 0.35));
     }
 
     #breach-payload-pips {
@@ -1358,7 +1545,7 @@
     .payload-pip.is-filled {
       background: var(--phosphor);
       border-color: var(--phosphor);
-      box-shadow: 0 0 7px rgba(61, 255, 154, 0.72);
+      box-shadow: 0 0 7px rgba(var(--accent-rgb), 0.72);
     }
 
     .payload-pip.is-draining {
@@ -1537,7 +1724,7 @@
     .result-card-convert {
       padding: 10px 12px;
       border: 1px solid var(--phosphor);
-      background: rgba(61, 255, 154, 0.08);
+      background: rgba(var(--accent-rgb), 0.08);
       color: var(--phosphor);
       text-shadow: var(--bloom-text);
       font-size: 12px;
@@ -1578,14 +1765,14 @@
       letter-spacing: 0.12em;
       text-transform: uppercase;
       cursor: pointer;
-      box-shadow: 0 0 12px rgba(47, 143, 92, 0.25);
+      box-shadow: 0 0 12px rgba(var(--accent-mid-rgb), 0.25);
     }
 
     .term-btn--primary {
-      background: rgba(61, 255, 154, 0.12);
+      background: rgba(var(--accent-rgb), 0.12);
       border-color: var(--phosphor);
       color: var(--phosphor);
-      box-shadow: 0 0 16px rgba(61, 255, 154, 0.28);
+      box-shadow: 0 0 16px rgba(var(--accent-rgb), 0.28);
     }
 
     .term-btn--dim {
@@ -1600,7 +1787,7 @@
     }
 
     .term-btn:active {
-      background: rgba(61, 255, 154, 0.22);
+      background: rgba(var(--accent-rgb), 0.22);
     }
 
     /* Soft world: CRT barrel outline with sharp corners & phosphor ghost */
@@ -1612,8 +1799,8 @@
       pointer-events: none;
       overflow: visible;
       filter:
-        drop-shadow(0 0 6px rgba(61, 255, 154, 0.42))
-        drop-shadow(0 0 14px rgba(47, 143, 92, 0.28));
+        drop-shadow(0 0 6px rgba(var(--accent-rgb), 0.42))
+        drop-shadow(0 0 14px rgba(var(--accent-mid-rgb), 0.28));
     }
 
     /* Hard tiles: strictly flat, full saturation, zero glow, zero gradient, zero radius */
@@ -1674,7 +1861,7 @@
       content: "";
       position: absolute;
       inset: 0;
-      border: 2px solid #3dff9a;
+      border: 2px solid var(--accent);
       pointer-events: none;
       animation: tile-select-pulse 1.4s ease-in-out infinite;
     }
@@ -1740,7 +1927,7 @@
       font-weight: 700;
       letter-spacing: 0.16em;
       color: var(--phosphor);
-      text-shadow: 0 0 10px rgba(61, 255, 154, 0.85);
+      text-shadow: 0 0 10px rgba(var(--accent-rgb), 0.85);
       opacity: 0;
       white-space: nowrap;
     }
@@ -1959,7 +2146,7 @@
       100% { opacity: 0; }
     }
 
-    /* 3. DATA — DOWNLOAD (compress via scaleY, #8dffc4 fill L->R, vanish) */
+    /* 3. DATA — DOWNLOAD (compress via scaleY, var(--accent-bright) fill L->R, vanish) */
     .vfx-data {
       background: #35d94a;
       overflow: hidden;
@@ -2073,7 +2260,7 @@
       padding: 6px 8px;
       border: 1px solid var(--chrome-dim);
       background: rgba(0, 0, 0, 0.86);
-      box-shadow: 0 0 10px rgba(47, 143, 92, 0.12);
+      box-shadow: 0 0 10px rgba(var(--accent-mid-rgb), 0.12);
       display: flex;
       flex-direction: column;
       gap: 2px;
@@ -2113,7 +2300,7 @@
       align-items: stretch;
       justify-content: flex-start;
       background:
-        radial-gradient(ellipse 70% 55% at 50% 42%, rgba(61, 255, 154, 0.06) 0%, rgba(0, 0, 0, 0.96) 72%),
+        radial-gradient(ellipse 70% 55% at 50% 42%, rgba(var(--accent-rgb), 0.06) 0%, rgba(0, 0, 0, 0.96) 72%),
         var(--bg);
       border: 0;
       box-shadow: none;
@@ -2190,7 +2377,7 @@
       min-width: 44px;
       padding: 0 14px;
       cursor: pointer;
-      box-shadow: 0 0 6px rgba(47, 143, 92, 0.2);
+      box-shadow: 0 0 6px rgba(var(--accent-mid-rgb), 0.2);
       flex: 0 0 auto;
     }
 
@@ -2225,7 +2412,7 @@
       gap: 0;
       min-width: 0;
       border: 1px solid var(--chrome-dim);
-      background: rgba(3, 12, 8, 0.72);
+      background: rgba(0, 0, 0, 0.72);
     }
 
     .skill-col-head {
@@ -2277,7 +2464,7 @@
     }
 
     .skill-card.is-master {
-      background: rgba(5, 22, 13, 0.78);
+      background: linear-gradient(rgba(var(--accent-dim-rgb), 0.26), rgba(var(--accent-dim-rgb), 0.26)), rgba(0, 0, 0, 0.82);
     }
 
     .skill-card.is-ready {
@@ -2286,12 +2473,12 @@
 
     .skill-card.is-owned {
       color: var(--phosphor);
-      background: rgba(16, 46, 30, 0.36);
+      background: rgba(var(--accent-dim-rgb), 0.36);
     }
 
     .skill-card.is-equipped {
-      background: rgba(61, 255, 154, 0.14);
-      box-shadow: inset 0 0 12px rgba(61, 255, 154, 0.18);
+      background: rgba(var(--accent-rgb), 0.14);
+      box-shadow: inset 0 0 12px rgba(var(--accent-rgb), 0.18);
     }
 
     .skill-card-top {
@@ -2369,13 +2556,13 @@
     .skill-action-btn.is-spend {
       border-color: var(--phosphor);
       color: var(--phosphor);
-      box-shadow: 0 0 8px rgba(61, 255, 154, 0.2);
+      box-shadow: 0 0 8px rgba(var(--accent-rgb), 0.2);
     }
 
     .skill-action-btn.is-equip {
       border-color: var(--chrome);
       color: var(--phosphor);
-      background: rgba(16, 46, 30, 0.45);
+      background: rgba(var(--accent-dim-rgb), 0.42);
     }
 
     .skill-action-btn.is-equipped {
@@ -2628,7 +2815,7 @@
       align-items: stretch;
       justify-content: flex-start;
       background:
-        radial-gradient(ellipse 70% 55% at 50% 42%, rgba(61, 255, 154, 0.06) 0%, rgba(0, 0, 0, 0.96) 72%),
+        radial-gradient(ellipse 70% 55% at 50% 42%, rgba(var(--accent-rgb), 0.06) 0%, rgba(0, 0, 0, 0.96) 72%),
         var(--bg);
       border: 0;
       box-shadow: none;
@@ -2705,7 +2892,7 @@
       min-width: 44px;
       padding: 0 14px;
       cursor: pointer;
-      box-shadow: 0 0 6px rgba(47, 143, 92, 0.2);
+      box-shadow: 0 0 6px rgba(var(--accent-mid-rgb), 0.2);
       flex: 0 0 auto;
     }
 
@@ -2773,9 +2960,9 @@
       gap: 10px;
       padding: 12px;
       border: 1px solid var(--chrome);
-      background: rgba(3, 12, 8, 0.84);
+      background: rgba(0, 0, 0, 0.84);
       box-shadow:
-        inset 0 0 14px rgba(61, 255, 154, 0.06),
+        inset 0 0 14px rgba(var(--accent-rgb), 0.06),
         var(--bloom-chrome);
       min-width: 0;
     }
@@ -2856,21 +3043,21 @@
       text-transform: uppercase;
       line-height: 1.1;
       cursor: pointer;
-      box-shadow: 0 0 8px rgba(61, 255, 154, 0.18);
+      box-shadow: 0 0 8px rgba(var(--accent-rgb), 0.18);
     }
 
     .vault-copy-btn.is-copied {
       background: var(--phosphor);
       color: #000000;
       font-weight: 700;
-      box-shadow: 0 0 12px rgba(61, 255, 154, 0.45);
+      box-shadow: 0 0 12px rgba(var(--accent-rgb), 0.45);
     }
 
     .vault-code {
       margin: 0;
       padding: 12px;
       border: 1px solid var(--chrome-dim);
-      background: #050d08;
+      background: rgba(var(--accent-dim-rgb), 0.18);
       color: var(--text);
       font-family: ui-monospace, Menlo, Consolas, "Courier New", monospace;
       font-size: 12px;
@@ -2893,6 +3080,234 @@
     }
 
     /* ============================================================
+       PATCH D — CUSTOMISE BOTTOM SHEET (62% HEIGHT, LIVE PREVIEW)
+       ============================================================ */
+    #panel-customise {
+      position: fixed;
+      inset: 0;
+      z-index: 55;
+      padding: 0;
+      display: none;
+      flex-direction: column;
+      justify-content: flex-end;
+      background: transparent;
+      pointer-events: auto;
+      animation: none;
+    }
+
+    #panel-customise.is-active {
+      display: flex;
+      animation: none;
+    }
+
+    #customise-sheet {
+      width: 100%;
+      height: 62dvh;
+      max-height: 62dvh;
+      background: linear-gradient(
+        to bottom,
+        rgba(var(--accent-dim-rgb), 0.28) 0%,
+        rgba(0, 0, 0, 0.96) 28%,
+        rgba(0, 0, 0, 0.98) 100%
+      );
+      border-top: 1px solid var(--accent-mid);
+      box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.88), 0 -1px 16px rgba(var(--accent-rgb), 0.2);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 12px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+      overflow-y: auto;
+      transform: translateY(100%);
+      animation: customise-slide-up 200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes customise-slide-up {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0%); }
+    }
+
+    .customise-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--accent-dim);
+      flex-shrink: 0;
+    }
+
+    .customise-title {
+      font-size: 13px;
+      letter-spacing: 0.24em;
+      color: var(--accent-text);
+      text-shadow: var(--bloom-chrome);
+      font-weight: 400;
+      text-transform: uppercase;
+    }
+
+    #customise-close-btn {
+      appearance: none;
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border: 1px solid var(--accent-dim);
+      border-radius: 2px;
+      color: var(--accent-text);
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: background 80ms linear, border-color 120ms ease;
+    }
+
+    #customise-close-btn:active {
+      background: var(--accent-dim);
+      border-color: var(--accent);
+    }
+
+    #customise-close-btn svg {
+      width: 14px;
+      height: 14px;
+      display: block;
+    }
+
+    .customise-body {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      padding: 16px 0;
+      flex: 1;
+      justify-content: center;
+    }
+
+    .customise-section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .customise-section-label {
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      color: var(--accent-mid);
+      text-transform: uppercase;
+    }
+
+    .customise-shapes {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .customise-shape-card {
+      appearance: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 6px;
+      background: rgba(0, 0, 0, 0.72);
+      border: 1px solid var(--accent-dim);
+      border-radius: 2px;
+      cursor: pointer;
+      touch-action: manipulation;
+      min-height: 104px;
+      transition: border-color 120ms ease, background 120ms ease;
+    }
+
+    .customise-shape-card.is-selected {
+      border: 2px solid var(--accent);
+      background: rgba(var(--accent-rgb), 0.08);
+      box-shadow: 0 0 12px rgba(var(--accent-rgb), 0.18);
+    }
+
+    .customise-shape-preview {
+      width: 64px;
+      height: 64px;
+      display: block;
+      overflow: visible;
+    }
+
+    .customise-shape-name {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent-dim);
+    }
+
+    .customise-shape-card.is-selected .customise-shape-name {
+      color: var(--accent);
+      text-shadow: var(--bloom-chrome);
+    }
+
+    .customise-colours {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 4px 0;
+    }
+
+    .customise-swatch {
+      appearance: none;
+      width: 56px;
+      height: 56px;
+      min-width: 56px;
+      min-height: 56px;
+      border-radius: 50%;
+      border: 1px solid var(--accent-dim);
+      cursor: pointer;
+      touch-action: manipulation;
+      position: relative;
+      transition: transform 120ms ease, outline-color 120ms ease;
+    }
+
+    .customise-swatch:active {
+      transform: scale(0.95);
+    }
+
+    .customise-swatch.is-selected {
+      outline: 2px solid var(--accent-text);
+      outline-offset: 4px;
+    }
+
+    .customise-footer {
+      display: flex;
+      justify-content: center;
+      padding-top: 8px;
+      flex-shrink: 0;
+    }
+
+    #customise-done-btn {
+      appearance: none;
+      width: calc(100% - 32px);
+      height: 48px;
+      min-height: 48px;
+      margin: 0 auto;
+      background: rgba(var(--accent-rgb), 0.1);
+      border: 1px solid var(--accent);
+      border-radius: 2px;
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      text-shadow: var(--bloom-text);
+      box-shadow: 0 0 12px rgba(var(--accent-rgb), 0.2);
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: background 80ms linear;
+    }
+
+    #customise-done-btn:active {
+      background: rgba(var(--accent-rgb), 0.22);
+    }
+
+    /* ============================================================
        FOUR FIXED CRT OVERLAY LAYERS (NON-BLOCKING)
        1. scanlines  2. grain  3. vignette  4. bloom
        ============================================================ */
@@ -2912,8 +3327,8 @@
       transition: opacity 120ms linear;
       background: repeating-linear-gradient(
         to bottom,
-        rgba(61, 255, 154, 0.065) 0px,
-        rgba(61, 255, 154, 0.065) 1px,
+        rgba(var(--accent-rgb), 0.065) 0px,
+        rgba(var(--accent-rgb), 0.065) 1px,
         rgba(0, 0, 0, 0.42) 1px,
         rgba(0, 0, 0, 0.42) 3px
       );
@@ -2922,8 +3337,8 @@
     #overlay-scanlines.is-traced {
       background: repeating-linear-gradient(
         to bottom,
-        rgba(61, 255, 154, 0.13) 0px,
-        rgba(61, 255, 154, 0.13) 1px,
+        rgba(var(--accent-rgb), 0.13) 0px,
+        rgba(var(--accent-rgb), 0.13) 1px,
         rgba(0, 0, 0, 0.84) 1px,
         rgba(0, 0, 0, 0.84) 3px
       );
@@ -2938,7 +3353,7 @@
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
     }
 
-    /* 3. Radial vignette */
+    /* 3. Radial vignette (outer tint shifts subtly with accent) */
     #overlay-vignette {
       z-index: 92;
       background: radial-gradient(
@@ -2947,7 +3362,10 @@
         rgba(0, 0, 0, 0.48) 72%,
         rgba(0, 0, 0, 0.92) 100%
       );
-      box-shadow: inset 0 0 80px rgba(0, 0, 0, 0.85), inset 0 0 2px rgba(61, 255, 154, 0.16);
+      box-shadow:
+        inset 0 0 80px rgba(0, 0, 0, 0.85),
+        inset 0 0 40px rgba(var(--accent-dim-rgb), 0.18),
+        inset 0 0 2px rgba(var(--accent-rgb), 0.16);
     }
 
     /* 4. Soft ambient phosphor bloom */
@@ -2955,8 +3373,8 @@
       z-index: 93;
       background: radial-gradient(
         ellipse 62% 52% at 50% 50%,
-        rgba(61, 255, 154, 0.10) 0%,
-        rgba(47, 143, 92, 0.045) 48%,
+        rgba(var(--accent-rgb), 0.10) 0%,
+        rgba(var(--accent-mid-rgb), 0.045) 48%,
         rgba(0, 0, 0, 0) 80%
       );
       mix-blend-mode: screen;
@@ -2984,7 +3402,7 @@
           <polyline
             points="8,2 2,8 8,14"
             fill="none"
-            stroke="#5ccf95"
+            stroke="var(--accent-text)"
             stroke-width="1.6"
             stroke-linecap="square"
             stroke-linejoin="miter"
@@ -3008,9 +3426,11 @@
         <div class="hero-h-cross hero-h-cross-left" aria-hidden="true"></div>
         <div class="hero-h-cross hero-h-cross-right" aria-hidden="true"></div>
 
-        <!-- Virus in the gap + hold progress ring -->
-        <div id="hero-virus-wrap" aria-hidden="true">
-          <svg id="hero-hold-ring" viewBox="0 0 160 160" focusable="false">
+        <!-- Virus atop the layout (z-index 30) + contact shadow + float/sway + hold ring -->
+        <div id="hero-virus-wrap" data-shape="spore" role="button" aria-label="Customise virus">
+          <div id="hero-virus-contact-shadow" aria-hidden="true"></div>
+
+          <svg id="hero-hold-ring" viewBox="0 0 160 160" aria-hidden="true" focusable="false">
             <circle id="hero-hold-track" cx="80" cy="80" r="74" />
             <circle
               id="hero-hold-progress"
@@ -3022,61 +3442,11 @@
             />
           </svg>
 
-          <svg id="hero-virus" viewBox="0 0 160 160" data-stealth="0" data-mesh="0" data-fortress="0" focusable="false">
-            <g transform="translate(80 80)">
-              <!-- Fortress investment shield rings (revealed 1..4) -->
-              <circle class="virus-fort-ring virus-fort-ring-1" data-fort-ring="1" cx="0" cy="0" r="24" fill="none" stroke="#2f8f5c" stroke-width="1" stroke-dasharray="3 3" />
-              <circle class="virus-fort-ring virus-fort-ring-2" data-fort-ring="2" cx="0" cy="0" r="32" fill="none" stroke="#2f8f5c" stroke-width="1" />
-              <circle class="virus-fort-ring virus-fort-ring-3" data-fort-ring="3" cx="0" cy="0" r="40" fill="none" stroke="#3dff9a" stroke-width="0.95" stroke-dasharray="8 4" />
-              <circle class="virus-fort-ring virus-fort-ring-4" data-fort-ring="4" cx="0" cy="0" r="68" fill="none" stroke="#3dff9a" stroke-width="1.1" />
-
-              <!-- Orbit 1: 9s -->
-              <g transform="rotate(-24)">
-                <g class="virus-orbit-a">
-                  <ellipse cx="0" cy="0" rx="64" ry="26" fill="none" stroke="#2f8f5c" stroke-width="1.2" opacity="0.85" />
-                  <circle cx="64" cy="0" r="3.4" fill="#3dff9a" />
-                  <circle class="virus-mesh-sat virus-mesh-sat-1" data-mesh-sat="1" cx="-64" cy="0" r="2.9" fill="#3dff9a" />
-                </g>
-              </g>
-
-              <!-- Orbit 2: 14s reversed -->
-              <g transform="rotate(38)">
-                <g class="virus-orbit-b">
-                  <ellipse cx="0" cy="0" rx="54" ry="22" fill="none" stroke="#3dff9a" stroke-width="1.1" opacity="0.72" />
-                  <circle cx="-54" cy="0" r="2.6" fill="#3dff9a" />
-                  <circle class="virus-mesh-sat virus-mesh-sat-2" data-mesh-sat="2" cx="54" cy="0" r="2.5" fill="#3dff9a" />
-                </g>
-              </g>
-
-              <!-- Orbit 3: 26s dashed -->
-              <g transform="rotate(86)">
-                <g class="virus-orbit-c">
-                  <ellipse
-                    cx="0"
-                    cy="0"
-                    rx="44"
-                    ry="34"
-                    fill="none"
-                    stroke="#2f8f5c"
-                    stroke-width="1.15"
-                    stroke-dasharray="5 6"
-                    opacity="0.8"
-                  />
-                  <circle class="virus-mesh-sat virus-mesh-sat-3" data-mesh-sat="3" cx="0" cy="-34" r="2.4" fill="#3dff9a" />
-                  <circle class="virus-mesh-sat virus-mesh-sat-4" data-mesh-sat="4" cx="0" cy="34" r="2.4" fill="#3dff9a" />
-                </g>
-              </g>
-
-              <!-- Stealth flicker halo (activated by stealth tree investment) -->
-              <circle class="virus-stealth-ring" cx="0" cy="0" r="20" fill="none" stroke="#3dff9a" stroke-width="1" stroke-dasharray="2 3" />
-
-              <!-- Pulsing core ring -->
-              <circle class="virus-core-ring" cx="0" cy="0" r="16" fill="none" stroke="#3dff9a" stroke-width="1.5" />
-
-              <!-- Flickering core dot -->
-              <circle class="virus-core-dot" cx="0" cy="0" r="5.5" fill="#3dff9a" />
-            </g>
-          </svg>
+          <div id="hero-virus-float" aria-hidden="true">
+            <div id="hero-virus-sway">
+              <svg id="hero-virus" viewBox="0 0 160 160" data-shape="spore" data-stealth="0" data-mesh="0" data-fortress="0" focusable="false"></svg>
+            </div>
+          </div>
         </div>
 
         <!-- Bottom centre hex hint bar with downward chevron -->
@@ -3085,17 +3455,17 @@
             <polygon
               points="10,2 68,2 75,9 68,16 10,16 3,9"
               fill="none"
-              stroke="#2f8f5c"
+              stroke="var(--accent-mid)"
               stroke-width="1.15"
             />
-            <rect x="27" y="6.5" width="5" height="5" fill="#3dff9a" />
-            <rect x="46" y="6.5" width="5" height="5" fill="#3dff9a" />
+            <rect x="27" y="6.5" width="5" height="5" fill="var(--accent)" />
+            <rect x="46" y="6.5" width="5" height="5" fill="var(--accent)" />
           </svg>
           <svg id="hero-hint-chevron" viewBox="0 0 10 8" focusable="false">
             <polyline
               points="1,1 5,6 9,1"
               fill="none"
-              stroke="#5ccf95"
+              stroke="var(--accent-text)"
               stroke-width="1.4"
               stroke-linecap="square"
             />
@@ -3221,7 +3591,7 @@
               <path
                 d="M 8 8 Q 180 1 352 8 Q 359 180 352 352 Q 180 359 8 352 Q 1 180 8 8 Z"
                 fill="none"
-                stroke="#2f8f5c"
+                stroke="var(--accent-mid)"
                 stroke-width="1"
                 opacity="0.45"
               />
@@ -3229,14 +3599,14 @@
               <path
                 d="M 4 12 Q -1 180 4 348"
                 fill="none"
-                stroke="#3dff9a"
+                stroke="var(--accent)"
                 stroke-width="0.9"
                 opacity="0.32"
               />
               <path
                 d="M 356 12 Q 361 180 356 348"
                 fill="none"
-                stroke="#3dff9a"
+                stroke="var(--accent)"
                 stroke-width="0.9"
                 opacity="0.32"
               />
@@ -3244,7 +3614,7 @@
               <path
                 d="M 10 10 Q 180 3 350 10 Q 357 180 350 350 Q 180 357 10 350 Q 3 180 10 10 Z"
                 fill="none"
-                stroke="#3dff9a"
+                stroke="var(--accent)"
                 stroke-width="1.35"
               />
             </svg>
@@ -3265,8 +3635,8 @@
               <svg class="breach-hex-frame" viewBox="0 0 320 24" preserveAspectRatio="none" aria-hidden="true">
                 <polygon
                   points="10,1.5 310,1.5 318.5,12 310,22.5 10,22.5 1.5,12"
-                  fill="rgba(2, 12, 7, 0.75)"
-                  stroke="#2f8f5c"
+                  fill="rgba(0, 0, 0, 0.78)"
+                  stroke="var(--accent-mid)"
                   stroke-width="1.2"
                 />
               </svg>
@@ -3367,6 +3737,36 @@
         <div class="vault-list" id="vault-list" aria-live="polite"></div>
       </div>
     </aside>
+
+    <aside id="panel-customise" class="panel" data-panel="customise" aria-label="Customise">
+      <div id="customise-sheet" role="dialog" aria-modal="true" aria-labelledby="customise-title">
+        <header class="customise-header">
+          <h2 class="customise-title" id="customise-title">CUSTOMISE</h2>
+          <button type="button" id="customise-close-btn" aria-label="Close customise">
+            <svg viewBox="0 0 14 14" aria-hidden="true" focusable="false">
+              <line x1="2" y1="2" x2="12" y2="12" stroke="var(--accent-text)" stroke-width="1.6" stroke-linecap="square" />
+              <line x1="12" y1="2" x2="2" y2="12" stroke="var(--accent-text)" stroke-width="1.6" stroke-linecap="square" />
+            </svg>
+          </button>
+        </header>
+
+        <div class="customise-body">
+          <section class="customise-section" aria-label="Shape">
+            <div class="customise-section-label">SHAPE</div>
+            <div class="customise-shapes" id="customise-shapes"></div>
+          </section>
+
+          <section class="customise-section" aria-label="Colour">
+            <div class="customise-section-label">COLOUR</div>
+            <div class="customise-colours" id="customise-colours"></div>
+          </section>
+        </div>
+
+        <footer class="customise-footer">
+          <button type="button" id="customise-done-btn">DONE</button>
+        </footer>
+      </div>
+    </aside>
   </div>
 
   <!-- Gesture feedback toast -->
@@ -3389,11 +3789,11 @@
       <polygon
         points="10,2 68,2 75,12 68,22 10,22 3,12"
         fill="none"
-        stroke="#2f8f5c"
+        stroke="var(--accent-mid)"
         stroke-width="1.2"
       />
-      <rect x="27" y="9" width="6" height="6" fill="#3dff9a" />
-      <rect x="45" y="9" width="6" height="6" fill="#3dff9a" />
+      <rect x="27" y="9" width="6" height="6" fill="var(--accent)" />
+      <rect x="45" y="9" width="6" height="6" fill="var(--accent)" />
     </svg>
     <div id="boot-gate-label">TAP TO BOOT</div>
   </div>
@@ -3405,11 +3805,11 @@
       <polygon
         points="10,2 68,2 75,12 68,22 10,22 3,12"
         fill="none"
-        stroke="#2f8f5c"
+        stroke="var(--accent-mid)"
         stroke-width="1.2"
       />
-      <rect x="27" y="9" width="6" height="6" fill="#2f8f5c" />
-      <rect x="45" y="9" width="6" height="6" fill="#2f8f5c" />
+      <rect x="27" y="9" width="6" height="6" fill="var(--accent-mid)" />
+      <rect x="45" y="9" width="6" height="6" fill="var(--accent-mid)" />
     </svg>
   </div>
 
@@ -3448,7 +3848,7 @@
         },
 
         SCREENS: ["hero", "meshnet", "node", "breach", "result"],
-        PANELS: ["skills", "vault"],
+        PANELS: ["skills", "vault", "customise"],
 
         GESTURES: {
           tapMaxMs: 260,
@@ -3662,7 +4062,60 @@
 
         VIRUS: {
           defaultShape: "spore",
-          defaultColour: 0
+          defaultColour: 0,
+          minTapSizePx: 120,
+          shapes: [
+            { id: "spore", label: "SPORE" },
+            { id: "shard", label: "SHARD" },
+            { id: "worm", label: "WORM" }
+          ],
+          palettes: [
+            {
+              id: 0,
+              name: "PHOSPHOR",
+              accent: "#3dff9a",
+              mid: "#2f8f5c",
+              dim: "#1b5236",
+              text: "#5ccf95",
+              glow: "rgba(61, 255, 154, 0.45)",
+              bright: "#8dffc4",
+              rgb: "61, 255, 154",
+              midRgb: "47, 143, 92",
+              dimRgb: "27, 82, 54",
+              textRgb: "92, 207, 149",
+              brightRgb: "141, 255, 196"
+            },
+            {
+              id: 1,
+              name: "AMBER",
+              accent: "#ffb347",
+              mid: "#a86a1e",
+              dim: "#5c3a10",
+              text: "#ffc978",
+              glow: "rgba(255, 179, 71, 0.45)",
+              bright: "#ffd89b",
+              rgb: "255, 179, 71",
+              midRgb: "168, 106, 30",
+              dimRgb: "92, 58, 16",
+              textRgb: "255, 201, 120",
+              brightRgb: "255, 216, 155"
+            },
+            {
+              id: 2,
+              name: "ICE",
+              accent: "#5ad8ff",
+              mid: "#2f7f9c",
+              dim: "#1a4a5c",
+              text: "#7fe0ff",
+              glow: "rgba(90, 216, 255, 0.45)",
+              bright: "#a8ecff",
+              rgb: "90, 216, 255",
+              midRgb: "47, 127, 156",
+              dimRgb: "26, 74, 92",
+              textRgb: "127, 224, 255",
+              brightRgb: "168, 236, 255"
+            }
+          ]
         }
       };
 
@@ -3739,8 +4192,11 @@
         base.audio = typeof raw.audio === "boolean" ? raw.audio : true;
 
         if (raw.virus && typeof raw.virus === "object") {
-          base.virus.shape = typeof raw.virus.shape === "string" ? raw.virus.shape : CONFIG.VIRUS.defaultShape;
-          base.virus.colour = Number.isFinite(raw.virus.colour) ? Math.floor(raw.virus.colour) : CONFIG.VIRUS.defaultColour;
+          const validShapes = new Set(["spore", "shard", "worm"]);
+          const rawShape = typeof raw.virus.shape === "string" ? raw.virus.shape.toLowerCase() : "";
+          base.virus.shape = validShapes.has(rawShape) ? rawShape : CONFIG.VIRUS.defaultShape;
+          const rawColour = Number.isFinite(raw.virus.colour) ? Math.floor(raw.virus.colour) : CONFIG.VIRUS.defaultColour;
+          base.virus.colour = rawColour >= 0 && rawColour <= 2 ? rawColour : CONFIG.VIRUS.defaultColour;
         }
 
         return base;
@@ -4147,7 +4603,10 @@
 
       function updateGlobalNav() {
         if (!globalNavEl) return;
-        const show = Boolean(activePanel || (activeScreen && activeScreen !== "hero"));
+        const show = Boolean(
+          (activePanel && activePanel !== "customise") ||
+          (activeScreen && activeScreen !== "hero")
+        );
         if (show) {
           globalNavEl.classList.add("is-visible");
           if (globalBreadcrumbEl) {
@@ -4169,6 +4628,9 @@
           }
         });
         activePanel = null;
+        if (typeof appEl !== "undefined" && appEl && typeof appEl.removeAttribute === "function") {
+          appEl.removeAttribute("data-panel");
+        }
         if (hadPanel && (!opts || !opts.silentSfx)) {
           SFX.panel();
         }
@@ -4192,6 +4654,9 @@
         hideAllPanels({ fromHistory: true, silentSfx: true });
         panelEls[name].classList.add("is-active");
         activePanel = name;
+        if (typeof appEl !== "undefined" && appEl && typeof appEl.setAttribute === "function") {
+          appEl.setAttribute("data-panel", name);
+        }
         if (!alreadyOpen) {
           SFX.panel();
         }
@@ -4200,6 +4665,9 @@
         }
         if (name === "vault" && typeof renderVaultPanel === "function") {
           renderVaultPanel();
+        }
+        if (name === "customise" && typeof renderCustomisePanel === "function") {
+          renderCustomisePanel();
         }
         if (!alreadyOpen && (!opts || !opts.fromHistory) && bootComplete && !handlingPopstate) {
           ensureHistoryState(activeScreen, name, false);
@@ -4309,6 +4777,33 @@
         }
       }
 
+      const heroVirusWrap = document.getElementById("hero-virus-wrap");
+
+      function isPointInsideVirusHitArea(clientX, clientY, target) {
+        if (heroVirusWrap) {
+          if (target && heroVirusWrap.contains && heroVirusWrap.contains(target)) {
+            return true;
+          }
+          if (typeof heroVirusWrap.getBoundingClientRect === "function") {
+            const rect = heroVirusWrap.getBoundingClientRect();
+            const minHalf = (CONFIG.VIRUS.minTapSizePx || 120) * 0.5;
+            const cx = rect.left + rect.width * 0.5;
+            const cy = rect.top + rect.height * 0.5;
+            const halfW = Math.max(rect.width * 0.5, minHalf);
+            const halfH = Math.max(rect.height * 0.5, minHalf);
+            if (
+              clientX >= cx - halfW &&
+              clientX <= cx + halfW &&
+              clientY >= cy - halfH &&
+              clientY <= cy + halfH
+            ) {
+              return true;
+            }
+          }
+        }
+        return false;
+      }
+
       function initHeroGestures() {
         if (!heroStage) return;
 
@@ -4316,6 +4811,7 @@
         let startX = 0;
         let startY = 0;
         let startTime = 0;
+        let startedOnVirus = false;
         let holdRafId = null;
         let holdCancelled = false;
         let gestureFired = false;
@@ -4335,7 +4831,9 @@
           cancelHold();
           flashVirus();
           showToast(action);
-          if (action === "SKILLS") {
+          if (action === "CUSTOMISE") {
+            showPanel("customise");
+          } else if (action === "SKILLS") {
             showPanel("skills");
           } else if (action === "VAULT") {
             showPanel("vault");
@@ -4366,6 +4864,7 @@
           startX = e.clientX;
           startY = e.clientY;
           startTime = performance.now();
+          startedOnVirus = isPointInsideVirusHitArea(e.clientX, e.clientY, e.target);
           holdCancelled = false;
           gestureFired = false;
 
@@ -4411,10 +4910,11 @@
             elapsed < CONFIG.GESTURES.tapMaxMs &&
             dist < CONFIG.GESTURES.tapMaxMovePx
           ) {
-            fireGesture("SKILLS");
+            fireGesture(startedOnVirus ? "CUSTOMISE" : "SKILLS");
           }
 
           activePointerId = null;
+          startedOnVirus = false;
         }
 
         heroStage.addEventListener("pointerup", endPress);
@@ -4423,6 +4923,7 @@
           if (e.pointerId !== activePointerId) return;
           cancelHold();
           activePointerId = null;
+          startedOnVirus = false;
         });
       }
 
@@ -5577,13 +6078,311 @@
         };
       }
 
+      /* ============================================================
+         PATCH D — ACCENT PALETTES, 3 VIRUS SHAPES & CUSTOMISE SHEET
+         ============================================================ */
+      let renderedHeroShape = null;
+
+      function getPaletteByIndex(idx) {
+        const list = CONFIG.VIRUS.palettes;
+        const n = Number.isFinite(idx) ? Math.floor(idx) : 0;
+        const safe = n >= 0 && n < list.length ? n : 0;
+        return list[safe];
+      }
+
+      function applyAccentPalette(colourIdx) {
+        const p = getPaletteByIndex(colourIdx);
+        const root = document.documentElement && document.documentElement.style;
+        if (root && typeof root.setProperty === "function") {
+          root.setProperty("--accent", p.accent);
+          root.setProperty("--accent-mid", p.mid);
+          root.setProperty("--accent-dim", p.dim);
+          root.setProperty("--accent-text", p.text);
+          root.setProperty("--accent-glow", p.glow);
+          root.setProperty("--accent-bright", p.bright);
+          root.setProperty("--accent-rgb", p.rgb);
+          root.setProperty("--accent-mid-rgb", p.midRgb);
+          root.setProperty("--accent-dim-rgb", p.dimRgb);
+          root.setProperty("--accent-text-rgb", p.textRgb);
+          root.setProperty("--accent-bright-rgb", p.brightRgb);
+        }
+        return p;
+      }
+
+      function buildVirusShapeSvg(shape, includeSkillLayers) {
+        const s = shape === "shard" || shape === "worm" ? shape : "spore";
+        const skillRings = includeSkillLayers
+          ? (
+              '<circle class="virus-fort-ring virus-fort-ring-1" data-fort-ring="1" cx="0" cy="0" r="24" fill="none" stroke="var(--accent-mid)" stroke-width="1" stroke-dasharray="3 3" />' +
+              '<circle class="virus-fort-ring virus-fort-ring-2" data-fort-ring="2" cx="0" cy="0" r="32" fill="none" stroke="var(--accent-mid)" stroke-width="1" />' +
+              '<circle class="virus-fort-ring virus-fort-ring-3" data-fort-ring="3" cx="0" cy="0" r="40" fill="none" stroke="var(--accent)" stroke-width="0.95" stroke-dasharray="8 4" />' +
+              '<circle class="virus-fort-ring virus-fort-ring-4" data-fort-ring="4" cx="0" cy="0" r="68" fill="none" stroke="var(--accent)" stroke-width="1.1" />'
+            )
+          : "";
+        const stealthHalo = includeSkillLayers
+          ? '<circle class="virus-stealth-ring" cx="0" cy="0" r="20" fill="none" stroke="var(--accent)" stroke-width="1" stroke-dasharray="2 3" />'
+          : "";
+        const meshOrbitSats = includeSkillLayers
+          ? (
+              '<g class="virus-mesh-orbit-a">' +
+                '<circle class="virus-mesh-sat virus-mesh-sat-1" data-mesh-sat="1" cx="-62" cy="0" r="2.9" fill="var(--accent)" />' +
+                '<circle class="virus-mesh-sat virus-mesh-sat-2" data-mesh-sat="2" cx="62" cy="0" r="2.5" fill="var(--accent)" />' +
+              '</g>' +
+              '<g class="virus-mesh-orbit-b">' +
+                '<circle class="virus-mesh-sat virus-mesh-sat-3" data-mesh-sat="3" cx="0" cy="-42" r="2.4" fill="var(--accent)" />' +
+                '<circle class="virus-mesh-sat virus-mesh-sat-4" data-mesh-sat="4" cx="0" cy="42" r="2.4" fill="var(--accent)" />' +
+              '</g>'
+            )
+          : "";
+
+        let body = "";
+        if (s === "spore") {
+          body =
+            skillRings +
+            '<g transform="rotate(-24)">' +
+              '<g class="virus-orbit-a">' +
+                '<ellipse cx="0" cy="0" rx="64" ry="26" fill="none" stroke="var(--accent-mid)" stroke-width="1.2" opacity="0.85" />' +
+                '<circle cx="64" cy="0" r="3.4" fill="var(--accent)" />' +
+                '<circle cx="-64" cy="0" r="2.8" fill="var(--accent)" opacity="0.9" />' +
+              '</g>' +
+            '</g>' +
+            '<g transform="rotate(38)">' +
+              '<g class="virus-orbit-b">' +
+                '<ellipse cx="0" cy="0" rx="54" ry="22" fill="none" stroke="var(--accent)" stroke-width="1.1" opacity="0.72" />' +
+              '</g>' +
+            '</g>' +
+            '<g transform="rotate(86)">' +
+              '<g class="virus-orbit-c">' +
+                '<ellipse cx="0" cy="0" rx="44" ry="34" fill="none" stroke="var(--accent-mid)" stroke-width="1.15" stroke-dasharray="5 6" opacity="0.8" />' +
+              '</g>' +
+            '</g>' +
+            meshOrbitSats +
+            stealthHalo +
+            '<circle class="virus-core-ring" cx="0" cy="0" r="16" fill="rgba(var(--accent-rgb), 0.1)" stroke="var(--accent)" stroke-width="1.5" />' +
+            '<circle cx="0" cy="0" r="10.5" fill="none" stroke="var(--accent-mid)" stroke-width="1" opacity="0.85" />' +
+            '<path class="virus-rim-light" d="M -14 -7 A 16 16 0 0 1 7 -14" fill="none" stroke="var(--accent-bright)" stroke-width="1" stroke-linecap="round" />' +
+            '<path class="virus-rim-shade" d="M 14 7 A 16 16 0 0 1 -7 14" fill="none" stroke="rgba(0, 0, 0, 0.85)" stroke-width="1" stroke-linecap="round" />' +
+            '<circle class="virus-core-dot" cx="0" cy="0" r="5.5" fill="var(--accent)" />';
+        } else if (s === "shard") {
+          body =
+            skillRings +
+            '<g transform="rotate(-18)">' +
+              '<g class="virus-shard-orbit-a">' +
+                '<polygon points="0,-66 8,-44 -6,-48" fill="rgba(var(--accent-rgb), 0.16)" stroke="var(--accent)" stroke-width="1.1" />' +
+              '</g>' +
+            '</g>' +
+            '<g transform="rotate(42)">' +
+              '<g class="virus-shard-orbit-b">' +
+                '<polygon points="58,0 40,8 44,-6" fill="rgba(var(--accent-mid-rgb), 0.2)" stroke="var(--accent-mid)" stroke-width="1.1" />' +
+              '</g>' +
+            '</g>' +
+            '<g transform="rotate(-72)">' +
+              '<g class="virus-shard-orbit-c">' +
+                '<polygon points="-50,24 -30,18 -38,34" fill="rgba(var(--accent-rgb), 0.14)" stroke="var(--accent)" stroke-width="1.05" />' +
+              '</g>' +
+            '</g>' +
+            meshOrbitSats +
+            stealthHalo +
+            '<g class="virus-shard-core">' +
+              '<polygon points="0,-24 20,-10 17,18 0,26 -17,18 -20,-10" fill="rgba(var(--accent-rgb), 0.14)" stroke="var(--accent)" stroke-width="1.4" stroke-linejoin="miter" />' +
+              '<line x1="0" y1="-24" x2="0" y2="26" stroke="var(--accent-mid)" stroke-width="1" />' +
+              '<line x1="-20" y1="-10" x2="17" y2="18" stroke="var(--accent-mid)" stroke-width="1" />' +
+              '<polyline class="virus-rim-light" points="-20,-10 0,-24" fill="none" stroke="var(--accent-bright)" stroke-width="1" />' +
+              '<polyline class="virus-rim-shade" points="17,18 0,26" fill="none" stroke="rgba(0, 0, 0, 0.85)" stroke-width="1" />' +
+              '<circle class="virus-core-dot" cx="0" cy="0" r="4.5" fill="var(--accent)" />' +
+            '</g>';
+        } else {
+          body =
+            skillRings +
+            meshOrbitSats +
+            stealthHalo +
+            '<g class="virus-worm-body">' +
+              '<path d="M -38 -14 C -20 -30, -2 -16, 4 0 C 10 16, 26 24, 42 14 L 54 6" fill="none" stroke="var(--accent)" stroke-width="1" opacity="0.85" />' +
+              '<g class="virus-worm-seg virus-worm-seg-5">' +
+                '<circle cx="42" cy="14" r="5" fill="var(--accent)" fill-opacity="0.2" stroke="var(--accent)" stroke-width="1" />' +
+                '<line x1="46" y1="11" x2="55" y2="5" stroke="var(--accent)" stroke-width="1" stroke-linecap="round" />' +
+              '</g>' +
+              '<g class="virus-worm-seg virus-worm-seg-4">' +
+                '<circle cx="29" cy="19" r="6.8" fill="var(--accent)" fill-opacity="0.2" stroke="var(--accent)" stroke-width="1" />' +
+              '</g>' +
+              '<g class="virus-worm-seg virus-worm-seg-3">' +
+                '<circle cx="15" cy="14" r="8.2" fill="var(--accent)" fill-opacity="0.2" stroke="var(--accent)" stroke-width="1" />' +
+              '</g>' +
+              '<g class="virus-worm-seg virus-worm-seg-2">' +
+                '<circle cx="2" cy="0" r="9.6" fill="var(--accent)" fill-opacity="0.2" stroke="var(--accent)" stroke-width="1" />' +
+              '</g>' +
+              '<g class="virus-worm-seg virus-worm-seg-1">' +
+                '<circle cx="-16" cy="-14" r="11" fill="var(--accent)" fill-opacity="0.2" stroke="var(--accent)" stroke-width="1" />' +
+              '</g>' +
+              '<g class="virus-worm-seg virus-worm-seg-0">' +
+                '<line x1="-42" y1="-26" x2="-52" y2="-38" stroke="var(--accent)" stroke-width="1" />' +
+                '<line x1="-32" y1="-27" x2="-30" y2="-42" stroke="var(--accent)" stroke-width="1" />' +
+                '<circle cx="-38" cy="-14" r="13.5" fill="var(--accent)" fill-opacity="0.2" stroke="var(--accent)" stroke-width="1" />' +
+                '<path class="virus-rim-light" d="M -49 -20 A 13.5 13.5 0 0 1 -32 -26" fill="none" stroke="var(--accent-bright)" stroke-width="1" stroke-linecap="round" />' +
+                '<path class="virus-rim-shade" d="M -27 -8 A 13.5 13.5 0 0 1 -44 -2" fill="none" stroke="rgba(0, 0, 0, 0.85)" stroke-width="1" stroke-linecap="round" />' +
+                '<circle class="virus-core-dot" cx="-38" cy="-14" r="4.5" fill="var(--accent)" />' +
+              '</g>' +
+            '</g>';
+        }
+        return '<g transform="translate(80 80)">' + body + '</g>';
+      }
+
+      function randomizeCoreDotFlicker(svgEl, stealthLevel) {
+        if (!svgEl || typeof svgEl.querySelector !== "function") return;
+        const dot = svgEl.querySelector(".virus-core-dot");
+        if (!dot || !dot.style) return;
+        if (stealthLevel > 0) {
+          dot.style.animationDuration = "";
+          return;
+        }
+        const dur = (1.8 + Math.random() * 0.8).toFixed(2);
+        dot.style.animationDuration = dur + "s";
+      }
+
       function updateHeroVirusVisuals(state) {
+        const s = state || currentState;
+        const virusCfg = (s && s.virus) || { shape: CONFIG.VIRUS.defaultShape, colour: CONFIG.VIRUS.defaultColour };
+        applyAccentPalette(virusCfg.colour);
+
         if (!heroVirus || typeof heroVirus.setAttribute !== "function") return;
-        const inv = getSkillInvestment(state || currentState);
+        const inv = getSkillInvestment(s);
+        const shape = virusCfg.shape === "shard" || virusCfg.shape === "worm" ? virusCfg.shape : "spore";
+
+        if (renderedHeroShape !== shape || !heroVirus.innerHTML) {
+          heroVirus.innerHTML = buildVirusShapeSvg(shape, true);
+          renderedHeroShape = shape;
+          randomizeCoreDotFlicker(heroVirus, inv.stealth);
+        } else if (inv.stealth > 0) {
+          randomizeCoreDotFlicker(heroVirus, inv.stealth);
+        }
+
+        if (heroVirusWrap && typeof heroVirusWrap.setAttribute === "function") {
+          heroVirusWrap.setAttribute("data-shape", shape);
+        }
+        heroVirus.setAttribute("data-shape", shape);
         heroVirus.setAttribute("data-stealth", String(inv.stealth));
         heroVirus.setAttribute("data-mesh", String(inv.mesh));
         heroVirus.setAttribute("data-fortress", String(inv.fortress));
       }
+
+      const customisePanelEl = document.getElementById("panel-customise");
+      const customiseSheetEl = document.getElementById("customise-sheet");
+      const customiseShapesEl = document.getElementById("customise-shapes");
+      const customiseColoursEl = document.getElementById("customise-colours");
+      const customiseCloseBtn = document.getElementById("customise-close-btn");
+      const customiseDoneBtn = document.getElementById("customise-done-btn");
+
+      function renderCustomisePanel() {
+        const virusCfg = currentState.virus || { shape: CONFIG.VIRUS.defaultShape, colour: CONFIG.VIRUS.defaultColour };
+        if (customiseShapesEl) {
+          customiseShapesEl.innerHTML = "";
+          CONFIG.VIRUS.shapes.forEach(function (item) {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "customise-shape-card" + (virusCfg.shape === item.id ? " is-selected" : "");
+            btn.setAttribute("data-shape-id", item.id);
+            btn.setAttribute("aria-pressed", virusCfg.shape === item.id ? "true" : "false");
+
+            const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+            svg.setAttribute("viewBox", "0 0 160 160");
+            svg.setAttribute("class", "customise-shape-preview");
+            svg.setAttribute("aria-hidden", "true");
+            svg.innerHTML = buildVirusShapeSvg(item.id, false);
+
+            const name = document.createElement("span");
+            name.className = "customise-shape-name";
+            name.textContent = item.label;
+
+            btn.appendChild(svg);
+            btn.appendChild(name);
+            btn.addEventListener("click", function () {
+              if (currentState.virus.shape === item.id) return;
+              currentState.virus = {
+                shape: item.id,
+                colour: currentState.virus.colour
+              };
+              SFX.tap();
+              save(currentState);
+              renderCustomisePanel();
+            });
+            customiseShapesEl.appendChild(btn);
+          });
+        }
+
+        if (customiseColoursEl) {
+          customiseColoursEl.innerHTML = "";
+          CONFIG.VIRUS.palettes.forEach(function (pal) {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "customise-swatch" + (virusCfg.colour === pal.id ? " is-selected" : "");
+            btn.setAttribute("data-colour-id", String(pal.id));
+            btn.setAttribute("aria-label", pal.name + " palette");
+            btn.setAttribute("aria-pressed", virusCfg.colour === pal.id ? "true" : "false");
+            btn.style.background = pal.accent;
+            btn.addEventListener("click", function () {
+              if (currentState.virus.colour === pal.id) return;
+              currentState.virus = {
+                shape: currentState.virus.shape,
+                colour: pal.id
+              };
+              applyAccentPalette(pal.id);
+              SFX.tap();
+              save(currentState);
+              renderCustomisePanel();
+            });
+            customiseColoursEl.appendChild(btn);
+          });
+        }
+      }
+
+      function initCustomisePanel() {
+        if (customiseCloseBtn) {
+          customiseCloseBtn.addEventListener("click", function () {
+            hideAllPanels();
+          });
+        }
+        if (customiseDoneBtn) {
+          customiseDoneBtn.addEventListener("click", function () {
+            hideAllPanels();
+          });
+        }
+        if (customisePanelEl) {
+          customisePanelEl.addEventListener("click", function (e) {
+            if (e.target === customisePanelEl) {
+              hideAllPanels();
+            }
+          });
+        }
+        if (customiseSheetEl) {
+          customiseSheetEl.addEventListener("click", function (e) {
+            if (e && e.stopPropagation) e.stopPropagation();
+          });
+        }
+      }
+
+      window.Customise = {
+        open: function () { return showPanel("customise"); },
+        close: function () { hideAllPanels(); },
+        render: renderCustomisePanel,
+        setShape: function (shape) {
+          if (shape !== "spore" && shape !== "shard" && shape !== "worm") return;
+          currentState.virus = { shape: shape, colour: currentState.virus.colour };
+          save(currentState);
+          renderCustomisePanel();
+        },
+        setColour: function (colourIdx) {
+          const n = Math.floor(colourIdx);
+          if (n < 0 || n > 2) return;
+          currentState.virus = { shape: currentState.virus.shape, colour: n };
+          applyAccentPalette(n);
+          save(currentState);
+          renderCustomisePanel();
+        },
+        getPalette: function () {
+          return getPaletteByIndex(currentState.virus.colour);
+        },
+        buildSvg: buildVirusShapeSvg
+      };
 
       function freshBreachState() {
         const fw = CONFIG.FIREWALL.layer1;
@@ -7072,6 +7871,7 @@
          BOOT
          ============================================================ */
       load();
+      applyAccentPalette(currentState.virus.colour);
       HUD.setLeft(CONFIG.LAYER.siteTitle);
       HUD.update(currentState);
       updateHeroVirusVisuals(currentState);
@@ -7082,6 +7882,8 @@
       renderSkillsPanel();
       initVaultPanel();
       renderVaultPanel();
+      initCustomisePanel();
+      renderCustomisePanel();
       try {
         if (window.sessionStorage && window.sessionStorage.getItem("codered_mid_breach") === "1") {
           reloadMidBreach = true;
