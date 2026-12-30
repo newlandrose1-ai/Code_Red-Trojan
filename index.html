@@ -7,6 +7,8 @@
     content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover"
   />
   <meta name="theme-color" content="#000000" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <title>CODE_RED: TROJAN</title>
   <meta
     name="description"
@@ -26,6 +28,7 @@
     :root {
       --bg: #000000;
       --phosphor: #3dff9a;
+      --text: #5ccf95;
       --chrome: #2f8f5c;
       --chrome-dim: #1b5236;
 
@@ -37,11 +40,11 @@
       --tile-zeroday: #ff3bd4;
 
       --font-mono: ui-monospace, Menlo, Consolas, "Courier New", monospace;
-      --label-size: 11px;
-      --label-track: 0.2em;
-      --hud-h: 44px;
+      --label-size: 12px;
+      --label-track: 0.12em;
+      --hud-h: 56px;
 
-      --bloom-text: 0 0 8px rgba(61, 255, 154, 0.55), 0 0 18px rgba(61, 255, 154, 0.22);
+      --bloom-text: 0 0 8px rgba(61, 255, 154, 0.48), 0 0 18px rgba(61, 255, 154, 0.18);
       --bloom-chrome: 0 0 6px rgba(47, 143, 92, 0.45);
     }
 
@@ -100,18 +103,24 @@
       top: 0;
       left: 0;
       right: 0;
-      height: var(--hud-h);
-      padding: env(safe-area-inset-top, 0px) 16px 0 16px;
+      min-height: var(--hud-h);
+      padding: calc(16px + env(safe-area-inset-top, 0px)) 16px 0 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
       z-index: 40;
       pointer-events: none;
-      font-size: 11px;
-      letter-spacing: 0.2em;
+      font-size: 12px;
+      letter-spacing: 0.12em;
       white-space: nowrap;
       transition: opacity 150ms ease;
+    }
+
+    #app.paused *,
+    #app.paused *::before,
+    #app.paused *::after {
+      animation-play-state: paused !important;
     }
 
     #app:not([data-screen="hero"]) #hud {
@@ -119,7 +128,7 @@
     }
 
     #hud-left {
-      color: var(--chrome);
+      color: var(--text);
       text-shadow: var(--bloom-chrome);
       white-space: nowrap;
       overflow: hidden;
@@ -133,24 +142,18 @@
       flex-shrink: 0;
     }
 
-    @media (max-width: 380px) {
-      #hud {
-        font-size: 10px;
-        letter-spacing: 0.14em;
-        padding-left: 12px;
-        padding-right: 12px;
-        gap: 8px;
-      }
-    }
-
     .hud-label {
-      color: var(--chrome);
+      color: var(--text);
       text-shadow: var(--bloom-chrome);
+      font-size: 12px;
+      letter-spacing: 0.12em;
     }
 
     .hud-value {
       color: var(--phosphor);
       text-shadow: var(--bloom-text);
+      font-size: 16px;
+      letter-spacing: 0.02em;
       font-variant-numeric: tabular-nums;
     }
 
@@ -214,15 +217,15 @@
     }
 
     .placeholder-kind {
-      font-size: 10px;
-      letter-spacing: 0.2em;
-      color: var(--chrome);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: var(--text);
       text-shadow: var(--bloom-chrome);
     }
 
     .placeholder-title {
-      font-size: 12px;
-      letter-spacing: 0.2em;
+      font-size: 13px;
+      letter-spacing: 0.24em;
       color: var(--phosphor);
       text-shadow: var(--bloom-text);
       font-weight: 600;
@@ -246,7 +249,7 @@
       cursor: pointer;
     }
 
-    /* Horizontal rails at 15% and 85% screen height */
+    /* Horizontal rails at 13% and 87% screen height */
     .hero-rail-h {
       position: absolute;
       left: 8%;
@@ -264,20 +267,20 @@
     }
 
     .hero-rail-top {
-      top: 15%;
+      top: 13%;
       transform: translateY(-50%);
     }
 
     .hero-rail-bottom {
-      top: 85%;
+      top: 87%;
       transform: translateY(-50%);
     }
 
-    /* Centred H verticals at 26% and 74% (from 35% to 65% height) */
+    /* Centred H verticals at 24% and 76% (from 30% to 70% height) */
     .hero-h-vert {
       position: absolute;
-      top: 35%;
-      height: 30%;
+      top: 30%;
+      height: 40%;
       width: 1.1px;
       background: linear-gradient(
         to bottom,
@@ -292,14 +295,14 @@
     }
 
     .hero-h-left {
-      left: 26%;
+      left: 24%;
     }
 
     .hero-h-right {
-      left: 74%;
+      left: 76%;
     }
 
-    /* Split crossbar at 50% with gap sized for the virus */
+    /* Split crossbar at 50%, gap from 37% to 63% */
     .hero-h-cross {
       position: absolute;
       top: 50%;
@@ -311,22 +314,22 @@
     }
 
     .hero-h-cross-left {
-      left: 26%;
-      width: max(0px, calc(24% - min(16vw, 70px) - 8px));
+      left: 24%;
+      width: 13%;
     }
 
     .hero-h-cross-right {
-      right: 26%;
-      width: max(0px, calc(24% - min(16vw, 70px) - 8px));
+      right: 24%;
+      width: 13%;
     }
 
-    /* Virus centred inside the H gap */
+    /* Virus centred inside the H gap — enlarged */
     #hero-virus-wrap {
       position: absolute;
       left: 50%;
       top: 50%;
-      width: min(32vw, 140px);
-      height: min(32vw, 140px);
+      width: min(46vw, 210px);
+      height: min(46vw, 210px);
       transform: translate(-50%, -50%);
       pointer-events: none;
       display: flex;
@@ -429,49 +432,11 @@
       62% { opacity: 0.35; }
     }
 
-    /* Typing line under the virus */
-    #hero-line {
-      position: absolute;
-      left: 50%;
-      top: calc(50% + min(16vw, 70px) + 28px);
-      transform: translateX(-50%);
-      font-size: 12px;
-      letter-spacing: 0.14em;
-      text-transform: none;
-      color: var(--phosphor);
-      text-shadow: var(--bloom-text);
-      white-space: nowrap;
-      pointer-events: none;
-      min-height: 1.4em;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    #hero-caret {
-      display: inline-block;
-      width: 0.55em;
-      height: 1.05em;
-      margin-left: 3px;
-      background: var(--phosphor);
-      box-shadow: 0 0 8px rgba(61, 255, 154, 0.75);
-      vertical-align: middle;
-    }
-
-    #hero-caret.is-blinking {
-      animation: caret-blink 1s steps(1, end) infinite;
-    }
-
-    @keyframes caret-blink {
-      0%, 49% { opacity: 1; }
-      50%, 100% { opacity: 0; }
-    }
-
     /* Bottom centre hex hint bar (zero text labels, 2.6s bob loop) */
     #hero-hint {
       position: absolute;
       left: 50%;
-      top: calc(85% + 26px);
+      bottom: calc(6% + env(safe-area-inset-bottom, 0px));
       transform: translateX(-50%);
       pointer-events: none;
       display: flex;
@@ -480,8 +445,8 @@
     }
 
     #hero-hint-svg {
-      width: 78px;
-      height: 18px;
+      width: 72px;
+      height: 24px;
       overflow: visible;
       filter: drop-shadow(0 0 5px rgba(61, 255, 154, 0.42));
       animation: hint-bob 2.6s ease-in-out infinite;
@@ -492,22 +457,22 @@
       50% { transform: translateY(7px); }
     }
 
-    /* Gesture confirmation toast (placeholder for panels in Stage 1) */
+    /* Gesture confirmation toast */
     #toast {
       position: fixed;
       left: 50%;
-      bottom: max(22px, env(safe-area-inset-bottom, 0px));
+      bottom: calc(16px + env(safe-area-inset-bottom, 0px));
       transform: translateX(-50%) translateY(8px);
       z-index: 80;
       pointer-events: none;
-      padding: 7px 16px;
-      background: rgba(0, 0, 0, 0.92);
+      padding: 8px 16px;
+      background: rgba(0, 0, 0, 0.94);
       border: 1px solid var(--chrome);
       box-shadow: 0 0 14px rgba(61, 255, 154, 0.28), inset 0 0 8px rgba(61, 255, 154, 0.08);
-      color: var(--phosphor);
-      text-shadow: var(--bloom-text);
-      font-size: 11px;
-      letter-spacing: 0.2em;
+      color: var(--text);
+      text-shadow: var(--bloom-chrome);
+      font-size: 12px;
+      letter-spacing: 0.12em;
       white-space: nowrap;
       opacity: 0;
       transition: opacity 160ms ease, transform 160ms cubic-bezier(0.16, 1, 0.3, 1);
@@ -516,6 +481,149 @@
     #toast.is-visible {
       opacity: 1;
       transform: translateX(-50%) translateY(0px);
+    }
+
+    /* ============================================================
+       PATCH A — BOOT GATE, CONFIRM DIALOG & SESSION CLOSED
+       ============================================================ */
+    #boot-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: #000000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(16px + env(safe-area-inset-bottom, 0px));
+      cursor: pointer;
+      opacity: 1;
+      transition: opacity 240ms ease;
+      touch-action: manipulation;
+    }
+
+    #boot-gate.is-fading {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #boot-gate.is-hidden {
+      display: none;
+    }
+
+    #boot-gate-hex {
+      width: 78px;
+      height: 24px;
+      overflow: visible;
+      filter: drop-shadow(0 0 8px rgba(61, 255, 154, 0.55));
+      animation: boot-pulse 1.8s ease-in-out infinite;
+    }
+
+    @keyframes boot-pulse {
+      0%, 100% { transform: scale(1); opacity: 0.86; }
+      50% { transform: scale(1.06); opacity: 1; }
+    }
+
+    #boot-gate-label {
+      font-size: 12px;
+      letter-spacing: 0.24em;
+      color: var(--text);
+      text-shadow: var(--bloom-chrome);
+      text-transform: uppercase;
+      line-height: 1.5;
+    }
+
+    #confirm-dialog {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(16px + env(safe-area-inset-bottom, 0px));
+      background: rgba(0, 0, 0, 0.84);
+    }
+
+    #confirm-dialog.is-open {
+      display: flex;
+    }
+
+    .confirm-box {
+      width: min(360px, calc(100vw - 32px));
+      padding: 24px 20px;
+      border: 1px solid var(--chrome);
+      background: #000000;
+      box-shadow: 0 0 22px rgba(47, 143, 92, 0.34), inset 0 0 18px rgba(61, 255, 154, 0.06);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      text-align: center;
+    }
+
+    #confirm-message {
+      font-size: 14px;
+      letter-spacing: 0.04em;
+      line-height: 1.5;
+      color: var(--text);
+      text-shadow: var(--bloom-chrome);
+      text-transform: uppercase;
+    }
+
+    .confirm-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .confirm-btn {
+      appearance: none;
+      min-height: 48px;
+      background: rgba(0, 0, 0, 0.9);
+      border: 1px solid var(--chrome);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .confirm-btn--primary {
+      border-color: var(--phosphor);
+      color: var(--phosphor);
+      background: rgba(61, 255, 154, 0.1);
+      text-shadow: var(--bloom-text);
+    }
+
+    #session-closed {
+      position: fixed;
+      inset: 0;
+      z-index: 130;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      background: #000000;
+      padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(16px + env(safe-area-inset-bottom, 0px));
+    }
+
+    #session-closed.is-open {
+      display: flex;
+    }
+
+    #session-closed-text {
+      font-size: 12px;
+      letter-spacing: 0.24em;
+      color: var(--text);
+      text-transform: uppercase;
+    }
+
+    #session-closed-hex {
+      width: 72px;
+      height: 24px;
+      filter: drop-shadow(0 0 6px rgba(47, 143, 92, 0.5));
     }
 
     /* ============================================================
@@ -548,18 +656,19 @@
     }
 
     .mesh-bar-wrap--top {
-      padding-top: max(14px, env(safe-area-inset-top, 0px));
+      padding-top: calc(16px + env(safe-area-inset-top, 0px));
       padding-bottom: 10px;
     }
 
     .mesh-bar-wrap--bottom {
       padding-top: 10px;
-      padding-bottom: max(14px, env(safe-area-inset-bottom, 0px));
+      padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
     }
 
     .mesh-bar {
       position: relative;
       height: 44px;
+      padding: 0 16px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -629,16 +738,18 @@
     .mesh-bar-text {
       position: relative;
       z-index: 1;
-      font-size: 11px;
-      letter-spacing: 0.2em;
+      font-size: 13px;
+      letter-spacing: 0.24em;
       color: var(--phosphor);
       text-shadow: var(--bloom-text);
       white-space: nowrap;
     }
 
     .mesh-bar-text .mesh-bar-label {
-      color: var(--chrome);
+      color: var(--text);
       text-shadow: var(--bloom-chrome);
+      font-size: 12px;
+      letter-spacing: 0.12em;
     }
 
     /* Central deep green-black pannable field */
@@ -714,12 +825,12 @@
       filter: drop-shadow(0 0 4px rgba(61, 255, 154, 0.35));
     }
 
-    /* Nodes on the pannable field */
+    /* Nodes on the pannable field (56px circle, 64px hit area) */
     .mesh-node {
       position: absolute;
       transform: translate(-50%, -50%);
-      width: 72px;
-      height: 72px;
+      width: 64px;
+      height: 64px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -745,22 +856,23 @@
 
     .mesh-node-ring-outer {
       fill: none;
-      stroke-width: 1.4;
+      stroke-width: 1;
     }
 
     .mesh-node-ring-inner {
       fill: none;
-      stroke-width: 1.2;
+      stroke-width: 1;
     }
 
     .mesh-node-core {
       stroke: none;
     }
 
-    /* Locked: dim outline, no fill */
+    /* Locked: 1px #1b5236 outline, no fill */
     .mesh-node[data-state="locked"] .mesh-node-ring-outer,
     .mesh-node[data-state="locked"] .mesh-node-ring-inner {
       stroke: var(--chrome-dim);
+      stroke-width: 1;
       fill: none;
     }
 
@@ -772,7 +884,7 @@
       color: var(--chrome-dim);
     }
 
-    /* Open: bright outline, pulsing */
+    /* Open: 2px #3dff9a outline with pulse */
     .mesh-node[data-state="open"] .mesh-node-svg {
       filter: drop-shadow(0 0 7px rgba(61, 255, 154, 0.65));
       animation: mesh-node-pulse 2s ease-in-out infinite;
@@ -781,8 +893,8 @@
     .mesh-node[data-state="open"] .mesh-node-ring-outer,
     .mesh-node[data-state="open"] .mesh-node-ring-inner {
       stroke: var(--phosphor);
-      stroke-width: 1.8;
-      fill: rgba(61, 255, 154, 0.08);
+      stroke-width: 2;
+      fill: none;
     }
 
     .mesh-node[data-state="open"] .mesh-node-core {
@@ -794,34 +906,48 @@
       text-shadow: var(--bloom-text);
     }
 
-    /* Captured: filled solid */
+    /* Captured: solid #2f8f5c fill with #3dff9a 1px inner ring */
     .mesh-node[data-state="captured"] .mesh-node-svg {
-      filter: drop-shadow(0 0 6px rgba(61, 255, 154, 0.45));
+      filter: drop-shadow(0 0 6px rgba(61, 255, 154, 0.4));
     }
 
-    .mesh-node[data-state="captured"] .mesh-node-ring-outer,
+    .mesh-node[data-state="captured"] .mesh-node-ring-outer {
+      stroke: var(--chrome);
+      stroke-width: 1.5;
+      fill: var(--chrome);
+    }
+
     .mesh-node[data-state="captured"] .mesh-node-ring-inner {
       stroke: var(--phosphor);
-      fill: rgba(61, 255, 154, 0.2);
+      stroke-width: 1;
+      fill: var(--chrome);
     }
 
     .mesh-node[data-state="captured"] .mesh-node-core {
-      fill: var(--phosphor);
+      fill: none;
+      stroke: var(--phosphor);
+      stroke-width: 1;
     }
 
     .mesh-node[data-state="captured"] .mesh-node-label {
-      color: var(--chrome);
+      color: var(--text);
       text-shadow: var(--bloom-chrome);
     }
 
     .mesh-node-label {
       position: absolute;
-      top: 62px;
+      top: 68px;
       left: 50%;
       transform: translateX(-50%);
-      font-size: 10px;
+      width: 108px;
+      text-align: center;
+      font-size: 11px;
       letter-spacing: 0.14em;
-      white-space: nowrap;
+      line-height: 1.25;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
       pointer-events: none;
     }
 
@@ -866,17 +992,18 @@
     }
 
     .mesh-card-status {
-      font-size: 11px;
-      letter-spacing: 0.2em;
+      font-size: 13px;
+      letter-spacing: 0.24em;
       color: var(--phosphor);
       text-shadow: var(--bloom-text);
       font-weight: 600;
     }
 
     .mesh-card-name {
-      font-size: 12px;
-      letter-spacing: 0.18em;
-      color: var(--chrome);
+      font-size: 14px;
+      letter-spacing: 0.04em;
+      line-height: 1.5;
+      color: var(--text);
       text-shadow: var(--bloom-chrome);
     }
 
@@ -887,10 +1014,10 @@
       padding: 0 22px;
       background: transparent;
       border: 1px solid var(--chrome);
-      color: var(--phosphor);
+      color: var(--text);
       font-family: var(--font-mono);
-      font-size: 11px;
-      letter-spacing: 0.2em;
+      font-size: 12px;
+      letter-spacing: 0.12em;
       text-transform: uppercase;
       cursor: pointer;
       box-shadow: 0 0 10px rgba(47, 143, 92, 0.25);
@@ -904,21 +1031,23 @@
        STAGE 3A — BREACH BOARD (SOFT CRT FRAME, HARD FLAT TILES)
        ============================================================ */
     #screen-breach {
-      padding: max(12px, env(safe-area-inset-top, 0px)) 12px max(12px, env(safe-area-inset-bottom, 0px));
+      padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(16px + env(safe-area-inset-bottom, 0px));
       flex-direction: column;
       align-items: center;
       justify-content: center;
       gap: 10px;
       background: #000000;
       touch-action: manipulation;
+      overflow-y: auto;
     }
 
     .breach-shell {
-      width: min(352px, calc(100vw - 24px));
+      width: min(92vw, 420px);
       display: flex;
       flex-direction: column;
       align-items: stretch;
       gap: 8px;
+      margin: 0 auto;
     }
 
     .breach-topbar {
@@ -929,9 +1058,9 @@
     }
 
     .breach-node-label {
-      font-size: 10px;
-      letter-spacing: 0.2em;
-      color: var(--chrome);
+      font-size: 13px;
+      letter-spacing: 0.24em;
+      color: var(--text);
       text-shadow: var(--bloom-chrome);
       white-space: nowrap;
       overflow: hidden;
@@ -941,14 +1070,14 @@
     #breach-bail-btn {
       min-height: 44px;
       min-width: 44px;
-      padding: 0 12px;
+      padding: 0 14px;
       background: transparent;
       border: 1px solid var(--chrome);
-      color: var(--phosphor);
-      text-shadow: var(--bloom-text);
+      color: var(--text);
+      text-shadow: var(--bloom-chrome);
       font-family: var(--font-mono);
-      font-size: 10px;
-      letter-spacing: 0.2em;
+      font-size: 12px;
+      letter-spacing: 0.12em;
       text-transform: uppercase;
       cursor: pointer;
       box-shadow: 0 0 8px rgba(47, 143, 92, 0.25);
@@ -974,8 +1103,8 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      font-size: 10px;
-      letter-spacing: 0.16em;
+      font-size: 12px;
+      letter-spacing: 0.12em;
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
     }
@@ -987,18 +1116,22 @@
     }
 
     .breach-meter-label {
-      color: var(--chrome);
+      color: var(--text);
       text-shadow: var(--bloom-chrome);
+      font-size: 12px;
+      letter-spacing: 0.12em;
     }
 
     .breach-meter-val {
       color: var(--phosphor);
       text-shadow: var(--bloom-text);
+      font-size: 16px;
+      letter-spacing: 0.02em;
     }
 
     .breach-bar-track {
       position: relative;
-      height: 6px;
+      height: 10px;
       width: 100%;
       background: #04120a;
       border: 1px solid var(--chrome-dim);
@@ -1028,13 +1161,15 @@
 
     #breach-telegraph {
       padding: 6px 10px;
+      margin-bottom: 8px;
       border: 1px solid var(--chrome);
       background: rgba(2, 12, 7, 0.8);
       text-align: center;
-      font-size: 11px;
-      letter-spacing: 0.2em;
-      color: var(--phosphor);
-      text-shadow: var(--bloom-text);
+      font-size: 14px;
+      letter-spacing: 0.04em;
+      line-height: 1.5;
+      color: var(--text);
+      text-shadow: var(--bloom-chrome);
       box-shadow: 0 0 10px rgba(47, 143, 92, 0.22);
       white-space: nowrap;
     }
@@ -1059,21 +1194,22 @@
     .breach-payload-wrap {
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 6px;
     }
 
     .breach-payload-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 10px;
-      letter-spacing: 0.18em;
+      font-size: 12px;
+      letter-spacing: 0.12em;
       font-variant-numeric: tabular-nums;
     }
 
     .breach-hex-bar {
       position: relative;
-      height: 24px;
+      height: 22px;
+      width: 100%;
       padding: 0 14px;
       display: flex;
       align-items: center;
@@ -1119,54 +1255,77 @@
       display: flex;
       flex-direction: column;
       gap: 4px;
-      font-size: 10px;
-      letter-spacing: 0.18em;
-      color: var(--chrome);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: var(--text);
       font-variant-numeric: tabular-nums;
     }
 
     /* ============================================================
        STAGE 4 — NODE BRIEFING & RESULT SCREENS
        ============================================================ */
-    .node-card,
-    .result-card {
-      width: min(336px, calc(100vw - 32px));
-      padding: 24px 20px 20px;
-      border: 1px solid var(--chrome);
-      background: rgba(2, 10, 6, 0.94);
-      box-shadow:
-        0 0 22px rgba(47, 143, 92, 0.28),
-        inset 0 0 18px rgba(61, 255, 154, 0.05);
+    #screen-node,
+    #screen-result {
+      padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(16px + env(safe-area-inset-bottom, 0px));
+      overflow-y: auto;
+    }
+
+    .node-card {
+      width: calc(100vw - 32px);
+      max-width: 420px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      align-items: stretch;
+      gap: 24px;
+      text-align: center;
+    }
+
+    .result-card {
+      width: calc(100vw - 32px);
+      max-width: 420px;
+      min-height: 100%;
+      padding-top: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: space-between;
+      gap: 20px;
+      text-align: center;
     }
 
     .node-card-kicker,
     .result-card-kicker {
-      font-size: 10px;
-      letter-spacing: 0.2em;
-      color: var(--chrome);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: var(--text);
       text-shadow: var(--bloom-chrome);
       text-align: center;
     }
 
-    .node-card-title,
-    .result-card-title {
-      font-size: 15px;
-      letter-spacing: 0.2em;
+    .node-card-title {
+      font-size: 13px;
+      letter-spacing: 0.24em;
       color: var(--phosphor);
       text-shadow: var(--bloom-text);
       text-align: center;
       font-weight: 600;
     }
 
-    .node-card-rows,
-    .result-card-rows {
+    .result-card-title {
+      font-size: 13px;
+      letter-spacing: 0.24em;
+      color: var(--phosphor);
+      text-shadow: var(--bloom-text);
+      text-align: center;
+      font-weight: 600;
+      margin-top: 16px;
+    }
+
+    .node-card-rows {
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      padding: 12px 0;
+      gap: 16px;
+      padding: 16px 0;
       border-top: 1px solid var(--chrome-dim);
       border-bottom: 1px solid var(--chrome-dim);
     }
@@ -1176,31 +1335,68 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      font-size: 10px;
-      letter-spacing: 0.16em;
+      font-size: 14px;
+      letter-spacing: 0.04em;
+      line-height: 1.5;
       font-variant-numeric: tabular-nums;
     }
 
     .term-row-label {
-      color: var(--chrome);
+      color: var(--text);
       text-shadow: var(--bloom-chrome);
+      font-size: 12px;
+      letter-spacing: 0.12em;
       white-space: nowrap;
     }
 
     .term-row-val {
       color: var(--phosphor);
       text-shadow: var(--bloom-text);
+      font-size: 14px;
+      letter-spacing: 0.04em;
       text-align: right;
     }
 
+    .result-card-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      padding: 12px 0;
+      border-top: 1px solid var(--chrome-dim);
+      border-bottom: 1px solid var(--chrome-dim);
+    }
+
+    .result-stat-row {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .result-stat-label {
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      color: var(--text);
+      text-shadow: var(--bloom-chrome);
+    }
+
+    .result-stat-val {
+      font-size: 34px;
+      letter-spacing: 0;
+      line-height: 1.1;
+      color: var(--phosphor);
+      text-shadow: var(--bloom-text);
+      font-variant-numeric: tabular-nums;
+    }
+
     .result-card-convert {
-      padding: 8px 10px;
+      padding: 10px 12px;
       border: 1px solid var(--phosphor);
       background: rgba(61, 255, 154, 0.08);
       color: var(--phosphor);
       text-shadow: var(--bloom-text);
-      font-size: 10px;
-      letter-spacing: 0.18em;
+      font-size: 12px;
+      letter-spacing: 0.12em;
       text-align: center;
       display: none;
     }
@@ -1210,30 +1406,31 @@
     }
 
     .result-card-note {
-      font-size: 10px;
-      letter-spacing: 0.18em;
-      color: var(--chrome);
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      color: var(--text);
+      line-height: 1.5;
       text-align: center;
-      min-height: 1.2em;
+      min-height: 1.5em;
     }
 
     .node-card-actions {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 12px;
     }
 
     .term-btn {
       width: 100%;
-      min-height: 44px;
+      min-height: 48px;
       padding: 0 16px;
       background: transparent;
       border: 1px solid var(--chrome);
-      color: var(--phosphor);
-      text-shadow: var(--bloom-text);
+      color: var(--text);
+      text-shadow: var(--bloom-chrome);
       font-family: var(--font-mono);
-      font-size: 11px;
-      letter-spacing: 0.2em;
+      font-size: 12px;
+      letter-spacing: 0.12em;
       text-transform: uppercase;
       cursor: pointer;
       box-shadow: 0 0 12px rgba(47, 143, 92, 0.25);
@@ -1242,14 +1439,19 @@
     .term-btn--primary {
       background: rgba(61, 255, 154, 0.12);
       border-color: var(--phosphor);
+      color: var(--phosphor);
       box-shadow: 0 0 16px rgba(61, 255, 154, 0.28);
     }
 
     .term-btn--dim {
       border-color: var(--chrome-dim);
-      color: var(--chrome);
+      color: var(--text);
       text-shadow: none;
       box-shadow: none;
+    }
+
+    #result-return-btn {
+      min-height: 52px;
     }
 
     .term-btn:active {
@@ -1344,7 +1546,7 @@
       display: flex;
       flex-direction: column;
       gap: 2px;
-      font-size: 9px;
+      font-size: 11px;
       letter-spacing: 0.14em;
       text-align: center;
       font-variant-numeric: tabular-nums;
@@ -1359,7 +1561,7 @@
     }
 
     .breach-debug-label {
-      color: var(--chrome);
+      color: var(--text);
       text-shadow: var(--bloom-chrome);
     }
 
@@ -1376,7 +1578,7 @@
        STAGE 5 — SKILLS PANEL & HERO VIRUS INVESTMENT VISUALS
        ============================================================ */
     #panel-skills {
-      padding: 12px 10px 14px;
+      padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(16px + env(safe-area-inset-bottom, 0px));
       align-items: stretch;
       justify-content: flex-start;
       background:
@@ -1388,21 +1590,22 @@
 
     .skills-shell {
       width: 100%;
-      max-width: 420px;
+      max-width: 720px;
       height: 100%;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 10px;
       min-width: 0;
     }
 
     .skills-header {
+      min-height: 56px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      padding: 8px 10px;
+      gap: 12px;
+      padding: 6px 12px;
       border: 1px solid var(--chrome);
       box-shadow:
         inset 0 0 0 1px var(--chrome-dim),
@@ -1419,8 +1622,8 @@
     }
 
     .skills-title {
-      font-size: 11px;
-      letter-spacing: 0.2em;
+      font-size: 13px;
+      letter-spacing: 0.24em;
       color: var(--phosphor);
       text-shadow: var(--bloom-text);
       font-weight: 600;
@@ -1428,16 +1631,18 @@
     }
 
     .skills-sp-line {
-      font-size: 10px;
-      letter-spacing: 0.16em;
-      color: var(--chrome);
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      color: var(--text);
       text-shadow: var(--bloom-chrome);
-      line-height: 1.2;
+      line-height: 1.3;
     }
 
     .skills-sp-val {
       color: var(--phosphor);
       text-shadow: var(--bloom-text);
+      font-size: 16px;
+      letter-spacing: 0.02em;
       font-weight: 700;
     }
 
@@ -1445,14 +1650,14 @@
       appearance: none;
       background: rgba(0, 0, 0, 0.8);
       border: 1px solid var(--chrome);
-      color: var(--chrome);
+      color: var(--text);
       font-family: inherit;
-      font-size: 10px;
-      letter-spacing: 0.18em;
+      font-size: 12px;
+      letter-spacing: 0.12em;
       text-transform: uppercase;
       min-height: 44px;
       min-width: 44px;
-      padding: 0 12px;
+      padding: 0 14px;
       cursor: pointer;
       box-shadow: 0 0 6px rgba(47, 143, 92, 0.2);
       flex: 0 0 auto;
@@ -1463,24 +1668,31 @@
       color: var(--phosphor);
     }
 
+    /* Single column below 420px, 3 columns above 420px */
     .skills-grid {
       flex: 1 1 auto;
       min-height: 0;
       min-width: 0;
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 6px;
+      grid-template-columns: 1fr;
+      gap: 14px;
       overflow-y: auto;
       overflow-x: hidden;
       padding: 2px 0;
     }
 
+    @media (min-width: 421px) {
+      .skills-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+      }
+    }
+
     .skill-col {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 0;
       min-width: 0;
-      padding: 6px 5px;
       border: 1px solid var(--chrome-dim);
       background: rgba(3, 12, 8, 0.72);
     }
@@ -1489,37 +1701,43 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 4px;
-      padding-bottom: 4px;
+      gap: 6px;
+      padding: 10px 12px;
       border-bottom: 1px solid var(--chrome-dim);
-      font-size: 10px;
-      letter-spacing: 0.12em;
-      color: var(--chrome);
+      font-size: 13px;
+      letter-spacing: 0.24em;
+      color: var(--text);
       text-shadow: var(--bloom-chrome);
-      line-height: 1.1;
+      line-height: 1.2;
     }
 
     .skill-col-count {
       color: var(--phosphor);
-      font-size: 10px;
-      letter-spacing: 0.08em;
+      font-size: 12px;
+      letter-spacing: 0.12em;
     }
 
     .skill-card {
       position: relative;
       display: flex;
-      flex-direction: column;
+      flex-direction: row;
+      align-items: center;
       justify-content: space-between;
-      gap: 5px;
-      padding: 6px 5px;
+      gap: 10px;
+      padding: 6px 12px;
       min-width: 0;
-      min-height: 92px;
-      border: 1px solid var(--chrome-dim);
+      min-height: 56px;
+      border: 0;
+      border-bottom: 1px solid var(--chrome-dim);
       background: rgba(0, 0, 0, 0.86);
       text-align: left;
       font-family: inherit;
-      color: var(--chrome-dim);
+      color: var(--text);
       cursor: pointer;
+    }
+
+    .skill-card:last-child {
+      border-bottom: 0;
     }
 
     .skill-card.is-selected {
@@ -1528,49 +1746,37 @@
     }
 
     .skill-card.is-master {
-      border-style: double;
-      border-width: 3px;
-      padding: 5px 4px;
+      background: rgba(5, 22, 13, 0.78);
     }
 
     .skill-card.is-ready {
-      border-color: var(--chrome);
-      color: var(--chrome);
-      box-shadow: 0 0 8px rgba(47, 143, 92, 0.18);
+      color: var(--text);
     }
 
     .skill-card.is-owned {
-      border-color: var(--phosphor);
       color: var(--phosphor);
       background: rgba(16, 46, 30, 0.36);
-      box-shadow: inset 0 0 12px rgba(61, 255, 154, 0.12);
     }
 
     .skill-card.is-equipped {
-      border-color: var(--phosphor);
       background: rgba(61, 255, 154, 0.14);
-      box-shadow:
-        0 0 12px rgba(61, 255, 154, 0.28),
-        inset 0 0 12px rgba(61, 255, 154, 0.2);
+      box-shadow: inset 0 0 12px rgba(61, 255, 154, 0.18);
     }
 
     .skill-card-top {
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 2px;
       min-width: 0;
+      flex: 1 1 auto;
     }
 
     .skill-tier-tag {
-      font-size: 9px;
-      letter-spacing: 0.12em;
-      color: var(--chrome-dim);
-      text-transform: uppercase;
-      line-height: 1.1;
-    }
-
-    .skill-card.is-master .skill-tier-tag {
+      font-size: 11px;
+      letter-spacing: 0.14em;
       color: var(--chrome);
+      text-transform: uppercase;
+      line-height: 1.2;
     }
 
     .skill-card.is-owned .skill-tier-tag,
@@ -1579,26 +1785,51 @@
     }
 
     .skill-name {
-      font-size: 10px;
-      letter-spacing: 0.06em;
-      line-height: 1.25;
+      font-size: 14px;
+      letter-spacing: 0.04em;
+      line-height: 1.3;
+      color: var(--text);
       text-transform: uppercase;
       font-weight: 600;
       overflow-wrap: break-word;
       word-break: break-word;
     }
 
+    .skill-card.is-owned .skill-name,
+    .skill-card.is-equipped .skill-name {
+      color: var(--phosphor);
+    }
+
+    .skill-row-right {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      flex: 0 0 auto;
+    }
+
+    .skill-cost-tag {
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      color: var(--text);
+      text-transform: uppercase;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
     .skill-action-btn {
       appearance: none;
-      width: 100%;
+      flex: 0 0 auto;
+      min-width: 84px;
       min-height: 44px;
-      padding: 4px 2px;
+      padding: 4px 8px;
       border: 1px solid var(--chrome-dim);
       background: rgba(0, 0, 0, 0.9);
-      color: var(--chrome-dim);
+      color: var(--text);
       font-family: inherit;
-      font-size: 9px;
-      letter-spacing: 0.1em;
+      font-size: 12px;
+      letter-spacing: 0.12em;
       text-transform: uppercase;
       line-height: 1.15;
       cursor: pointer;
@@ -1625,44 +1856,68 @@
 
     .skill-action-btn.is-owned {
       border-color: var(--chrome-dim);
-      color: var(--chrome);
+      color: var(--text);
       cursor: default;
     }
 
     .skill-action-btn:disabled {
-      opacity: 0.42;
+      opacity: 0.5;
       border-color: var(--chrome-dim);
-      color: var(--chrome-dim);
+      color: var(--text);
       box-shadow: none;
       cursor: not-allowed;
     }
 
+    @media (min-width: 421px) {
+      .skill-card {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 8px 6px;
+        min-height: 108px;
+      }
+
+      .skill-row-right {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 4px;
+      }
+
+      .skill-cost-tag {
+        text-align: center;
+      }
+
+      .skill-action-btn {
+        width: 100%;
+        min-width: 0;
+      }
+    }
+
     .skills-detail {
       flex: 0 0 auto;
-      padding: 8px 10px;
+      padding: 10px 12px;
       border: 1px solid var(--chrome-dim);
       background: rgba(0, 0, 0, 0.9);
-      min-height: 52px;
+      min-height: 56px;
       display: flex;
       flex-direction: column;
       justify-content: center;
-      gap: 3px;
+      gap: 4px;
     }
 
     .skills-detail-title {
-      font-size: 10px;
-      letter-spacing: 0.18em;
+      font-size: 12px;
+      letter-spacing: 0.12em;
       color: var(--phosphor);
       text-shadow: var(--bloom-text);
       text-transform: uppercase;
-      line-height: 1.2;
+      line-height: 1.3;
     }
 
     .skills-detail-desc {
-      font-size: 10px;
-      letter-spacing: 0.08em;
-      color: var(--chrome);
-      line-height: 1.3;
+      font-size: 14px;
+      letter-spacing: 0.04em;
+      color: var(--text);
+      line-height: 1.5;
     }
 
     .skills-footer {
@@ -1670,16 +1925,16 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      padding: 7px 10px;
+      gap: 10px;
+      padding: 8px 12px;
       border: 1px solid var(--chrome-dim);
       background: rgba(0, 0, 0, 0.9);
     }
 
     .skills-master-readout {
-      font-size: 10px;
+      font-size: 12px;
       letter-spacing: 0.12em;
-      color: var(--chrome);
+      color: var(--text);
       text-transform: uppercase;
       min-width: 0;
       overflow: hidden;
@@ -1697,14 +1952,14 @@
       appearance: none;
       background: rgba(0, 0, 0, 0.85);
       border: 1px solid var(--chrome);
-      color: var(--chrome);
+      color: var(--text);
       font-family: inherit;
-      font-size: 10px;
-      letter-spacing: 0.18em;
+      font-size: 12px;
+      letter-spacing: 0.12em;
       text-transform: uppercase;
       min-height: 44px;
       min-width: 44px;
-      padding: 0 12px;
+      padding: 0 14px;
       cursor: pointer;
       flex: 0 0 auto;
     }
@@ -1796,25 +2051,7 @@
 
     @media (max-width: 370px) {
       #panel-skills {
-        padding: 10px 6px 12px;
-      }
-
-      .skills-grid {
-        gap: 4px;
-      }
-
-      .skill-col {
-        padding: 5px 3px;
-        gap: 5px;
-      }
-
-      .skill-col-head {
-        font-size: 9px;
-        letter-spacing: 0.08em;
-      }
-
-      .skill-name {
-        font-size: 9px;
+        padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(16px + env(safe-area-inset-bottom, 0px));
       }
     }
 
@@ -1822,7 +2059,7 @@
        STAGE 6 — VAULT PANEL
        ============================================================ */
     #panel-vault {
-      padding: 12px 10px 14px;
+      padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(16px + env(safe-area-inset-bottom, 0px));
       align-items: stretch;
       justify-content: flex-start;
       background:
@@ -1834,21 +2071,22 @@
 
     .vault-shell {
       width: 100%;
-      max-width: 420px;
+      max-width: 480px;
       height: 100%;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 10px;
       min-width: 0;
     }
 
     .vault-header {
+      min-height: 56px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      padding: 8px 10px;
+      gap: 12px;
+      padding: 6px 12px;
       border: 1px solid var(--chrome);
       box-shadow:
         inset 0 0 0 1px var(--chrome-dim),
@@ -1865,8 +2103,8 @@
     }
 
     .vault-title {
-      font-size: 11px;
-      letter-spacing: 0.2em;
+      font-size: 13px;
+      letter-spacing: 0.24em;
       color: var(--phosphor);
       text-shadow: var(--bloom-text);
       font-weight: 600;
@@ -1874,9 +2112,9 @@
     }
 
     .vault-count-line {
-      font-size: 10px;
-      letter-spacing: 0.16em;
-      color: var(--chrome);
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      color: var(--text);
       text-shadow: var(--bloom-chrome);
       line-height: 1.2;
     }
@@ -1884,6 +2122,8 @@
     .vault-count-val {
       color: var(--phosphor);
       text-shadow: var(--bloom-text);
+      font-size: 16px;
+      letter-spacing: 0.02em;
       font-weight: 700;
     }
 
@@ -1891,14 +2131,14 @@
       appearance: none;
       background: rgba(0, 0, 0, 0.8);
       border: 1px solid var(--chrome);
-      color: var(--chrome);
+      color: var(--text);
       font-family: inherit;
-      font-size: 10px;
-      letter-spacing: 0.18em;
+      font-size: 12px;
+      letter-spacing: 0.12em;
       text-transform: uppercase;
       min-height: 44px;
       min-width: 44px;
-      padding: 0 12px;
+      padding: 0 14px;
       cursor: pointer;
       box-shadow: 0 0 6px rgba(47, 143, 92, 0.2);
       flex: 0 0 auto;
@@ -1909,40 +2149,45 @@
       color: var(--phosphor);
     }
 
+    /* Horizontal scroll tabs with 2px phosphor underline */
     .vault-tabs {
-      display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 4px;
+      display: flex;
+      flex-direction: row;
+      align-items: stretch;
+      gap: 6px;
+      overflow-x: auto;
+      overflow-y: hidden;
       flex: 0 0 auto;
+      border-bottom: 1px solid var(--chrome-dim);
+      scrollbar-width: none;
+    }
+
+    .vault-tabs::-webkit-scrollbar {
+      display: none;
     }
 
     .vault-tab-btn {
       appearance: none;
-      min-width: 0;
+      flex: 0 0 auto;
       min-height: 44px;
-      padding: 4px 2px;
-      border: 1px solid var(--chrome-dim);
-      background: rgba(0, 0, 0, 0.88);
-      color: var(--chrome-dim);
+      padding: 0 14px;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      background: transparent;
+      color: var(--text);
       font-family: inherit;
-      font-size: 9px;
-      letter-spacing: 0.08em;
+      font-size: 12px;
+      letter-spacing: 0.12em;
       text-transform: uppercase;
       line-height: 1.1;
       cursor: pointer;
-      overflow: hidden;
-      text-overflow: ellipsis;
       white-space: nowrap;
     }
 
     .vault-tab-btn.is-active {
-      border-color: var(--phosphor);
       color: var(--phosphor);
-      background: rgba(16, 46, 30, 0.42);
+      border-bottom-color: var(--phosphor);
       text-shadow: var(--bloom-text);
-      box-shadow:
-        0 0 10px rgba(61, 255, 154, 0.2),
-        inset 0 0 10px rgba(61, 255, 154, 0.12);
     }
 
     .vault-list {
@@ -1951,17 +2196,17 @@
       min-width: 0;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 12px;
       overflow-y: auto;
       overflow-x: hidden;
-      padding: 2px 0 6px;
+      padding: 2px 0 8px;
     }
 
     .vault-card {
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      padding: 10px;
+      gap: 10px;
+      padding: 12px;
       border: 1px solid var(--chrome);
       background: rgba(3, 12, 8, 0.84);
       box-shadow:
@@ -1987,39 +2232,38 @@
     .vault-card-meta {
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 4px;
       min-width: 0;
     }
 
     .vault-card-title {
-      font-size: 11px;
-      letter-spacing: 0.14em;
+      font-size: 14px;
+      letter-spacing: 0.04em;
+      line-height: 1.5;
       text-transform: uppercase;
-      color: var(--phosphor);
-      text-shadow: var(--bloom-text);
-      line-height: 1.3;
+      color: var(--text);
       overflow-wrap: break-word;
     }
 
     .vault-card.is-locked .vault-card-title {
-      color: var(--chrome);
-      text-shadow: none;
+      color: var(--text);
+      opacity: 0.72;
     }
 
     .vault-lang-row {
       display: flex;
       align-items: center;
       gap: 8px;
-      font-size: 9px;
-      letter-spacing: 0.16em;
+      font-size: 11px;
+      letter-spacing: 0.14em;
       text-transform: uppercase;
-      line-height: 1.1;
+      line-height: 1.2;
     }
 
     .vault-lang-tag {
-      color: var(--chrome);
+      color: var(--text);
       border: 1px solid var(--chrome-dim);
-      padding: 2px 5px;
+      padding: 2px 6px;
       background: rgba(0, 0, 0, 0.72);
     }
 
@@ -2035,16 +2279,15 @@
 
     .vault-copy-btn {
       appearance: none;
-      flex: 0 0 auto;
+      width: 100%;
       min-height: 44px;
-      min-width: 44px;
       padding: 0 12px;
       border: 1px solid var(--phosphor);
       background: rgba(0, 0, 0, 0.9);
       color: var(--phosphor);
       font-family: inherit;
-      font-size: 9px;
-      letter-spacing: 0.16em;
+      font-size: 12px;
+      letter-spacing: 0.12em;
       text-transform: uppercase;
       line-height: 1.1;
       cursor: pointer;
@@ -2060,44 +2303,28 @@
 
     .vault-code {
       margin: 0;
-      padding: 8px 9px;
+      padding: 12px;
       border: 1px solid var(--chrome-dim);
-      background: #000000;
-      color: var(--phosphor);
+      background: #050d08;
+      color: var(--text);
       font-family: ui-monospace, Menlo, Consolas, "Courier New", monospace;
-      font-size: 10px;
-      line-height: 1.45;
+      font-size: 12px;
+      line-height: 1.55;
       letter-spacing: 0.01em;
-      white-space: pre-wrap;
-      word-break: break-word;
-      overflow-x: hidden;
+      white-space: pre;
+      overflow-x: auto;
+      text-transform: none;
     }
 
     .vault-locked-body {
-      padding: 10px 8px;
+      padding: 12px;
       border: 1px dashed var(--chrome-dim);
       background: rgba(0, 0, 0, 0.72);
       color: var(--chrome-dim);
-      font-size: 10px;
-      letter-spacing: 0.18em;
+      font-size: 11px;
+      letter-spacing: 0.14em;
       text-transform: uppercase;
       text-align: center;
-    }
-
-    @media (max-width: 370px) {
-      #panel-vault {
-        padding: 10px 6px 12px;
-      }
-
-      .vault-tab-btn {
-        font-size: 8px;
-        letter-spacing: 0.04em;
-        padding: 7px 1px;
-      }
-
-      .vault-card {
-        padding: 8px;
-      }
     }
 
     /* ============================================================
@@ -2255,11 +2482,6 @@
               <circle class="virus-core-dot" cx="0" cy="0" r="5.5" fill="#3dff9a" />
             </g>
           </svg>
-        </div>
-
-        <!-- Typing line under virus -->
-        <div id="hero-line" aria-live="polite">
-          <span id="hero-typed"></span><span id="hero-caret" aria-hidden="true"></span>
         </div>
 
         <!-- Bottom centre hex hint bar with two square pips (no text) -->
@@ -2479,17 +2701,17 @@
           <div class="result-card-kicker" id="result-kicker">LAYER 01</div>
           <h1 class="result-card-title" id="result-title">BREACH COMPLETE</h1>
           <div class="result-card-rows" id="result-rows">
-            <div class="term-row">
-              <span class="term-row-label">DATA EARNED</span>
-              <span class="term-row-val" id="res-data">0</span>
+            <div class="result-stat-row">
+              <span class="result-stat-label">DATA EARNED</span>
+              <span class="result-stat-val" id="res-data">0</span>
             </div>
-            <div class="term-row">
-              <span class="term-row-label">SP EARNED</span>
-              <span class="term-row-val" id="res-sp">0</span>
+            <div class="result-stat-row">
+              <span class="result-stat-label">SP EARNED</span>
+              <span class="result-stat-val" id="res-sp">0</span>
             </div>
-            <div class="term-row">
-              <span class="term-row-label">SNIPPET EARNED</span>
-              <span class="term-row-val" id="res-snippet">0</span>
+            <div class="result-stat-row">
+              <span class="result-stat-label">SNIPPET EARNED</span>
+              <span class="result-stat-val" id="res-snippet">0</span>
             </div>
           </div>
           <div class="result-card-convert" id="res-convert"></div>
@@ -2544,6 +2766,47 @@
   <!-- Gesture feedback toast -->
   <div id="toast" role="status" aria-live="polite"></div>
 
+  <!-- Confirm dialog (graceful exit / breach disconnect) -->
+  <div id="confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="confirm-message">
+    <div class="confirm-box">
+      <div id="confirm-message">DISCONNECT FROM SITE 7?</div>
+      <div class="confirm-actions">
+        <button type="button" class="confirm-btn confirm-btn--primary" id="confirm-stay-btn">STAY</button>
+        <button type="button" class="confirm-btn" id="confirm-exit-btn">EXIT</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Boot gate (shown on every page load) -->
+  <div id="boot-gate" role="button" tabindex="0" aria-label="Tap to boot">
+    <svg id="boot-gate-hex" viewBox="0 0 78 24" aria-hidden="true" focusable="false">
+      <polygon
+        points="10,2 68,2 75,12 68,22 10,22 3,12"
+        fill="none"
+        stroke="#2f8f5c"
+        stroke-width="1.2"
+      />
+      <rect x="27" y="9" width="6" height="6" fill="#3dff9a" />
+      <rect x="45" y="9" width="6" height="6" fill="#3dff9a" />
+    </svg>
+    <div id="boot-gate-label">TAP TO BOOT</div>
+  </div>
+
+  <!-- Session closed fallback screen -->
+  <div id="session-closed" aria-live="polite">
+    <div id="session-closed-text">SESSION CLOSED</div>
+    <svg id="session-closed-hex" viewBox="0 0 78 24" aria-hidden="true" focusable="false">
+      <polygon
+        points="10,2 68,2 75,12 68,22 10,22 3,12"
+        fill="none"
+        stroke="#2f8f5c"
+        stroke-width="1.2"
+      />
+      <rect x="27" y="9" width="6" height="6" fill="#2f8f5c" />
+      <rect x="45" y="9" width="6" height="6" fill="#2f8f5c" />
+    </svg>
+  </div>
+
   <!-- Four Fixed CRT Overlays (non-interactive) -->
   <div id="overlay-scanlines" class="crt-overlay" aria-hidden="true"></div>
   <div id="overlay-grain" class="crt-overlay" aria-hidden="true"></div>
@@ -2588,10 +2851,6 @@
         },
 
         HERO: {
-          typingText: "I am awake.",
-          typingSlowChars: 4,
-          typingSlowMs: 110,
-          typingFastMs: 62,
           hintBobMs: 2600,
           toastMs: 1400,
           flashMs: 360
@@ -2977,13 +3236,35 @@
         panelEls[name] = document.getElementById("panel-" + name);
       });
 
-      function hideAllPanels() {
+      let handlingPopstate = false;
+      let bootComplete = false;
+      let audioCtx = null;
+
+      function ensureHistoryState(screenName, panelName, replace) {
+        try {
+          if (!window.history || typeof window.history.pushState !== "function") return;
+          const payload = { screen: screenName || activeScreen || "hero", panel: panelName || null };
+          if (replace && typeof window.history.replaceState === "function") {
+            window.history.replaceState(payload, "");
+          } else {
+            window.history.pushState(payload, "");
+          }
+        } catch (_err) {
+          /* Ignore history API restrictions */
+        }
+      }
+
+      function hideAllPanels(opts) {
+        const hadPanel = activePanel !== null;
         CONFIG.PANELS.forEach(function (name) {
           if (panelEls[name]) {
             panelEls[name].classList.remove("is-active");
           }
         });
         activePanel = null;
+        if (hadPanel && (!opts || !opts.fromHistory) && bootComplete && !handlingPopstate) {
+          ensureHistoryState(activeScreen, null, false);
+        }
       }
 
       function hideAllScreens() {
@@ -2994,9 +3275,10 @@
         });
       }
 
-      function showPanel(name) {
+      function showPanel(name, opts) {
         if (!panelEls[name]) return false;
-        hideAllPanels();
+        const alreadyOpen = activePanel === name;
+        hideAllPanels({ fromHistory: true });
         panelEls[name].classList.add("is-active");
         activePanel = name;
         if (name === "skills" && typeof renderSkillsPanel === "function") {
@@ -3005,19 +3287,24 @@
         if (name === "vault" && typeof renderVaultPanel === "function") {
           renderVaultPanel();
         }
+        if (!alreadyOpen && (!opts || !opts.fromHistory) && bootComplete && !handlingPopstate) {
+          ensureHistoryState(activeScreen, name, false);
+        }
         return true;
       }
 
       const appEl = document.getElementById("app");
 
-      function showScreen(name) {
+      function showScreen(name, opts) {
         if (panelEls[name]) {
-          return showPanel(name);
+          return showPanel(name, opts);
         }
         if (!screenEls[name]) {
           return false;
         }
-        hideAllPanels();
+        const prevScreen = activeScreen;
+        const prevPanel = activePanel;
+        hideAllPanels({ fromHistory: true });
         hideAllScreens();
         screenEls[name].classList.add("is-active");
         activeScreen = name;
@@ -3040,6 +3327,10 @@
         }
         if (name === "breach" && typeof onShowBreachBoard === "function") {
           onShowBreachBoard();
+        }
+        const changed = prevScreen !== name || prevPanel !== null;
+        if (changed && (!opts || !opts.fromHistory) && bootComplete && !handlingPopstate) {
+          ensureHistoryState(name, null, Boolean(opts && opts.replace));
         }
         return true;
       }
@@ -3064,18 +3355,15 @@
       }
 
       /* ============================================================
-         STAGE 1 — HERO TYPING & GESTURES
+         STAGE 1 — HERO GESTURES
          ============================================================ */
       const heroStage = document.getElementById("screen-hero");
       const heroVirus = document.getElementById("hero-virus");
       const heroHoldRing = document.getElementById("hero-hold-ring");
       const heroHoldProgress = document.getElementById("hero-hold-progress");
-      const heroTypedEl = document.getElementById("hero-typed");
-      const heroCaretEl = document.getElementById("hero-caret");
 
       const HOLD_CIRCUMFERENCE = 2 * Math.PI * 74;
       let heroFlashTimer = null;
-      let heroTypingStarted = false;
 
       function flashVirus() {
         if (!heroVirus) return;
@@ -3089,31 +3377,6 @@
           heroVirus.classList.remove("is-flashing");
           heroFlashTimer = null;
         }, CONFIG.HERO.flashMs);
-      }
-
-      function startHeroTyping() {
-        if (heroTypingStarted || !heroTypedEl || !heroCaretEl) return;
-        heroTypingStarted = true;
-        const text = CONFIG.HERO.typingText;
-        let idx = 0;
-
-        heroTypedEl.textContent = "";
-        heroCaretEl.classList.remove("is-blinking");
-
-        function step() {
-          if (idx >= text.length) {
-            heroCaretEl.classList.add("is-blinking");
-            return;
-          }
-          idx += 1;
-          heroTypedEl.textContent = text.slice(0, idx);
-          const delay = idx < CONFIG.HERO.typingSlowChars
-            ? CONFIG.HERO.typingSlowMs
-            : CONFIG.HERO.typingFastMs;
-          window.setTimeout(step, delay);
-        }
-
-        window.setTimeout(step, CONFIG.HERO.typingSlowMs);
       }
 
       function setHoldRingProgress(ratio) {
@@ -3277,12 +3540,34 @@
         return null;
       }
 
+      function getMeshFieldMetrics() {
+        const vw = meshViewport && meshViewport.clientWidth ? meshViewport.clientWidth : (window.innerWidth || 390);
+        const vh = meshViewport && meshViewport.clientHeight ? meshViewport.clientHeight : Math.max(480, (window.innerHeight || 844) - 160);
+        const fieldWidth = Math.round(vw * 1.7);
+        const fieldHeight = Math.round(vh * 1.7);
+        return {
+          vw: vw,
+          vh: vh,
+          fieldWidth: fieldWidth,
+          fieldHeight: fieldHeight,
+          scaleX: fieldWidth / CONFIG.MESHNET.fieldWidth,
+          scaleY: fieldHeight / CONFIG.MESHNET.fieldHeight
+        };
+      }
+
+      function getNodeDisplayPos(node, metrics) {
+        const m = metrics || getMeshFieldMetrics();
+        return {
+          x: Math.round(node.x * m.scaleX),
+          y: Math.round(node.y * m.scaleY)
+        };
+      }
+
       function getMeshPanBounds() {
-        const vw = meshViewport && meshViewport.clientWidth ? meshViewport.clientWidth : 390;
-        const vh = meshViewport && meshViewport.clientHeight ? meshViewport.clientHeight : 684;
-        const minX = Math.min(0, vw - CONFIG.MESHNET.fieldWidth);
-        const minY = Math.min(0, vh - CONFIG.MESHNET.fieldHeight);
-        return { vw: vw, vh: vh, minX: minX, maxX: 0, minY: minY, maxY: 0 };
+        const m = getMeshFieldMetrics();
+        const minX = Math.min(0, m.vw - m.fieldWidth);
+        const minY = Math.min(0, m.vh - m.fieldHeight);
+        return { vw: m.vw, vh: m.vh, fieldWidth: m.fieldWidth, fieldHeight: m.fieldHeight, minX: minX, maxX: 0, minY: minY, maxY: 0 };
       }
 
       function applyMeshPan(x, y) {
@@ -3295,9 +3580,10 @@
       }
 
       function centerMeshOnNode(node) {
-        const bounds = getMeshPanBounds();
-        const targetX = bounds.vw * 0.5 - node.x;
-        const targetY = bounds.vh * 0.5 - node.y;
+        const m = getMeshFieldMetrics();
+        const pos = getNodeDisplayPos(node, m);
+        const targetX = m.vw * 0.5 - pos.x;
+        const targetY = m.vh * 0.5 - pos.y;
         applyMeshPan(targetX, targetY);
       }
 
@@ -3369,6 +3655,13 @@
           meshTitleEl.textContent = CONFIG.LAYER.layerTitle;
         }
 
+        const metrics = getMeshFieldMetrics();
+        if (meshCanvas && meshCanvas.style) {
+          meshCanvas.style.width = metrics.fieldWidth + "px";
+          meshCanvas.style.height = metrics.fieldHeight + "px";
+        }
+        meshEdgesSvg.setAttribute("viewBox", "0 0 " + metrics.fieldWidth + " " + metrics.fieldHeight);
+
         let capturedCount = 0;
         const svgNS = "http://www.w3.org/2000/svg";
 
@@ -3376,12 +3669,14 @@
         for (let i = 0; i < CONFIG.NODES.length - 1; i += 1) {
           const a = CONFIG.NODES[i];
           const b = CONFIG.NODES[i + 1];
+          const posA = getNodeDisplayPos(a, metrics);
+          const posB = getNodeDisplayPos(b, metrics);
           const stateA = currentState.nodes[a.id] || "locked";
           const line = document.createElementNS(svgNS, "line");
-          line.setAttribute("x1", String(a.x));
-          line.setAttribute("y1", String(a.y));
-          line.setAttribute("x2", String(b.x));
-          line.setAttribute("y2", String(b.y));
+          line.setAttribute("x1", String(posA.x));
+          line.setAttribute("y1", String(posA.y));
+          line.setAttribute("x2", String(posB.x));
+          line.setAttribute("y2", String(posB.y));
           line.setAttribute(
             "class",
             stateA === "captured" ? "mesh-edge is-active" : "mesh-edge"
@@ -3391,6 +3686,7 @@
 
         meshNodesLayer.innerHTML = "";
         CONFIG.NODES.forEach(function (node) {
+          const pos = getNodeDisplayPos(node, metrics);
           const nodeState = currentState.nodes[node.id] || "locked";
           if (nodeState === "captured") {
             capturedCount += 1;
@@ -3402,8 +3698,8 @@
           btn.setAttribute("data-node-id", node.id);
           btn.setAttribute("data-state", nodeState);
           btn.setAttribute("aria-label", node.name + " (" + nodeState + ")");
-          btn.style.left = node.x + "px";
-          btn.style.top = node.y + "px";
+          btn.style.left = pos.x + "px";
+          btn.style.top = pos.y + "px";
 
           const svg = document.createElementNS(svgNS, "svg");
           svg.setAttribute("viewBox", "0 0 56 56");
@@ -3610,6 +3906,7 @@
 
         window.addEventListener("resize", function () {
           if (activeScreen === "meshnet") {
+            renderMeshnet();
             applyMeshPan(panX, panY);
           }
         });
@@ -4928,6 +5225,16 @@
             top.appendChild(nameEl);
             card.appendChild(top);
 
+            const right = document.createElement("div");
+            right.className = "skill-row-right";
+
+            if (!owned) {
+              const costTag = document.createElement("span");
+              costTag.className = "skill-cost-tag";
+              costTag.textContent = def.cost + " SP";
+              right.appendChild(costTag);
+            }
+
             const btn = document.createElement("button");
             btn.type = "button";
             btn.className = "skill-action-btn";
@@ -4952,7 +5259,7 @@
                 btn.disabled = true;
               }
             } else {
-              btn.textContent = prevOwned ? "SPEND " + def.cost : "LOCKED";
+              btn.textContent = prevOwned ? "SPEND" : "LOCKED";
               btn.setAttribute("data-action", "spend");
               if (canBuy) {
                 btn.classList.add("is-spend");
@@ -4962,7 +5269,8 @@
               }
             }
 
-            card.appendChild(btn);
+            right.appendChild(btn);
+            card.appendChild(right);
             col.appendChild(card);
           });
 
@@ -5166,16 +5474,6 @@
 
           meta.appendChild(langRow);
           head.appendChild(meta);
-
-          if (unlocked) {
-            const copyBtn = document.createElement("button");
-            copyBtn.type = "button";
-            copyBtn.className = "vault-copy-btn";
-            copyBtn.setAttribute("data-snippet-id", snippet.id);
-            copyBtn.textContent = "COPY";
-            head.appendChild(copyBtn);
-          }
-
           card.appendChild(head);
 
           if (unlocked) {
@@ -5185,6 +5483,13 @@
             codeEl.textContent = snippet.code;
             pre.appendChild(codeEl);
             card.appendChild(pre);
+
+            const copyBtn = document.createElement("button");
+            copyBtn.type = "button";
+            copyBtn.className = "vault-copy-btn";
+            copyBtn.setAttribute("data-snippet-id", snippet.id);
+            copyBtn.textContent = "COPY";
+            card.appendChild(copyBtn);
           } else {
             const lockedBox = document.createElement("div");
             lockedBox.className = "vault-locked-body";
@@ -5293,6 +5598,263 @@
       };
 
       /* ============================================================
+         PATCH A — BOOT GATE, AUDIO, CONFIRM DIALOG & LIFECYCLE
+         ============================================================ */
+      const bootGateEl = document.getElementById("boot-gate");
+      const confirmDialogEl = document.getElementById("confirm-dialog");
+      const confirmMessageEl = document.getElementById("confirm-message");
+      const confirmStayBtn = document.getElementById("confirm-stay-btn");
+      const confirmExitBtn = document.getElementById("confirm-exit-btn");
+      const sessionClosedEl = document.getElementById("session-closed");
+
+      let confirmContext = null;
+      let bootDismissed = false;
+      let reloadMidBreach = false;
+      let sessionCloseTimer = null;
+
+      function isConfirmOpen() {
+        return Boolean(confirmDialogEl && confirmDialogEl.classList.contains("is-open"));
+      }
+
+      function openConfirmDialog(message, context) {
+        if (!confirmDialogEl) return;
+        confirmContext = context || "hero";
+        if (confirmMessageEl) {
+          confirmMessageEl.textContent = String(message);
+        }
+        confirmDialogEl.classList.add("is-open");
+      }
+
+      function closeConfirmDialog() {
+        if (!confirmDialogEl) return;
+        confirmDialogEl.classList.remove("is-open");
+        confirmContext = null;
+      }
+
+      function initAudioContext() {
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return null;
+          if (!audioCtx) {
+            audioCtx = new Ctx();
+          }
+          if (audioCtx && audioCtx.state === "suspended" && typeof audioCtx.resume === "function") {
+            const p = audioCtx.resume();
+            if (p && typeof p.catch === "function") p.catch(function () {});
+          }
+          return audioCtx;
+        } catch (_err) {
+          return null;
+        }
+      }
+
+      function requestBootFullscreen() {
+        try {
+          const el = document.documentElement;
+          if (el && typeof el.requestFullscreen === "function") {
+            const p = el.requestFullscreen();
+            if (p && typeof p.catch === "function") p.catch(function () {});
+          } else if (el && typeof el.webkitRequestFullscreen === "function") {
+            const p = el.webkitRequestFullscreen();
+            if (p && typeof p.catch === "function") p.catch(function () {});
+          }
+        } catch (_err) {
+          /* Ignore fullscreen rejection */
+        }
+      }
+
+      function lockPortraitOrientation() {
+        try {
+          if (
+            window.screen &&
+            window.screen.orientation &&
+            typeof window.screen.orientation.lock === "function"
+          ) {
+            const p = window.screen.orientation.lock("portrait");
+            if (p && typeof p.catch === "function") p.catch(function () {});
+          }
+        } catch (_err) {
+          /* Ignore orientation lock rejection */
+        }
+      }
+
+      function handleBootTap() {
+        if (bootDismissed) return;
+        bootDismissed = true;
+
+        /* Order per Patch A: fullscreen -> orientation lock -> AudioContext -> fade 240ms -> HERO */
+        requestBootFullscreen();
+        lockPortraitOrientation();
+        initAudioContext();
+
+        const targetScreen = reloadMidBreach ? "meshnet" : "hero";
+        showScreen(targetScreen, { fromHistory: true });
+        if (bootGateEl) {
+          bootGateEl.classList.add("is-fading");
+        }
+        window.setTimeout(function () {
+          if (bootGateEl) {
+            bootGateEl.classList.add("is-hidden");
+          }
+          bootComplete = true;
+          ensureHistoryState(targetScreen, null, true);
+          /* Push one sentinel entry so first back press on hero fires popstate -> confirm */
+          ensureHistoryState(targetScreen, null, false);
+        }, 240);
+      }
+
+      function handleConfirmStay() {
+        closeConfirmDialog();
+        if (bootComplete) {
+          ensureHistoryState(activeScreen, activePanel, false);
+        }
+      }
+
+      function handleConfirmExit() {
+        const ctx = confirmContext;
+        closeConfirmDialog();
+        save(currentState);
+
+        if (ctx === "breach") {
+          if (breachState && !breachState.ended) {
+            endBreach("BAIL");
+          } else {
+            showScreen("meshnet", { fromHistory: true });
+          }
+          return;
+        }
+
+        try {
+          if (typeof window.close === "function") {
+            window.close();
+          }
+        } catch (_err) {
+          /* Ignore close restriction */
+        }
+
+        if (sessionCloseTimer !== null) {
+          window.clearTimeout(sessionCloseTimer);
+        }
+        sessionCloseTimer = window.setTimeout(function () {
+          sessionCloseTimer = null;
+          if (sessionClosedEl) {
+            sessionClosedEl.classList.add("is-open");
+          }
+        }, 300);
+      }
+
+      function handlePopState() {
+        if (!bootComplete) return;
+        handlingPopstate = true;
+        try {
+          if (isConfirmOpen()) {
+            closeConfirmDialog();
+            ensureHistoryState(activeScreen, activePanel, false);
+            return;
+          }
+          if (activePanel) {
+            hideAllPanels({ fromHistory: true });
+            return;
+          }
+          if (activeScreen === "breach") {
+            openConfirmDialog("DISCONNECT? Progress is lost.", "breach");
+            return;
+          }
+          if (activeScreen === "node") {
+            showScreen("meshnet", { fromHistory: true });
+            return;
+          }
+          if (activeScreen === "meshnet") {
+            showScreen("hero", { fromHistory: true });
+            ensureHistoryState("hero", null, false);
+            return;
+          }
+          if (activeScreen === "result") {
+            showScreen("meshnet", { fromHistory: true });
+            return;
+          }
+          /* activeScreen === "hero" */
+          openConfirmDialog("DISCONNECT FROM SITE 7?", "hero");
+        } finally {
+          handlingPopstate = false;
+        }
+      }
+
+      function initLifecycleAndBootGate() {
+        if (bootGateEl) {
+          bootGateEl.addEventListener("pointerup", function (e) {
+            if (e && e.preventDefault) e.preventDefault();
+            handleBootTap();
+          });
+          bootGateEl.addEventListener("click", handleBootTap);
+          bootGateEl.addEventListener("keydown", function (e) {
+            if (e.key === "Enter" || e.key === " ") {
+              if (e.preventDefault) e.preventDefault();
+              handleBootTap();
+            }
+          });
+        }
+
+        if (confirmStayBtn) {
+          confirmStayBtn.addEventListener("click", handleConfirmStay);
+        }
+        if (confirmExitBtn) {
+          confirmExitBtn.addEventListener("click", handleConfirmExit);
+        }
+
+        window.addEventListener("popstate", handlePopState);
+
+        window.addEventListener("beforeunload", function (e) {
+          if (activeScreen === "breach" && breachState && !breachState.ended) {
+            if (e && typeof e.preventDefault === "function") {
+              e.preventDefault();
+            }
+            if (e) e.returnValue = "";
+            return "";
+          }
+          return undefined;
+        });
+
+        document.addEventListener("visibilitychange", function () {
+          if (document.visibilityState === "hidden") {
+            if (audioCtx && audioCtx.state === "running" && typeof audioCtx.suspend === "function") {
+              const p = audioCtx.suspend();
+              if (p && typeof p.catch === "function") p.catch(function () {});
+            }
+            if (appEl) appEl.classList.add("paused");
+            save(currentState);
+          } else {
+            if (bootDismissed && audioCtx && audioCtx.state === "suspended" && typeof audioCtx.resume === "function") {
+              const p = audioCtx.resume();
+              if (p && typeof p.catch === "function") p.catch(function () {});
+            }
+            if (appEl) appEl.classList.remove("paused");
+          }
+        });
+
+        window.addEventListener("pagehide", function () {
+          save(currentState);
+        });
+
+        document.addEventListener("fullscreenchange", function () {
+          /* Passive: never force fullscreen back if user leaves it */
+        });
+      }
+
+      window.BootGate = {
+        tap: handleBootTap,
+        isDismissed: function () { return bootDismissed; },
+        getAudioContext: function () { return audioCtx; }
+      };
+      window.ConfirmDialog = {
+        isOpen: isConfirmOpen,
+        open: openConfirmDialog,
+        stay: handleConfirmStay,
+        exit: handleConfirmExit,
+        getContext: function () { return confirmContext; }
+      };
+
+      /* ============================================================
          BOOT
          ============================================================ */
       load();
@@ -5306,7 +5868,6 @@
       renderSkillsPanel();
       initVaultPanel();
       renderVaultPanel();
-      let reloadMidBreach = false;
       try {
         if (window.sessionStorage && window.sessionStorage.getItem("codered_mid_breach") === "1") {
           reloadMidBreach = true;
@@ -5315,13 +5876,8 @@
       } catch (_err) {
         reloadMidBreach = false;
       }
-      if (reloadMidBreach) {
-        showScreen("meshnet");
-      } else {
-        showScreen("hero");
-      }
+      initLifecycleAndBootGate();
       initHeroGestures();
-      startHeroTyping();
     })();
   </script>
 </body>
