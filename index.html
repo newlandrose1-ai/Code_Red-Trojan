@@ -193,6 +193,13 @@
       display: flex;
     }
 
+    .screen:not(.is-active),
+    .screen:not(.is-active) *,
+    .panel:not(.is-active),
+    .panel:not(.is-active) * {
+      animation-play-state: paused !important;
+    }
+
     .placeholder-frame {
       display: flex;
       flex-direction: column;
@@ -875,7 +882,8 @@
 
     .mesh-card-btn {
       margin-top: 8px;
-      min-height: 40px;
+      min-height: 44px;
+      min-width: 44px;
       padding: 0 22px;
       background: transparent;
       border: 1px solid var(--chrome);
@@ -931,7 +939,8 @@
     }
 
     #breach-bail-btn {
-      min-height: 32px;
+      min-height: 44px;
+      min-width: 44px;
       padding: 0 12px;
       background: transparent;
       border: 1px solid var(--chrome);
@@ -1364,6 +1373,734 @@
     }
 
     /* ============================================================
+       STAGE 5 — SKILLS PANEL & HERO VIRUS INVESTMENT VISUALS
+       ============================================================ */
+    #panel-skills {
+      padding: 12px 10px 14px;
+      align-items: stretch;
+      justify-content: flex-start;
+      background:
+        radial-gradient(ellipse 70% 55% at 50% 42%, rgba(61, 255, 154, 0.06) 0%, rgba(0, 0, 0, 0.96) 72%),
+        var(--bg);
+      border: 0;
+      box-shadow: none;
+    }
+
+    .skills-shell {
+      width: 100%;
+      max-width: 420px;
+      height: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .skills-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border: 1px solid var(--chrome);
+      box-shadow:
+        inset 0 0 0 1px var(--chrome-dim),
+        var(--bloom-chrome);
+      background: rgba(0, 0, 0, 0.88);
+      flex: 0 0 auto;
+    }
+
+    .skills-header-left {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .skills-title {
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      color: var(--phosphor);
+      text-shadow: var(--bloom-text);
+      font-weight: 600;
+      line-height: 1.2;
+    }
+
+    .skills-sp-line {
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      color: var(--chrome);
+      text-shadow: var(--bloom-chrome);
+      line-height: 1.2;
+    }
+
+    .skills-sp-val {
+      color: var(--phosphor);
+      text-shadow: var(--bloom-text);
+      font-weight: 700;
+    }
+
+    .skills-close-btn {
+      appearance: none;
+      background: rgba(0, 0, 0, 0.8);
+      border: 1px solid var(--chrome);
+      color: var(--chrome);
+      font-family: inherit;
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0 12px;
+      cursor: pointer;
+      box-shadow: 0 0 6px rgba(47, 143, 92, 0.2);
+      flex: 0 0 auto;
+    }
+
+    .skills-close-btn:active {
+      border-color: var(--phosphor);
+      color: var(--phosphor);
+    }
+
+    .skills-grid {
+      flex: 1 1 auto;
+      min-height: 0;
+      min-width: 0;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 2px 0;
+    }
+
+    .skill-col {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+      padding: 6px 5px;
+      border: 1px solid var(--chrome-dim);
+      background: rgba(3, 12, 8, 0.72);
+    }
+
+    .skill-col-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid var(--chrome-dim);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      color: var(--chrome);
+      text-shadow: var(--bloom-chrome);
+      line-height: 1.1;
+    }
+
+    .skill-col-count {
+      color: var(--phosphor);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+    }
+
+    .skill-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 5px;
+      padding: 6px 5px;
+      min-width: 0;
+      min-height: 92px;
+      border: 1px solid var(--chrome-dim);
+      background: rgba(0, 0, 0, 0.86);
+      text-align: left;
+      font-family: inherit;
+      color: var(--chrome-dim);
+      cursor: pointer;
+    }
+
+    .skill-card.is-selected {
+      outline: 1px solid var(--phosphor);
+      outline-offset: -2px;
+    }
+
+    .skill-card.is-master {
+      border-style: double;
+      border-width: 3px;
+      padding: 5px 4px;
+    }
+
+    .skill-card.is-ready {
+      border-color: var(--chrome);
+      color: var(--chrome);
+      box-shadow: 0 0 8px rgba(47, 143, 92, 0.18);
+    }
+
+    .skill-card.is-owned {
+      border-color: var(--phosphor);
+      color: var(--phosphor);
+      background: rgba(16, 46, 30, 0.36);
+      box-shadow: inset 0 0 12px rgba(61, 255, 154, 0.12);
+    }
+
+    .skill-card.is-equipped {
+      border-color: var(--phosphor);
+      background: rgba(61, 255, 154, 0.14);
+      box-shadow:
+        0 0 12px rgba(61, 255, 154, 0.28),
+        inset 0 0 12px rgba(61, 255, 154, 0.2);
+    }
+
+    .skill-card-top {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .skill-tier-tag {
+      font-size: 9px;
+      letter-spacing: 0.12em;
+      color: var(--chrome-dim);
+      text-transform: uppercase;
+      line-height: 1.1;
+    }
+
+    .skill-card.is-master .skill-tier-tag {
+      color: var(--chrome);
+    }
+
+    .skill-card.is-owned .skill-tier-tag,
+    .skill-card.is-equipped .skill-tier-tag {
+      color: var(--phosphor);
+    }
+
+    .skill-name {
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      line-height: 1.25;
+      text-transform: uppercase;
+      font-weight: 600;
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+
+    .skill-action-btn {
+      appearance: none;
+      width: 100%;
+      min-height: 44px;
+      padding: 4px 2px;
+      border: 1px solid var(--chrome-dim);
+      background: rgba(0, 0, 0, 0.9);
+      color: var(--chrome-dim);
+      font-family: inherit;
+      font-size: 9px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      line-height: 1.15;
+      cursor: pointer;
+    }
+
+    .skill-action-btn.is-spend {
+      border-color: var(--phosphor);
+      color: var(--phosphor);
+      box-shadow: 0 0 8px rgba(61, 255, 154, 0.2);
+    }
+
+    .skill-action-btn.is-equip {
+      border-color: var(--chrome);
+      color: var(--phosphor);
+      background: rgba(16, 46, 30, 0.45);
+    }
+
+    .skill-action-btn.is-equipped {
+      border-color: var(--phosphor);
+      color: #000000;
+      background: var(--phosphor);
+      font-weight: 700;
+    }
+
+    .skill-action-btn.is-owned {
+      border-color: var(--chrome-dim);
+      color: var(--chrome);
+      cursor: default;
+    }
+
+    .skill-action-btn:disabled {
+      opacity: 0.42;
+      border-color: var(--chrome-dim);
+      color: var(--chrome-dim);
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    .skills-detail {
+      flex: 0 0 auto;
+      padding: 8px 10px;
+      border: 1px solid var(--chrome-dim);
+      background: rgba(0, 0, 0, 0.9);
+      min-height: 52px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 3px;
+    }
+
+    .skills-detail-title {
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      color: var(--phosphor);
+      text-shadow: var(--bloom-text);
+      text-transform: uppercase;
+      line-height: 1.2;
+    }
+
+    .skills-detail-desc {
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      color: var(--chrome);
+      line-height: 1.3;
+    }
+
+    .skills-footer {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      border: 1px solid var(--chrome-dim);
+      background: rgba(0, 0, 0, 0.9);
+    }
+
+    .skills-master-readout {
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      color: var(--chrome);
+      text-transform: uppercase;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .skills-master-readout strong {
+      color: var(--phosphor);
+      text-shadow: var(--bloom-text);
+      font-weight: 600;
+    }
+
+    .skills-reset-btn {
+      appearance: none;
+      background: rgba(0, 0, 0, 0.85);
+      border: 1px solid var(--chrome);
+      color: var(--chrome);
+      font-family: inherit;
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0 12px;
+      cursor: pointer;
+      flex: 0 0 auto;
+    }
+
+    .skills-reset-btn:active {
+      border-color: var(--tile-exploit);
+      color: var(--tile-exploit);
+    }
+
+    /* Hero virus investment reflections */
+    .virus-fort-ring {
+      opacity: 0;
+      transition: opacity 160ms ease;
+    }
+
+    .virus-mesh-sat {
+      opacity: 0;
+      transition: opacity 160ms ease;
+    }
+
+    .virus-mesh-orbit-a {
+      animation: virus-spin 7.5s linear infinite;
+    }
+
+    .virus-mesh-orbit-b {
+      animation: virus-spin 11s linear infinite reverse;
+    }
+
+    .virus-stealth-ring {
+      opacity: 0;
+      transform-origin: 0px 0px;
+    }
+
+    #hero-virus[data-stealth="1"] .virus-core-dot {
+      animation-duration: 2.1s;
+    }
+
+    #hero-virus[data-stealth="2"] .virus-core-dot {
+      animation-duration: 1.35s;
+    }
+
+    #hero-virus[data-stealth="3"] .virus-core-dot {
+      animation-duration: 0.85s;
+    }
+
+    #hero-virus[data-stealth="4"] .virus-core-dot {
+      animation-duration: 0.55s;
+    }
+
+    #hero-virus[data-stealth="1"] .virus-stealth-ring,
+    #hero-virus[data-stealth="2"] .virus-stealth-ring,
+    #hero-virus[data-stealth="3"] .virus-stealth-ring,
+    #hero-virus[data-stealth="4"] .virus-stealth-ring {
+      opacity: 0.55;
+      animation: virus-flicker 1.8s steps(1, end) infinite;
+    }
+
+    #hero-virus[data-stealth="3"] .virus-stealth-ring,
+    #hero-virus[data-stealth="4"] .virus-stealth-ring {
+      opacity: 0.82;
+      animation-duration: 0.9s;
+    }
+
+    #hero-virus[data-fortress="1"] .virus-fort-ring-1,
+    #hero-virus[data-fortress="2"] .virus-fort-ring-1,
+    #hero-virus[data-fortress="2"] .virus-fort-ring-2,
+    #hero-virus[data-fortress="3"] .virus-fort-ring-1,
+    #hero-virus[data-fortress="3"] .virus-fort-ring-2,
+    #hero-virus[data-fortress="3"] .virus-fort-ring-3,
+    #hero-virus[data-fortress="4"] .virus-fort-ring-1,
+    #hero-virus[data-fortress="4"] .virus-fort-ring-2,
+    #hero-virus[data-fortress="4"] .virus-fort-ring-3,
+    #hero-virus[data-fortress="4"] .virus-fort-ring-4 {
+      opacity: 0.78;
+    }
+
+    #hero-virus[data-mesh="1"] .virus-mesh-sat-1,
+    #hero-virus[data-mesh="2"] .virus-mesh-sat-1,
+    #hero-virus[data-mesh="2"] .virus-mesh-sat-2,
+    #hero-virus[data-mesh="3"] .virus-mesh-sat-1,
+    #hero-virus[data-mesh="3"] .virus-mesh-sat-2,
+    #hero-virus[data-mesh="3"] .virus-mesh-sat-3,
+    #hero-virus[data-mesh="4"] .virus-mesh-sat-1,
+    #hero-virus[data-mesh="4"] .virus-mesh-sat-2,
+    #hero-virus[data-mesh="4"] .virus-mesh-sat-3,
+    #hero-virus[data-mesh="4"] .virus-mesh-sat-4 {
+      opacity: 1;
+    }
+
+    @media (max-width: 370px) {
+      #panel-skills {
+        padding: 10px 6px 12px;
+      }
+
+      .skills-grid {
+        gap: 4px;
+      }
+
+      .skill-col {
+        padding: 5px 3px;
+        gap: 5px;
+      }
+
+      .skill-col-head {
+        font-size: 9px;
+        letter-spacing: 0.08em;
+      }
+
+      .skill-name {
+        font-size: 9px;
+      }
+    }
+
+    /* ============================================================
+       STAGE 6 — VAULT PANEL
+       ============================================================ */
+    #panel-vault {
+      padding: 12px 10px 14px;
+      align-items: stretch;
+      justify-content: flex-start;
+      background:
+        radial-gradient(ellipse 70% 55% at 50% 42%, rgba(61, 255, 154, 0.06) 0%, rgba(0, 0, 0, 0.96) 72%),
+        var(--bg);
+      border: 0;
+      box-shadow: none;
+    }
+
+    .vault-shell {
+      width: 100%;
+      max-width: 420px;
+      height: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .vault-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border: 1px solid var(--chrome);
+      box-shadow:
+        inset 0 0 0 1px var(--chrome-dim),
+        var(--bloom-chrome);
+      background: rgba(0, 0, 0, 0.88);
+      flex: 0 0 auto;
+    }
+
+    .vault-header-left {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .vault-title {
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      color: var(--phosphor);
+      text-shadow: var(--bloom-text);
+      font-weight: 600;
+      line-height: 1.2;
+    }
+
+    .vault-count-line {
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      color: var(--chrome);
+      text-shadow: var(--bloom-chrome);
+      line-height: 1.2;
+    }
+
+    .vault-count-val {
+      color: var(--phosphor);
+      text-shadow: var(--bloom-text);
+      font-weight: 700;
+    }
+
+    .vault-close-btn {
+      appearance: none;
+      background: rgba(0, 0, 0, 0.8);
+      border: 1px solid var(--chrome);
+      color: var(--chrome);
+      font-family: inherit;
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0 12px;
+      cursor: pointer;
+      box-shadow: 0 0 6px rgba(47, 143, 92, 0.2);
+      flex: 0 0 auto;
+    }
+
+    .vault-close-btn:active {
+      border-color: var(--phosphor);
+      color: var(--phosphor);
+    }
+
+    .vault-tabs {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 4px;
+      flex: 0 0 auto;
+    }
+
+    .vault-tab-btn {
+      appearance: none;
+      min-width: 0;
+      min-height: 44px;
+      padding: 4px 2px;
+      border: 1px solid var(--chrome-dim);
+      background: rgba(0, 0, 0, 0.88);
+      color: var(--chrome-dim);
+      font-family: inherit;
+      font-size: 9px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      line-height: 1.1;
+      cursor: pointer;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .vault-tab-btn.is-active {
+      border-color: var(--phosphor);
+      color: var(--phosphor);
+      background: rgba(16, 46, 30, 0.42);
+      text-shadow: var(--bloom-text);
+      box-shadow:
+        0 0 10px rgba(61, 255, 154, 0.2),
+        inset 0 0 10px rgba(61, 255, 154, 0.12);
+    }
+
+    .vault-list {
+      flex: 1 1 auto;
+      min-height: 0;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 2px 0 6px;
+    }
+
+    .vault-card {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px;
+      border: 1px solid var(--chrome);
+      background: rgba(3, 12, 8, 0.84);
+      box-shadow:
+        inset 0 0 14px rgba(61, 255, 154, 0.06),
+        var(--bloom-chrome);
+      min-width: 0;
+    }
+
+    .vault-card.is-locked {
+      border-color: var(--chrome-dim);
+      background: rgba(0, 0, 0, 0.84);
+      box-shadow: none;
+    }
+
+    .vault-card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .vault-card-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .vault-card-title {
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--phosphor);
+      text-shadow: var(--bloom-text);
+      line-height: 1.3;
+      overflow-wrap: break-word;
+    }
+
+    .vault-card.is-locked .vault-card-title {
+      color: var(--chrome);
+      text-shadow: none;
+    }
+
+    .vault-lang-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 9px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      line-height: 1.1;
+    }
+
+    .vault-lang-tag {
+      color: var(--chrome);
+      border: 1px solid var(--chrome-dim);
+      padding: 2px 5px;
+      background: rgba(0, 0, 0, 0.72);
+    }
+
+    .vault-state-tag {
+      color: var(--phosphor);
+      text-shadow: var(--bloom-text);
+    }
+
+    .vault-card.is-locked .vault-state-tag {
+      color: var(--chrome-dim);
+      text-shadow: none;
+    }
+
+    .vault-copy-btn {
+      appearance: none;
+      flex: 0 0 auto;
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0 12px;
+      border: 1px solid var(--phosphor);
+      background: rgba(0, 0, 0, 0.9);
+      color: var(--phosphor);
+      font-family: inherit;
+      font-size: 9px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      line-height: 1.1;
+      cursor: pointer;
+      box-shadow: 0 0 8px rgba(61, 255, 154, 0.18);
+    }
+
+    .vault-copy-btn.is-copied {
+      background: var(--phosphor);
+      color: #000000;
+      font-weight: 700;
+      box-shadow: 0 0 12px rgba(61, 255, 154, 0.45);
+    }
+
+    .vault-code {
+      margin: 0;
+      padding: 8px 9px;
+      border: 1px solid var(--chrome-dim);
+      background: #000000;
+      color: var(--phosphor);
+      font-family: ui-monospace, Menlo, Consolas, "Courier New", monospace;
+      font-size: 10px;
+      line-height: 1.45;
+      letter-spacing: 0.01em;
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow-x: hidden;
+    }
+
+    .vault-locked-body {
+      padding: 10px 8px;
+      border: 1px dashed var(--chrome-dim);
+      background: rgba(0, 0, 0, 0.72);
+      color: var(--chrome-dim);
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      text-align: center;
+    }
+
+    @media (max-width: 370px) {
+      #panel-vault {
+        padding: 10px 6px 12px;
+      }
+
+      .vault-tab-btn {
+        font-size: 8px;
+        letter-spacing: 0.04em;
+        padding: 7px 1px;
+      }
+
+      .vault-card {
+        padding: 8px;
+      }
+    }
+
+    /* ============================================================
        FOUR FIXED CRT OVERLAY LAYERS (NON-BLOCKING)
        1. scanlines  2. grain  3. vignette  4. bloom
        ============================================================ */
@@ -1463,13 +2200,20 @@
             />
           </svg>
 
-          <svg id="hero-virus" viewBox="0 0 160 160" focusable="false">
+          <svg id="hero-virus" viewBox="0 0 160 160" data-stealth="0" data-mesh="0" data-fortress="0" focusable="false">
             <g transform="translate(80 80)">
+              <!-- Fortress investment shield rings (revealed 1..4) -->
+              <circle class="virus-fort-ring virus-fort-ring-1" data-fort-ring="1" cx="0" cy="0" r="24" fill="none" stroke="#2f8f5c" stroke-width="1" stroke-dasharray="3 3" />
+              <circle class="virus-fort-ring virus-fort-ring-2" data-fort-ring="2" cx="0" cy="0" r="32" fill="none" stroke="#2f8f5c" stroke-width="1" />
+              <circle class="virus-fort-ring virus-fort-ring-3" data-fort-ring="3" cx="0" cy="0" r="40" fill="none" stroke="#3dff9a" stroke-width="0.95" stroke-dasharray="8 4" />
+              <circle class="virus-fort-ring virus-fort-ring-4" data-fort-ring="4" cx="0" cy="0" r="68" fill="none" stroke="#3dff9a" stroke-width="1.1" />
+
               <!-- Orbit 1: 9s -->
               <g transform="rotate(-24)">
                 <g class="virus-orbit-a">
                   <ellipse cx="0" cy="0" rx="64" ry="26" fill="none" stroke="#2f8f5c" stroke-width="1.2" opacity="0.85" />
                   <circle cx="64" cy="0" r="3.4" fill="#3dff9a" />
+                  <circle class="virus-mesh-sat virus-mesh-sat-1" data-mesh-sat="1" cx="-64" cy="0" r="2.9" fill="#3dff9a" />
                 </g>
               </g>
 
@@ -1478,6 +2222,7 @@
                 <g class="virus-orbit-b">
                   <ellipse cx="0" cy="0" rx="54" ry="22" fill="none" stroke="#3dff9a" stroke-width="1.1" opacity="0.72" />
                   <circle cx="-54" cy="0" r="2.6" fill="#3dff9a" />
+                  <circle class="virus-mesh-sat virus-mesh-sat-2" data-mesh-sat="2" cx="54" cy="0" r="2.5" fill="#3dff9a" />
                 </g>
               </g>
 
@@ -1495,8 +2240,13 @@
                     stroke-dasharray="5 6"
                     opacity="0.8"
                   />
+                  <circle class="virus-mesh-sat virus-mesh-sat-3" data-mesh-sat="3" cx="0" cy="-34" r="2.4" fill="#3dff9a" />
+                  <circle class="virus-mesh-sat virus-mesh-sat-4" data-mesh-sat="4" cx="0" cy="34" r="2.4" fill="#3dff9a" />
                 </g>
               </g>
+
+              <!-- Stealth flicker halo (activated by stealth tree investment) -->
+              <circle class="virus-stealth-ring" cx="0" cy="0" r="20" fill="none" stroke="#3dff9a" stroke-width="1" stroke-dasharray="2 3" />
 
               <!-- Pulsing core ring -->
               <circle class="virus-core-ring" cx="0" cy="0" r="16" fill="none" stroke="#3dff9a" stroke-width="1.5" />
@@ -1749,18 +2499,44 @@
       </section>
     </main>
 
-    <!-- Two Overlay Panel Placeholders -->
+    <!-- Two Overlay Panels -->
     <aside id="panel-skills" class="panel" data-panel="skills" aria-label="Skills">
-      <div class="placeholder-frame">
-        <span class="placeholder-kind">PANEL</span>
-        <h2 class="placeholder-title">SKILLS</h2>
+      <div class="skills-shell">
+        <header class="skills-header">
+          <div class="skills-header-left">
+            <h2 class="skills-title">SKILLS</h2>
+            <div class="skills-sp-line">SP AVAILABLE: <span class="skills-sp-val" id="skills-sp-val">0</span></div>
+          </div>
+          <button type="button" class="skills-close-btn" id="skills-close-btn">CLOSE</button>
+        </header>
+
+        <div class="skills-grid" id="skills-grid"></div>
+
+        <section class="skills-detail" id="skills-detail" aria-live="polite">
+          <div class="skills-detail-title" id="skills-detail-title">SELECT A NODE</div>
+          <div class="skills-detail-desc" id="skills-detail-desc">Unlock skills in order. Only one master may be equipped.</div>
+        </section>
+
+        <footer class="skills-footer">
+          <div class="skills-master-readout">MASTER: <strong id="skills-master-val">NONE</strong></div>
+          <button type="button" class="skills-reset-btn" id="skills-reset-btn">RESET</button>
+        </footer>
       </div>
     </aside>
 
     <aside id="panel-vault" class="panel" data-panel="vault" aria-label="Vault">
-      <div class="placeholder-frame">
-        <span class="placeholder-kind">PANEL</span>
-        <h2 class="placeholder-title">VAULT</h2>
+      <div class="vault-shell">
+        <header class="vault-header">
+          <div class="vault-header-left">
+            <h2 class="vault-title">VAULT</h2>
+            <div class="vault-count-line">UNLOCKED: <span class="vault-count-val" id="vault-count-val">0/10</span></div>
+          </div>
+          <button type="button" class="vault-close-btn" id="vault-close-btn">CLOSE</button>
+        </header>
+
+        <nav class="vault-tabs" id="vault-tabs" aria-label="Vault categories"></nav>
+
+        <div class="vault-list" id="vault-list" aria-live="polite"></div>
       </div>
     </aside>
   </div>
@@ -1940,7 +2716,80 @@
 
         VAULT: {
           tabs: ["UI", "Logic", "Data", "API", "Automation"],
-          snippetsPerCategory: 2
+          snippetsPerCategory: 2,
+          copyConfirmMs: 1200,
+          snippets: [
+            {
+              id: "s1",
+              tab: "UI",
+              title: "CRT scanline overlay",
+              lang: "CSS",
+              code: ".crt::after{content:\"\";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(to bottom,rgba(0,0,0,0) 0,rgba(0,0,0,0) 2px,rgba(0,0,0,.3) 2px,rgba(0,0,0,.3) 3px);}"
+            },
+            {
+              id: "s2",
+              tab: "UI",
+              title: "Copy to clipboard with fallback",
+              lang: "JS",
+              code: "async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const a=document.createElement(\"textarea\");a.value=t;document.body.appendChild(a);a.select();const ok=document.execCommand(\"copy\");a.remove();return ok}}"
+            },
+            {
+              id: "s3",
+              tab: "Logic",
+              title: "Debounce",
+              lang: "JS",
+              code: "function debounce(fn,ms){let t;return function(...a){clearTimeout(t);t=setTimeout(()=>fn.apply(this,a),ms)}}"
+            },
+            {
+              id: "s4",
+              tab: "Logic",
+              title: "Clamp",
+              lang: "JS",
+              code: "const clamp=(n,min,max)=>Math.min(Math.max(n,min),max);"
+            },
+            {
+              id: "s5",
+              tab: "Data",
+              title: "Versioned localStorage save",
+              lang: "JS",
+              code: "function save(key,data){localStorage.setItem(key,JSON.stringify({v:1,...data}))}\nfunction load(key){try{const r=localStorage.getItem(key);return r?JSON.parse(r):null}catch(e){return null}}"
+            },
+            {
+              id: "s6",
+              tab: "Data",
+              title: "Deep clone",
+              lang: "JS",
+              code: "const clone=o=>structuredClone?structuredClone(o):JSON.parse(JSON.stringify(o));"
+            },
+            {
+              id: "s7",
+              tab: "API",
+              title: "Fetch with timeout",
+              lang: "JS",
+              code: "async function fetchWithTimeout(url,ms=5000){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);try{return await fetch(url,{signal:c.signal})}finally{clearTimeout(t)}}"
+            },
+            {
+              id: "s8",
+              tab: "API",
+              title: "Retry with backoff",
+              lang: "JS",
+              code: "async function retry(fn,tries=3,delay=500){let e;for(let i=0;i<tries;i++){try{return await fn()}catch(err){e=err;await new Promise(r=>setTimeout(r,delay*2**i))}}throw e}"
+            },
+            {
+              id: "s9",
+              tab: "Automation",
+              title: "Throttle to animation frame",
+              lang: "JS",
+              code: "function rafThrottle(fn){let q=false;return function(...a){if(q)return;q=true;requestAnimationFrame(()=>{q=false;fn.apply(this,a)})}}"
+            },
+            {
+              id: "s10",
+              tab: "Automation",
+              title: "Tiny event emitter",
+              lang: "JS",
+              code: "function emitter(){const m={};return{on(k,f){(m[k]||(m[k]=[])).push(f)},off(k,f){m[k]=(m[k]||[]).filter(x=>x!==f)},emit(k,...a){(m[k]||[]).forEach(f=>f(...a))}}}"
+            }
+          ]
         },
 
         VIRUS: {
@@ -2059,6 +2908,15 @@
         if (typeof renderMeshnet === "function") {
           renderMeshnet();
         }
+        if (typeof updateHeroVirusVisuals === "function") {
+          updateHeroVirusVisuals(currentState);
+        }
+        if (typeof renderSkillsPanel === "function") {
+          renderSkillsPanel();
+        }
+        if (typeof renderVaultPanel === "function") {
+          renderVaultPanel();
+        }
         return currentState;
       }
 
@@ -2141,6 +2999,12 @@
         hideAllPanels();
         panelEls[name].classList.add("is-active");
         activePanel = name;
+        if (name === "skills" && typeof renderSkillsPanel === "function") {
+          renderSkillsPanel();
+        }
+        if (name === "vault" && typeof renderVaultPanel === "function") {
+          renderVaultPanel();
+        }
         return true;
       }
 
@@ -2159,6 +3023,17 @@
         activeScreen = name;
         if (appEl && typeof appEl.setAttribute === "function") {
           appEl.setAttribute("data-screen", name);
+        }
+        try {
+          if (window.sessionStorage) {
+            if (name === "breach") {
+              window.sessionStorage.setItem("codered_mid_breach", "1");
+            } else {
+              window.sessionStorage.removeItem("codered_mid_breach");
+            }
+          }
+        } catch (_err) {
+          /* Ignore sessionStorage errors */
         }
         if (name === "meshnet" && typeof onShowMeshnet === "function") {
           onShowMeshnet();
@@ -2281,7 +3156,11 @@
           cancelHold();
           flashVirus();
           showToast(action);
-          if (action === "MESHNET") {
+          if (action === "SKILLS") {
+            showPanel("skills");
+          } else if (action === "VAULT") {
+            showPanel("vault");
+          } else if (action === "MESHNET") {
             showScreen("meshnet");
           }
         }
@@ -3193,18 +4072,141 @@
       let breachState = null;
       let lastBreachResult = null;
 
+      /* ============================================================
+         STAGE 5 — SKILL MODIFIERS & PANEL
+         ============================================================ */
+      const SKILL_BRANCH_ORDER = ["stealth", "mesh", "fortress"];
+      const MASTER_BRANCH_MAP = {
+        stealth: "phantom",
+        mesh: "swarm",
+        fortress: "citadel",
+        phantom: "phantom",
+        swarm: "swarm",
+        citadel: "citadel"
+      };
+
+      function normalizeMasterId(rawMaster) {
+        if (typeof rawMaster !== "string") return null;
+        return MASTER_BRANCH_MAP[rawMaster] || null;
+      }
+
+      function countCapturedInLayer(state) {
+        const s = state || currentState;
+        let count = 0;
+        if (s && s.nodes) {
+          Object.keys(s.nodes).forEach(function (id) {
+            if (s.nodes[id] === "captured") count += 1;
+          });
+        }
+        return count;
+      }
+
+      function getSkillInvestment(state) {
+        const s = state || currentState;
+        const sum = function (arr) {
+          if (!Array.isArray(arr)) return 0;
+          return arr.reduce(function (acc, v) { return acc + (v === 1 ? 1 : 0); }, 0);
+        };
+        return {
+          stealth: sum(s.skills && s.skills.stealth),
+          mesh: sum(s.skills && s.skills.mesh),
+          fortress: sum(s.skills && s.skills.fortress)
+        };
+      }
+
+      function computeSkillMods(state) {
+        const s = state || currentState;
+        const st = (s.skills && s.skills.stealth) || [0, 0, 0, 0];
+        const me = (s.skills && s.skills.mesh) || [0, 0, 0, 0];
+        const fo = (s.skills && s.skills.fortress) || [0, 0, 0, 0];
+        const master = normalizeMasterId(s.master);
+
+        const quietBoot = st[0] === 1;
+        const signalMask = st[1] === 1;
+        const coldTrail = st[2] === 1;
+        const phantomEquipped = st[3] === 1 && master === "phantom";
+
+        const packetBoost = me[0] === 1;
+        const relayStrike = me[1] === 1;
+        const parallelLoad = me[2] === 1;
+        const swarmEquipped = me[3] === 1 && master === "swarm";
+
+        const thickShell = fo[0] === 1;
+        const armourPiercer = fo[1] === 1;
+        const backupCopy = fo[2] === 1;
+        const citadelEquipped = fo[3] === 1 && master === "citadel";
+
+        const capturedCount = countCapturedInLayer(s);
+
+        const quietDef = CONFIG.SKILLS.branches.stealth[0];
+        const maskDef = CONFIG.SKILLS.branches.stealth[1];
+        const packetDef = CONFIG.SKILLS.branches.mesh[0];
+        const relayDef = CONFIG.SKILLS.branches.mesh[1];
+        const parallelDef = CONFIG.SKILLS.branches.mesh[2];
+        const swarmDef = CONFIG.SKILLS.branches.mesh[3];
+        const shellDef = CONFIG.SKILLS.branches.fortress[0];
+        const piercerDef = CONFIG.SKILLS.branches.fortress[1];
+
+        return {
+          traceGainMult: quietBoot ? quietDef.mult : 1,
+          stealthTileTrace: signalMask ? maskDef.trace : CONFIG.TILES.stealth.trace,
+          firstMoveDelayTurns: coldTrail ? 1 : 0,
+          phantomCancelFirst: phantomEquipped,
+
+          dataMult: packetBoost ? packetDef.mult : 1,
+          exploitDamage: CONFIG.TILES.exploit.damage * (relayStrike ? relayDef.mult : 1),
+          payloadRequired: parallelLoad ? parallelDef.charge : CONFIG.PAYLOAD.chargeRequired,
+          payloadDamage: CONFIG.PAYLOAD.damage + (swarmEquipped ? capturedCount * swarmDef.bonusPerNode : 0),
+          capturedCount: capturedCount,
+
+          traceCapacity: thickShell ? shellDef.capacity : CONFIG.FIREWALL.layer1.traceCapacity,
+          shieldMult: armourPiercer ? piercerDef.mult : 1,
+          keepAllDataOnTraced: backupCopy,
+          citadelNoHarden: citadelEquipped,
+          equippedMaster: phantomEquipped
+            ? "phantom"
+            : swarmEquipped
+              ? "swarm"
+              : citadelEquipped
+                ? "citadel"
+                : null
+        };
+      }
+
+      function updateHeroVirusVisuals(state) {
+        if (!heroVirus || typeof heroVirus.setAttribute !== "function") return;
+        const inv = getSkillInvestment(state || currentState);
+        heroVirus.setAttribute("data-stealth", String(inv.stealth));
+        heroVirus.setAttribute("data-mesh", String(inv.mesh));
+        heroVirus.setAttribute("data-fortress", String(inv.fortress));
+      }
+
       function freshBreachState() {
         const fw = CONFIG.FIREWALL.layer1;
-        const queue = fw.queue.slice();
+        const mods = computeSkillMods(currentState);
+        const queue = fw.queue.map(function (m) {
+          return mods.citadelNoHarden && m === "harden" ? "scan" : m;
+        });
         return {
           nodeId: selectedNodeId || "b1",
           fwHpMax: fw.hp,
           fwHp: fw.hp,
           fwShield: 0,
           trace: 0,
-          traceCapacity: fw.traceCapacity,
+          traceCapacity: mods.traceCapacity,
+          traceGainMult: mods.traceGainMult,
+          stealthTileTrace: mods.stealthTileTrace,
+          exploitDamage: mods.exploitDamage,
+          dataMult: mods.dataMult,
+          shieldMult: mods.shieldMult,
+          keepAllDataOnTraced: mods.keepAllDataOnTraced,
+          citadelNoHarden: mods.citadelNoHarden,
+          firstMoveDelayTurns: mods.firstMoveDelayTurns,
+          holdTelegraphOnce: false,
+          phantomCancelFirst: mods.phantomCancelFirst,
           payloadCharge: 0,
-          payloadRequired: CONFIG.PAYLOAD.chargeRequired,
+          payloadRequired: mods.payloadRequired,
+          payloadDamage: mods.payloadDamage,
           queue: queue,
           queueIndex: 0,
           telegraphedMove: queue[0],
@@ -3265,10 +4267,15 @@
           breachDataTextEl.textContent = String(breachState.dataEarned);
         }
         if (breachTelegraphEl) {
-          const moveDef = CONFIG.FIREWALL.moves[breachState.telegraphedMove];
+          const rawMoveId = breachState.telegraphedMove;
+          const displayMoveId = breachState.citadelNoHarden && rawMoveId === "harden" ? "scan" : rawMoveId;
+          const moveDef = CONFIG.FIREWALL.moves[displayMoveId];
           const moveLabel = moveDef ? moveDef.label : "SCAN";
-          if (breachState.telegraphCancelled) {
+          if (breachState.telegraphCancelled || breachState.phantomCancelFirst) {
             breachTelegraphEl.textContent = "NEXT: " + moveLabel + " · CANCELLED";
+            breachTelegraphEl.classList.add("is-cancelled");
+          } else if (breachState.firstMoveDelayTurns > 0) {
+            breachTelegraphEl.textContent = "NEXT: " + moveLabel + " · DELAYED";
             breachTelegraphEl.classList.add("is-cancelled");
           } else {
             breachTelegraphEl.textContent = "NEXT: " + moveLabel;
@@ -3301,20 +4308,20 @@
           zeroday: 0
         };
 
-        /* Exploit: 4 damage per tile, absorbed 1:1 by shield */
+        /* Exploit: 4 damage per tile (x1.25 with Relay Strike), absorbed 1:1 by shield */
         if (raw.exploit > 0) {
-          applyDamageToFirewall(raw.exploit * CONFIG.TILES.exploit.damage, false);
+          applyDamageToFirewall(raw.exploit * breachState.exploitDamage, false);
         }
 
-        /* Stealth: -3 trace per tile (floor at 0) */
+        /* Stealth: -3 trace per tile (-5 with Signal Mask), floor at 0 */
         if (raw.stealth > 0) {
           breachState.trace = Math.max(
             0,
-            breachState.trace + raw.stealth * CONFIG.TILES.stealth.trace
+            breachState.trace + raw.stealth * breachState.stealthTileTrace
           );
         }
 
-        /* Data: +2 data per tile */
+        /* Data: +2 data per tile (Packet Boost x1.3 applied in endBreach) */
         if (raw.data > 0) {
           breachState.dataEarned += raw.data * CONFIG.TILES.data.data;
         }
@@ -3330,13 +4337,13 @@
           breachState.shardsEarned += wave.shards;
         }
 
-        /* Payload: +1 charge per tile; auto-fires at 9 (30 dmg, pierces shield, resets to 0) */
+        /* Payload: +1 charge per tile; auto-fires at required charge (9 or 7 with Parallel Load) */
         if (raw.payload > 0) {
           breachState.payloadCharge += raw.payload * CONFIG.TILES.payload.charge;
           if (breachState.payloadCharge >= breachState.payloadRequired) {
-            applyDamageToFirewall(CONFIG.PAYLOAD.damage, CONFIG.PAYLOAD.piercesShield);
+            applyDamageToFirewall(breachState.payloadDamage, CONFIG.PAYLOAD.piercesShield);
             breachState.payloadCharge = 0;
-            showToast("PAYLOAD FIRED · -" + CONFIG.PAYLOAD.damage + " HP");
+            showToast("PAYLOAD FIRED · -" + breachState.payloadDamage + " HP");
           }
         }
 
@@ -3346,28 +4353,60 @@
       function executeFirewallMove() {
         if (!breachState || breachState.ended) return;
 
+        /* Cold Trail: push back the first firewall move by one turn */
+        if (breachState.firstMoveDelayTurns > 0) {
+          breachState.firstMoveDelayTurns -= 1;
+          breachState.holdTelegraphOnce = true;
+          renderBreachHUD();
+          return;
+        }
+
+        /* Phantom master: cancel the first firewall move */
+        if (breachState.phantomCancelFirst) {
+          breachState.phantomCancelFirst = false;
+          breachState.telegraphCancelled = false;
+          renderBreachHUD();
+          return;
+        }
+
         if (breachState.telegraphCancelled) {
           breachState.telegraphCancelled = false;
           renderBreachHUD();
           return;
         }
 
-        const moveId = breachState.telegraphedMove;
+        let moveId = breachState.telegraphedMove;
+        /* Citadel master: Harden becomes Scan */
+        if (breachState.citadelNoHarden && moveId === "harden") {
+          moveId = "scan";
+        }
         const move = CONFIG.FIREWALL.moves[moveId];
         if (!move) return;
 
         if (moveId === "harden") {
-          breachState.fwShield += move.shield || 12;
+          const shieldAmt = Math.round((move.shield || 12) * breachState.shieldMult);
+          breachState.fwShield += shieldAmt;
         } else if (typeof move.trace === "number") {
-          breachState.trace += move.trace;
+          const traceAmt = Math.round(move.trace * breachState.traceGainMult);
+          breachState.trace += traceAmt;
         }
         renderBreachHUD();
       }
 
       function telegraphNextFirewallMove() {
         if (!breachState || breachState.ended) return;
+        if (breachState.holdTelegraphOnce) {
+          breachState.holdTelegraphOnce = false;
+          breachState.telegraphedMove = breachState.queue[breachState.queueIndex];
+          breachState.turnNumber += 1;
+          renderBreachHUD();
+          return;
+        }
         breachState.queueIndex = (breachState.queueIndex + 1) % breachState.queue.length;
-        breachState.telegraphedMove = breachState.queue[breachState.queueIndex];
+        const nextMove = breachState.queue[breachState.queueIndex];
+        breachState.telegraphedMove = breachState.citadelNoHarden && nextMove === "harden"
+          ? "scan"
+          : nextMove;
         breachState.turnNumber += 1;
         renderBreachHUD();
       }
@@ -3440,7 +4479,7 @@
               ? "REPLAY · SHARDS " + currentState.shards + "/" + CONFIG.MATCH.shardsPerSnippet
               : "NODE CAPTURED · SHARDS " + currentState.shards + "/" + CONFIG.MATCH.shardsPerSnippet;
           } else if (res.outcome === "TRACED") {
-            resNoteEl.textContent = "HALF DATA RETAINED";
+            resNoteEl.textContent = res.backupCopy ? "ALL DATA RETAINED" : "HALF DATA RETAINED";
           } else {
             resNoteEl.textContent = "NOTHING RETAINED";
           }
@@ -3459,13 +4498,15 @@
         let shardsEarned = 0;
         let shardsConverted = 0;
         let isReplay = false;
+        const usedBackupCopy = Boolean(breachState.keepAllDataOnTraced);
 
         if (outcome === "WIN") {
           isReplay = currentState.nodes[node.id] === "captured";
           const clearData = (CONFIG.REWARDS.dataByLayer[1] || 20) *
             (node.exit ? CONFIG.REWARDS.exitDataMultiplier : 1);
 
-          dataEarned = clearData + breachState.dataEarned;
+          const rawTotalData = clearData + breachState.dataEarned;
+          dataEarned = Math.round(rawTotalData * (breachState.dataMult || 1));
           shardsEarned = breachState.shardsEarned;
           currentState.data += dataEarned;
 
@@ -3498,7 +4539,8 @@
 
           save(currentState);
         } else if (outcome === "TRACED") {
-          dataEarned = Math.floor(breachState.dataEarned * CONFIG.REWARDS.tracedDataRatio);
+          const tracedRatio = usedBackupCopy ? 1 : CONFIG.REWARDS.tracedDataRatio;
+          dataEarned = Math.floor(breachState.dataEarned * tracedRatio);
           currentState.data += dataEarned;
           save(currentState);
         }
@@ -3507,6 +4549,7 @@
           outcome: outcome,
           nodeId: node.id,
           replay: isReplay,
+          backupCopy: usedBackupCopy,
           data: dataEarned,
           sp: spEarned,
           snippets: snippetsEarned,
@@ -3725,6 +4768,464 @@
         });
       }
 
+      /* ============================================================
+         STAGE 5 — SKILLS PANEL UI & ACTIONS
+         ============================================================ */
+      const skillsGridEl = document.getElementById("skills-grid");
+      const skillsSpValEl = document.getElementById("skills-sp-val");
+      const skillsMasterValEl = document.getElementById("skills-master-val");
+      const skillsDetailTitleEl = document.getElementById("skills-detail-title");
+      const skillsDetailDescEl = document.getElementById("skills-detail-desc");
+      const skillsCloseBtn = document.getElementById("skills-close-btn");
+      const skillsResetBtn = document.getElementById("skills-reset-btn");
+
+      let selectedSkillRef = { branch: "stealth", index: 0 };
+
+      function getMasterLabel(masterId) {
+        const normalized = normalizeMasterId(masterId);
+        if (!normalized) return "NONE";
+        for (let i = 0; i < SKILL_BRANCH_ORDER.length; i += 1) {
+          const branch = SKILL_BRANCH_ORDER[i];
+          const masterDef = CONFIG.SKILLS.branches[branch][3];
+          if (masterDef && masterDef.id === normalized) {
+            return masterDef.name.toUpperCase();
+          }
+        }
+        return "NONE";
+      }
+
+      function findMasterBranch(masterId) {
+        const normalized = normalizeMasterId(masterId);
+        if (!normalized) return null;
+        for (let i = 0; i < SKILL_BRANCH_ORDER.length; i += 1) {
+          const branch = SKILL_BRANCH_ORDER[i];
+          const masterDef = CONFIG.SKILLS.branches[branch][3];
+          if (masterDef && masterDef.id === normalized) {
+            return branch;
+          }
+        }
+        return null;
+      }
+
+      function canUnlockSkill(branch, idx, state) {
+        const s = state || currentState;
+        const arr = s.skills && s.skills[branch];
+        if (!arr || idx < 0 || idx > 3) return false;
+        if (arr[idx] === 1) return false;
+        if (idx > 0 && arr[idx - 1] !== 1) return false;
+        const def = CONFIG.SKILLS.branches[branch][idx];
+        return Boolean(def && s.sp >= def.cost);
+      }
+
+      function unlockSkill(branch, idx) {
+        if (!CONFIG.SKILLS.branches[branch] || idx < 0 || idx > 3) return false;
+        const arr = currentState.skills[branch];
+        if (!arr || arr[idx] === 1) return false;
+        if (idx > 0 && arr[idx - 1] !== 1) return false;
+        const def = CONFIG.SKILLS.branches[branch][idx];
+        if (!def || currentState.sp < def.cost) return false;
+
+        currentState.sp -= def.cost;
+        arr[idx] = 1;
+        selectedSkillRef = { branch: branch, index: idx };
+        save(currentState);
+        showToast(def.name.toUpperCase() + " UNLOCKED");
+        return true;
+      }
+
+      function equipMaster(masterId) {
+        const normalized = normalizeMasterId(masterId);
+        const branch = findMasterBranch(normalized);
+        if (!branch) return false;
+        if (!currentState.skills[branch] || currentState.skills[branch][3] !== 1) return false;
+
+        currentState.master = normalized;
+        selectedSkillRef = { branch: branch, index: 3 };
+        save(currentState);
+        showToast(getMasterLabel(normalized) + " EQUIPPED");
+        return true;
+      }
+
+      function updateSkillDetail() {
+        if (!skillsDetailTitleEl || !skillsDetailDescEl) return;
+        const branch = selectedSkillRef.branch;
+        const idx = selectedSkillRef.index;
+        const def = CONFIG.SKILLS.branches[branch] && CONFIG.SKILLS.branches[branch][idx];
+        if (!def) {
+          skillsDetailTitleEl.textContent = "SELECT A NODE";
+          skillsDetailDescEl.textContent = "Unlock skills in order. Only one master may be equipped.";
+          return;
+        }
+        skillsDetailTitleEl.textContent =
+          (def.master ? "MASTER · " : "") + def.name.toUpperCase() + " (" + def.cost + " SP)";
+        skillsDetailDescEl.textContent = def.desc;
+      }
+
+      function renderSkillsPanel() {
+        if (skillsSpValEl) {
+          skillsSpValEl.textContent = String(currentState.sp);
+        }
+        const activeMaster = normalizeMasterId(currentState.master);
+        if (skillsMasterValEl) {
+          skillsMasterValEl.textContent = getMasterLabel(activeMaster);
+        }
+        updateSkillDetail();
+
+        if (!skillsGridEl) return;
+        skillsGridEl.innerHTML = "";
+        const inv = getSkillInvestment(currentState);
+
+        SKILL_BRANCH_ORDER.forEach(function (branch) {
+          const defs = CONFIG.SKILLS.branches[branch];
+          const ownedArr = currentState.skills[branch] || [0, 0, 0, 0];
+
+          const col = document.createElement("div");
+          col.className = "skill-col";
+          col.setAttribute("data-branch", branch);
+
+          const head = document.createElement("div");
+          head.className = "skill-col-head";
+          const headName = document.createElement("span");
+          headName.textContent = branch.toUpperCase();
+          const headCount = document.createElement("span");
+          headCount.className = "skill-col-count";
+          headCount.textContent = inv[branch] + "/4";
+          head.appendChild(headName);
+          head.appendChild(headCount);
+          col.appendChild(head);
+
+          defs.forEach(function (def, idx) {
+            const owned = ownedArr[idx] === 1;
+            const prevOwned = idx === 0 || ownedArr[idx - 1] === 1;
+            const canBuy = !owned && prevOwned && currentState.sp >= def.cost;
+            const isEquipped = def.master && owned && activeMaster === def.id;
+            const isSelected = selectedSkillRef.branch === branch && selectedSkillRef.index === idx;
+
+            const card = document.createElement("div");
+            card.className = "skill-card";
+            card.setAttribute("data-branch", branch);
+            card.setAttribute("data-index", String(idx));
+            card.setAttribute("data-skill-id", def.id);
+            if (def.master) card.classList.add("is-master");
+            if (isSelected) card.classList.add("is-selected");
+            if (isEquipped) {
+              card.classList.add("is-equipped");
+            } else if (owned) {
+              card.classList.add("is-owned");
+            } else if (prevOwned) {
+              card.classList.add("is-ready");
+            }
+
+            const top = document.createElement("div");
+            top.className = "skill-card-top";
+            const tierTag = document.createElement("span");
+            tierTag.className = "skill-tier-tag";
+            tierTag.textContent = def.master ? "MASTER" : "T" + (idx + 1);
+            const nameEl = document.createElement("span");
+            nameEl.className = "skill-name";
+            nameEl.textContent = def.name;
+            top.appendChild(tierTag);
+            top.appendChild(nameEl);
+            card.appendChild(top);
+
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "skill-action-btn";
+            btn.setAttribute("data-branch", branch);
+            btn.setAttribute("data-index", String(idx));
+            btn.setAttribute("data-skill-id", def.id);
+
+            if (owned) {
+              if (def.master) {
+                if (isEquipped) {
+                  btn.textContent = "EQUIPPED";
+                  btn.classList.add("is-equipped");
+                  btn.setAttribute("data-action", "equipped");
+                } else {
+                  btn.textContent = "EQUIP";
+                  btn.classList.add("is-equip");
+                  btn.setAttribute("data-action", "equip");
+                }
+              } else {
+                btn.textContent = "ACTIVE";
+                btn.classList.add("is-owned");
+                btn.disabled = true;
+              }
+            } else {
+              btn.textContent = prevOwned ? "SPEND " + def.cost : "LOCKED";
+              btn.setAttribute("data-action", "spend");
+              if (canBuy) {
+                btn.classList.add("is-spend");
+                btn.disabled = false;
+              } else {
+                btn.disabled = true;
+              }
+            }
+
+            card.appendChild(btn);
+            col.appendChild(card);
+          });
+
+          skillsGridEl.appendChild(col);
+        });
+      }
+
+      function initSkillsPanel() {
+        if (skillsCloseBtn) {
+          skillsCloseBtn.addEventListener("click", function () {
+            hideAllPanels();
+          });
+        }
+
+        if (skillsResetBtn) {
+          skillsResetBtn.addEventListener("click", function () {
+            reset();
+            selectedSkillRef = { branch: "stealth", index: 0 };
+            renderSkillsPanel();
+            showToast("SAVE RESET");
+          });
+        }
+
+        if (!skillsGridEl) return;
+        skillsGridEl.addEventListener("click", function (e) {
+          const btn = e.target && e.target.closest ? e.target.closest(".skill-action-btn") : null;
+          if (btn) {
+            const action = btn.getAttribute("data-action");
+            const branch = btn.getAttribute("data-branch");
+            const idx = Number(btn.getAttribute("data-index"));
+            const skillId = btn.getAttribute("data-skill-id");
+            if (action === "spend" && !btn.disabled) {
+              unlockSkill(branch, idx);
+            } else if (action === "equip") {
+              equipMaster(skillId);
+            } else {
+              selectedSkillRef = { branch: branch, index: idx };
+              renderSkillsPanel();
+            }
+            return;
+          }
+
+          const card = e.target && e.target.closest ? e.target.closest(".skill-card") : null;
+          if (!card) return;
+          const branch = card.getAttribute("data-branch");
+          const idx = Number(card.getAttribute("data-index"));
+          const skillId = card.getAttribute("data-skill-id");
+          selectedSkillRef = { branch: branch, index: idx };
+          if (idx === 3 && currentState.skills[branch] && currentState.skills[branch][3] === 1) {
+            equipMaster(skillId);
+          } else {
+            renderSkillsPanel();
+          }
+        });
+      }
+
+      /* ============================================================
+         STAGE 6 — VAULT PANEL
+         ============================================================ */
+      const vaultCountValEl = document.getElementById("vault-count-val");
+      const vaultTabsEl = document.getElementById("vault-tabs");
+      const vaultListEl = document.getElementById("vault-list");
+      const vaultCloseBtn = document.getElementById("vault-close-btn");
+
+      let activeVaultTab = CONFIG.VAULT.tabs[0];
+      const vaultCopyTimers = new Map();
+
+      function isSnippetUnlocked(snippetId, state) {
+        const s = state || currentState;
+        return Boolean(s && Array.isArray(s.snippets) && s.snippets.indexOf(snippetId) !== -1);
+      }
+
+      function countUnlockedSnippets(state) {
+        const s = state || currentState;
+        return CONFIG.VAULT.snippets.reduce(function (acc, item) {
+          return acc + (isSnippetUnlocked(item.id, s) ? 1 : 0);
+        }, 0);
+      }
+
+      function copySnippetText(text) {
+        const nav = window.navigator;
+        if (nav && nav.clipboard && typeof nav.clipboard.writeText === "function") {
+          try {
+            return Promise.resolve(nav.clipboard.writeText(text)).then(function () {
+              return true;
+            }).catch(function () {
+              return fallbackCopyText(text);
+            });
+          } catch (_err) {
+            return Promise.resolve(fallbackCopyText(text));
+          }
+        }
+        return Promise.resolve(fallbackCopyText(text));
+      }
+
+      function fallbackCopyText(text) {
+        try {
+          if (!document.createElement || !document.body || typeof document.execCommand !== "function") {
+            return false;
+          }
+          const area = document.createElement("textarea");
+          area.value = text;
+          area.setAttribute("readonly", "");
+          if (area.style) {
+            area.style.position = "fixed";
+            area.style.top = "-9999px";
+            area.style.opacity = "0";
+          }
+          document.body.appendChild(area);
+          if (typeof area.select === "function") area.select();
+          const ok = document.execCommand("copy");
+          if (typeof area.remove === "function") area.remove();
+          return Boolean(ok);
+        } catch (_err) {
+          return false;
+        }
+      }
+
+      function setVaultTab(tabName) {
+        if (CONFIG.VAULT.tabs.indexOf(tabName) === -1) return false;
+        activeVaultTab = tabName;
+        renderVaultPanel();
+        return true;
+      }
+
+      function triggerCopyButton(btn, snippet) {
+        if (!btn || !snippet) return;
+        const snippetId = snippet.id;
+        copySnippetText(snippet.code).then(function () {
+          btn.textContent = "COPIED";
+          btn.classList.add("is-copied");
+          if (vaultCopyTimers.has(snippetId)) {
+            window.clearTimeout(vaultCopyTimers.get(snippetId));
+          }
+          const timerId = window.setTimeout(function () {
+            btn.textContent = "COPY";
+            btn.classList.remove("is-copied");
+            vaultCopyTimers.delete(snippetId);
+          }, CONFIG.VAULT.copyConfirmMs);
+          vaultCopyTimers.set(snippetId, timerId);
+        });
+      }
+
+      function renderVaultPanel() {
+        const unlockedCount = countUnlockedSnippets(currentState);
+        if (vaultCountValEl) {
+          vaultCountValEl.textContent = unlockedCount + "/" + CONFIG.VAULT.snippets.length;
+        }
+
+        if (vaultTabsEl) {
+          vaultTabsEl.innerHTML = "";
+          CONFIG.VAULT.tabs.forEach(function (tabName) {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "vault-tab-btn" + (tabName === activeVaultTab ? " is-active" : "");
+            btn.setAttribute("data-tab", tabName);
+            btn.setAttribute("aria-pressed", tabName === activeVaultTab ? "true" : "false");
+            btn.textContent = tabName.toUpperCase();
+            vaultTabsEl.appendChild(btn);
+          });
+        }
+
+        if (!vaultListEl) return;
+        vaultListEl.innerHTML = "";
+
+        const items = CONFIG.VAULT.snippets.filter(function (s) {
+          return s.tab === activeVaultTab;
+        });
+
+        items.forEach(function (snippet) {
+          const unlocked = isSnippetUnlocked(snippet.id, currentState);
+
+          const card = document.createElement("article");
+          card.className = "vault-card" + (unlocked ? "" : " is-locked");
+          card.setAttribute("data-snippet-id", snippet.id);
+          card.setAttribute("data-locked", unlocked ? "false" : "true");
+
+          const head = document.createElement("div");
+          head.className = "vault-card-head";
+
+          const meta = document.createElement("div");
+          meta.className = "vault-card-meta";
+
+          const titleEl = document.createElement("h3");
+          titleEl.className = "vault-card-title";
+          titleEl.textContent = snippet.title;
+          meta.appendChild(titleEl);
+
+          const langRow = document.createElement("div");
+          langRow.className = "vault-lang-row";
+
+          const langEl = document.createElement("span");
+          langEl.className = "vault-lang-tag";
+          langEl.textContent = snippet.lang;
+          langRow.appendChild(langEl);
+
+          const stateEl = document.createElement("span");
+          stateEl.className = "vault-state-tag";
+          stateEl.textContent = unlocked ? "UNLOCKED" : "LOCKED";
+          langRow.appendChild(stateEl);
+
+          meta.appendChild(langRow);
+          head.appendChild(meta);
+
+          if (unlocked) {
+            const copyBtn = document.createElement("button");
+            copyBtn.type = "button";
+            copyBtn.className = "vault-copy-btn";
+            copyBtn.setAttribute("data-snippet-id", snippet.id);
+            copyBtn.textContent = "COPY";
+            head.appendChild(copyBtn);
+          }
+
+          card.appendChild(head);
+
+          if (unlocked) {
+            const pre = document.createElement("pre");
+            pre.className = "vault-code";
+            const codeEl = document.createElement("code");
+            codeEl.textContent = snippet.code;
+            pre.appendChild(codeEl);
+            card.appendChild(pre);
+          } else {
+            const lockedBox = document.createElement("div");
+            lockedBox.className = "vault-locked-body";
+            lockedBox.textContent = "LOCKED";
+            card.appendChild(lockedBox);
+          }
+
+          vaultListEl.appendChild(card);
+        });
+      }
+
+      function initVaultPanel() {
+        if (vaultCloseBtn) {
+          vaultCloseBtn.addEventListener("click", function () {
+            hideAllPanels();
+          });
+        }
+
+        if (vaultTabsEl) {
+          vaultTabsEl.addEventListener("click", function (e) {
+            const btn = e.target && e.target.closest ? e.target.closest(".vault-tab-btn") : null;
+            if (!btn) return;
+            const tab = btn.getAttribute("data-tab");
+            if (tab) setVaultTab(tab);
+          });
+        }
+
+        if (vaultListEl) {
+          vaultListEl.addEventListener("click", function (e) {
+            const btn = e.target && e.target.closest ? e.target.closest(".vault-copy-btn") : null;
+            if (!btn) return;
+            const snippetId = btn.getAttribute("data-snippet-id");
+            const snippet = CONFIG.VAULT.snippets.find(function (s) {
+              return s.id === snippetId;
+            });
+            if (!snippet || !isSnippetUnlocked(snippet.id, currentState)) return;
+            triggerCopyButton(btn, snippet);
+          });
+        }
+      }
+
       /* Prevent pinch zoom on iOS Safari */
       document.addEventListener("gesturestart", function (e) {
         e.preventDefault();
@@ -3747,6 +5248,27 @@
       window.getMeshPan = function () { return { x: panX, y: panY, bounds: getMeshPanBounds() }; };
       window.getActiveScreen = function () { return activeScreen; };
       window.getActivePanel = function () { return activePanel; };
+      window.Skills = {
+        render: renderSkillsPanel,
+        unlock: unlockSkill,
+        canUnlock: canUnlockSkill,
+        equipMaster: equipMaster,
+        computeSkillMods: computeSkillMods,
+        getInvestment: getSkillInvestment,
+        updateHeroVirus: updateHeroVirusVisuals
+      };
+      window.Vault = {
+        render: renderVaultPanel,
+        setTab: setVaultTab,
+        getTab: function () { return activeVaultTab; },
+        isUnlocked: isSnippetUnlocked,
+        getUnlockedCount: countUnlockedSnippets,
+        copySnippet: function (snippetId) {
+          const snippet = CONFIG.VAULT.snippets.find(function (s) { return s.id === snippetId; });
+          if (!snippet || !isSnippetUnlocked(snippet.id, currentState)) return Promise.resolve(false);
+          return copySnippetText(snippet.code);
+        }
+      };
       window.BreachBoard = {
         startBreach: startBreach,
         generateBoard: generateBoard,
@@ -3776,10 +5298,28 @@
       load();
       HUD.setLeft(CONFIG.LAYER.siteTitle);
       HUD.update(currentState);
+      updateHeroVirusVisuals(currentState);
       initMeshnet();
       renderMeshnet();
       initBreachBoard();
-      showScreen("hero");
+      initSkillsPanel();
+      renderSkillsPanel();
+      initVaultPanel();
+      renderVaultPanel();
+      let reloadMidBreach = false;
+      try {
+        if (window.sessionStorage && window.sessionStorage.getItem("codered_mid_breach") === "1") {
+          reloadMidBreach = true;
+          window.sessionStorage.removeItem("codered_mid_breach");
+        }
+      } catch (_err) {
+        reloadMidBreach = false;
+      }
+      if (reloadMidBreach) {
+        showScreen("meshnet");
+      } else {
+        showScreen("hero");
+      }
       initHeroGestures();
       startHeroTyping();
     })();
