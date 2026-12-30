@@ -162,6 +162,35 @@
       margin: 0 0.15em;
     }
 
+    #hud-audio-btn {
+      appearance: none;
+      pointer-events: auto;
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0 8px;
+      margin-left: 6px;
+      border: 1px solid var(--chrome-dim);
+      background: rgba(0, 0, 0, 0.72);
+      color: var(--text);
+      text-shadow: var(--bloom-chrome);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    #hud-audio-btn.is-muted {
+      color: var(--chrome-dim);
+      text-shadow: none;
+    }
+
+    #hud-audio-btn:active {
+      border-color: var(--phosphor);
+      color: var(--phosphor);
+    }
+
     /* ============================================================
        SCREENS & PANELS (PLACEHOLDERS FOR STAGE 0)
        ============================================================ */
@@ -1148,6 +1177,11 @@
       transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1);
     }
 
+    .breach-bar-fill.is-hit-flash {
+      background: #ffffff;
+      box-shadow: 0 0 12px rgba(255, 255, 255, 0.85);
+    }
+
     .breach-bar-fill--trace {
       transform: scaleX(0);
       background: var(--chrome);
@@ -1157,6 +1191,16 @@
     .breach-bar-fill--trace.is-high {
       background: var(--phosphor);
       box-shadow: 0 0 10px rgba(61, 255, 154, 0.85);
+    }
+
+    .breach-bar-fill--trace.is-trace-pulse {
+      background: #8dffc4;
+      box-shadow: 0 0 14px rgba(141, 255, 196, 0.95);
+    }
+
+    .breach-bar-track.is-trace-edge {
+      border-color: #8dffc4;
+      box-shadow: 0 0 10px rgba(141, 255, 196, 0.6);
     }
 
     #breach-telegraph {
@@ -1247,6 +1291,39 @@
       background: var(--phosphor);
       border-color: var(--phosphor);
       box-shadow: 0 0 7px rgba(61, 255, 154, 0.72);
+    }
+
+    .payload-pip.is-draining {
+      background: #ff8a1f;
+      border-color: #ff8a1f;
+      box-shadow: 0 0 8px rgba(255, 138, 31, 0.7);
+      opacity: 0;
+      transition: opacity 160ms ease-out;
+    }
+
+    .breach-hex-bar {
+      overflow: visible;
+    }
+
+    .payload-fire-ring {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 32px;
+      height: 32px;
+      margin-left: -16px;
+      margin-top: -16px;
+      border: 2px solid #ff8a1f;
+      pointer-events: none;
+      opacity: 0;
+      transform: scale(0.4);
+      animation: payload-bar-ring 280ms ease-out forwards;
+      z-index: 6;
+    }
+
+    @keyframes payload-bar-ring {
+      0% { transform: scale(0.4); opacity: 1; }
+      100% { transform: scale(5.5); opacity: 0; }
     }
 
     /* Result screen placeholder details */
@@ -1521,19 +1598,405 @@
     }
 
     .breach-tile.is-selected {
-      outline: 2px solid #ffffff;
-      outline-offset: -1px;
+      outline: none;
       z-index: 4;
     }
 
+    .breach-tile.is-selected::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border: 2px solid #3dff9a;
+      pointer-events: none;
+      animation: tile-select-pulse 1.4s ease-in-out infinite;
+    }
+
+    @keyframes tile-select-pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    .breach-tile.is-invalid-swap {
+      outline: 2px solid #ff3b3b;
+      outline-offset: -1px;
+      z-index: 5;
+    }
+
+    .breach-tile.is-spawn-drop {
+      animation: tile-drop-bounce 180ms cubic-bezier(0.22, 1.35, 0.36, 1) both;
+    }
+
+    @keyframes tile-drop-bounce {
+      0% { transform: translate3d(0, var(--drop-from, -24px), 0); opacity: 0.75; }
+      72% { transform: translate3d(0, 3px, 0); opacity: 1; }
+      100% { transform: translate3d(0, 0, 0); opacity: 1; }
+    }
+
+    .breach-tile.is-win-clear {
+      animation: tile-win-out 180ms ease-in forwards;
+    }
+
+    @keyframes tile-win-out {
+      0% { transform: scale(1); opacity: 1; }
+      100% { transform: scale(0.1); opacity: 0; }
+    }
+
     .breach-tile.is-matched {
-      opacity: 0.25;
-      transform: scale(0.84);
-      transition: opacity 110ms linear, transform 110ms linear;
+      opacity: 0;
+      transition: opacity 40ms linear;
     }
 
     .breach-tile.is-no-transition {
       transition: none !important;
+    }
+
+    /* ============================================================
+       PATCH B — BOARD JUICE & MATCH VFX (transform + opacity only)
+       ============================================================ */
+    #breach-vfx-layer {
+      position: absolute;
+      inset: 14px;
+      pointer-events: none;
+      z-index: 12;
+      overflow: visible;
+    }
+
+    #breach-cascade-badge {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%) scale(1);
+      pointer-events: none;
+      z-index: 16;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      color: var(--phosphor);
+      text-shadow: 0 0 10px rgba(61, 255, 154, 0.85);
+      opacity: 0;
+      white-space: nowrap;
+    }
+
+    #breach-cascade-badge.is-pop {
+      animation: cascade-pop 400ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes cascade-pop {
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+      35% { opacity: 1; transform: translate(-50%, -58%) scale(1.4); }
+      100% { opacity: 0; transform: translate(-50%, -68%) scale(1.4); }
+    }
+
+    #breach-board-flash {
+      position: absolute;
+      inset: 14px;
+      background: #ffffff;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 14;
+    }
+
+    #breach-board-flash.is-flash {
+      animation: board-white-flash 60ms linear forwards;
+    }
+
+    @keyframes board-white-flash {
+      0% { opacity: 0.12; }
+      100% { opacity: 0; }
+    }
+
+    #breach-crt-sweep {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      top: 14px;
+      height: 1px;
+      background: var(--phosphor);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 15;
+      transform: translate3d(0, 0, 0);
+    }
+
+    #breach-crt-sweep.is-sweeping {
+      animation: crt-line-sweep 200ms linear forwards;
+    }
+
+    @keyframes crt-line-sweep {
+      0% { opacity: 0.95; transform: translate3d(0, 0, 0); }
+      100% { opacity: 0; transform: translate3d(0, 320px, 0); }
+    }
+
+    .breach-crt-wrap.is-fw-flicker {
+      animation: crt-fw-flicker 120ms linear;
+    }
+
+    @keyframes crt-fw-flicker {
+      0% { opacity: 1; }
+      35% { opacity: 0.72; }
+      70% { opacity: 1; }
+      100% { opacity: 1; }
+    }
+
+    .breach-crt-wrap.is-traced-glitch {
+      animation: board-traced-tear 200ms steps(4, end) forwards;
+    }
+
+    @keyframes board-traced-tear {
+      0% { transform: translate3d(-10px, 0, 0); opacity: 1; }
+      25% { transform: translate3d(12px, -3px, 0); opacity: 0.7; }
+      50% { transform: translate3d(-8px, 4px, 0); opacity: 1; }
+      75% { transform: translate3d(9px, -2px, 0); opacity: 0.65; }
+      100% { transform: translate3d(0, 0, 0); opacity: 0.85; }
+    }
+
+    .breach-crt-wrap.is-shake-3 {
+      animation: board-shake-3 120ms steps(4, end);
+    }
+
+    .breach-crt-wrap.is-shake-6 {
+      animation: board-shake-6 120ms steps(4, end);
+    }
+
+    .breach-crt-wrap.is-shake-8 {
+      animation: board-shake-8 120ms steps(4, end);
+    }
+
+    @keyframes board-shake-3 {
+      0% { transform: translate3d(3px, -2px, 0); }
+      25% { transform: translate3d(-3px, 2px, 0); }
+      50% { transform: translate3d(2px, 3px, 0); }
+      75% { transform: translate3d(-2px, -2px, 0); }
+      100% { transform: translate3d(0, 0, 0); }
+    }
+
+    @keyframes board-shake-6 {
+      0% { transform: translate3d(6px, -4px, 0); }
+      25% { transform: translate3d(-6px, 4px, 0); }
+      50% { transform: translate3d(5px, 6px, 0); }
+      75% { transform: translate3d(-5px, -4px, 0); }
+      100% { transform: translate3d(0, 0, 0); }
+    }
+
+    @keyframes board-shake-8 {
+      0% { transform: translate3d(8px, -5px, 0); }
+      25% { transform: translate3d(-8px, 6px, 0); }
+      50% { transform: translate3d(7px, 7px, 0); }
+      75% { transform: translate3d(-7px, -6px, 0); }
+      100% { transform: translate3d(0, 0, 0); }
+    }
+
+    /* Fullscreen white flash for Zero-Day shatter (8%, 60ms) */
+    #vfx-screen-flash {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: #ffffff;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #vfx-screen-flash.is-flash {
+      animation: zeroday-screen-flash 60ms linear forwards;
+    }
+
+    @keyframes zeroday-screen-flash {
+      0% { opacity: 0.08; }
+      100% { opacity: 0; }
+    }
+
+    /* Result fade-in (240ms) on win */
+    #screen-result.is-fade-in {
+      animation: result-fade-in 240ms ease-out forwards;
+    }
+
+    @keyframes result-fade-in {
+      0% { opacity: 0; }
+      100% { opacity: 1; }
+    }
+
+    /* 1. EXPLOIT — PIXEL CRUSH (4x4 flat #ff3b3b chunks) */
+    .vfx-node {
+      position: absolute;
+      pointer-events: none;
+      will-change: transform, opacity;
+    }
+
+    .vfx-exploit {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: repeat(4, 1fr);
+    }
+
+    .vfx-exploit-chunk {
+      width: 100%;
+      height: 100%;
+      background: #ff3b3b;
+      border-radius: 0;
+      box-shadow: none;
+      transform: translate3d(0, 0, 0);
+      animation: vfx-chunk-fall 260ms linear forwards;
+    }
+
+    @keyframes vfx-chunk-fall {
+      0% { opacity: 1; transform: translate3d(0, 0, 0); }
+      50% { opacity: 0.85; transform: translate3d(var(--dx-mid, 10px), var(--dy-mid, 8px), 0); }
+      100% { opacity: 0; transform: translate3d(var(--dx, 20px), var(--dy, 26px), 0); }
+    }
+
+    /* 2. STEALTH — GLITCH OUT (3 copies + 3 bands) */
+    .vfx-stealth {
+      overflow: visible;
+      animation: vfx-stealth-opacity 180ms steps(4, end) forwards;
+    }
+
+    .vfx-stealth-copy {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .vfx-stealth-copy svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      shape-rendering: crispEdges;
+    }
+
+    .vfx-stealth-copy--r {
+      transform: translate3d(-3px, 0, 0);
+      opacity: 0.65;
+    }
+
+    .vfx-stealth-copy--b {
+      transform: translate3d(3px, 0, 0);
+      opacity: 0.65;
+    }
+
+    .vfx-stealth-band {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      will-change: transform;
+    }
+
+    .vfx-stealth-band--0 { clip-path: inset(0 0 66% 0); }
+    .vfx-stealth-band--1 { clip-path: inset(33% 0 33% 0); }
+    .vfx-stealth-band--2 { clip-path: inset(66% 0 0 0); }
+
+    @keyframes vfx-stealth-opacity {
+      0% { opacity: 1; }
+      33% { opacity: 0.3; }
+      66% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+
+    /* 3. DATA — DOWNLOAD (compress via scaleY, #8dffc4 fill L->R, vanish) */
+    .vfx-data {
+      background: #35d94a;
+      overflow: hidden;
+      transform-origin: center center;
+      animation: vfx-data-compress 320ms linear forwards;
+    }
+
+    .vfx-data-bar {
+      position: absolute;
+      inset: 0;
+      background: #8dffc4;
+      transform-origin: left center;
+      transform: scaleX(0);
+      animation: vfx-data-fill 200ms linear 40ms forwards;
+    }
+
+    @keyframes vfx-data-compress {
+      0% { transform: scaleY(1) scaleX(1); opacity: 1; }
+      37% { transform: scaleY(0.18) scaleX(1); opacity: 1; }
+      82% { transform: scaleY(0.18) scaleX(1); opacity: 1; }
+      100% { transform: scaleY(0.02) scaleX(0); opacity: 0; }
+    }
+
+    @keyframes vfx-data-fill {
+      0% { transform: scaleX(0); }
+      100% { transform: scaleX(1); }
+    }
+
+    /* 4. PAYLOAD — SHRINK OUT (scale 1->0.15, rotate 20deg, then 40px orange ring) */
+    .vfx-payload-core {
+      position: absolute;
+      inset: 0;
+      transform-origin: center center;
+      animation: vfx-payload-shrink 200ms ease-in forwards;
+    }
+
+    .vfx-payload-core svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      shape-rendering: crispEdges;
+    }
+
+    .vfx-payload-ring {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 40px;
+      height: 40px;
+      margin-left: -20px;
+      margin-top: -20px;
+      border: 1px solid #ff8a1f;
+      border-radius: 999px;
+      opacity: 0;
+      transform: scale(0.2);
+      animation: vfx-payload-ring-out 120ms ease-out 200ms forwards;
+    }
+
+    @keyframes vfx-payload-shrink {
+      0% { transform: scale(1) rotate(0deg); opacity: 1; }
+      100% { transform: scale(0.15) rotate(20deg); opacity: 0; }
+    }
+
+    @keyframes vfx-payload-ring-out {
+      0% { transform: scale(0.2); opacity: 1; }
+      100% { transform: scale(1); opacity: 0; }
+    }
+
+    /* 5. ZERO-DAY — SHATTER (90px magenta ring + 8 radial lines, 300ms) */
+    .vfx-zeroday-ring {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 90px;
+      height: 90px;
+      margin-left: -45px;
+      margin-top: -45px;
+      border: 2px solid #ff3bd4;
+      border-radius: 999px;
+      transform: scale(0.15);
+      opacity: 1;
+      animation: vfx-zd-ring 300ms ease-out forwards;
+    }
+
+    @keyframes vfx-zd-ring {
+      0% { transform: scale(0.15); opacity: 1; }
+      100% { transform: scale(1); opacity: 0; }
+    }
+
+    .vfx-zeroday-ray {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 2px;
+      height: 18px;
+      margin-left: -1px;
+      margin-top: -9px;
+      background: #ff3bd4;
+      transform-origin: center center;
+      animation: vfx-zd-ray 300ms ease-out forwards;
+    }
+
+    @keyframes vfx-zd-ray {
+      0% { transform: rotate(var(--ang, 0deg)) translate3d(0, -10px, 0) scaleY(1); opacity: 1; }
+      100% { transform: rotate(var(--ang, 0deg)) translate3d(0, -44px, 0) scaleY(0.5); opacity: 0; }
     }
 
     /* Debug readout bar beneath payload bar */
@@ -2343,12 +2806,24 @@
     /* 1. 3px repeating scanline overlay */
     #overlay-scanlines {
       z-index: 90;
+      opacity: 1;
+      transition: opacity 120ms linear;
       background: repeating-linear-gradient(
         to bottom,
         rgba(61, 255, 154, 0.065) 0px,
         rgba(61, 255, 154, 0.065) 1px,
         rgba(0, 0, 0, 0.42) 1px,
         rgba(0, 0, 0, 0.42) 3px
+      );
+    }
+
+    #overlay-scanlines.is-traced {
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(61, 255, 154, 0.13) 0px,
+        rgba(61, 255, 154, 0.13) 1px,
+        rgba(0, 0, 0, 0.84) 1px,
+        rgba(0, 0, 0, 0.84) 3px
       );
     }
 
@@ -2397,6 +2872,7 @@
         <span class="hud-sep">&middot;</span>
         <span class="hud-label">SP</span>
         <span class="hud-value" id="hud-sp">0</span>
+        <button type="button" id="hud-audio-btn" aria-pressed="true" aria-label="Toggle audio">SND ON</button>
       </div>
     </header>
 
@@ -2648,6 +3124,10 @@
             </svg>
 
             <div id="breach-board" role="grid" aria-label="6 by 6 breach tile grid"></div>
+            <div id="breach-vfx-layer" aria-hidden="true"></div>
+            <div id="breach-board-flash" aria-hidden="true"></div>
+            <div id="breach-crt-sweep" aria-hidden="true"></div>
+            <div id="breach-cascade-badge" aria-hidden="true"></div>
           </div>
 
           <div class="breach-payload-wrap">
@@ -2806,6 +3286,9 @@
       <rect x="45" y="9" width="6" height="6" fill="#2f8f5c" />
     </svg>
   </div>
+
+  <!-- Zero-Day full-screen white flash (8% opacity, 60ms) -->
+  <div id="vfx-screen-flash" aria-hidden="true"></div>
 
   <!-- Four Fixed CRT Overlays (non-interactive) -->
   <div id="overlay-scanlines" class="crt-overlay" aria-hidden="true"></div>
@@ -3077,6 +3560,7 @@
           },
           master: null,
           snippets: [],
+          audio: true,
           virus: {
             shape: CONFIG.VIRUS.defaultShape,
             colour: CONFIG.VIRUS.defaultColour
@@ -3125,6 +3609,8 @@
         base.snippets = Array.isArray(raw.snippets)
           ? raw.snippets.filter(function (id) { return typeof id === "string"; })
           : [];
+
+        base.audio = typeof raw.audio === "boolean" ? raw.audio : true;
 
         if (raw.virus && typeof raw.virus === "object") {
           base.virus.shape = typeof raw.virus.shape === "string" ? raw.virus.shape : CONFIG.VIRUS.defaultShape;
@@ -3208,16 +3694,278 @@
       const hudLeftEl = document.getElementById("hud-left");
       const hudDataEl = document.getElementById("hud-data");
       const hudSpEl = document.getElementById("hud-sp");
+      const hudAudioBtn = document.getElementById("hud-audio-btn");
 
       const HUD = {
         update: function (state) {
           const s = state || currentState;
           if (hudDataEl) hudDataEl.textContent = String(s.data);
           if (hudSpEl) hudSpEl.textContent = String(s.sp);
+          if (hudAudioBtn) {
+            const on = s.audio !== false;
+            hudAudioBtn.textContent = on ? "SND ON" : "SND OFF";
+            hudAudioBtn.setAttribute("aria-pressed", on ? "true" : "false");
+            if (on) {
+              hudAudioBtn.classList.remove("is-muted");
+            } else {
+              hudAudioBtn.classList.add("is-muted");
+            }
+          }
+          if (typeof SFX !== "undefined" && SFX.syncMute) {
+            SFX.syncMute();
+          }
         },
         setLeft: function (text) {
           if (hudLeftEl) hudLeftEl.textContent = String(text || "");
         }
+      };
+
+      /* ============================================================
+         PATCH B — WEBAUDIO CHUNKY SFX & HAPTICS (NO FILES, BITCRUSHED)
+         ============================================================ */
+      let audioCtx = null;
+      let masterGainNode = null;
+      let masterShaperNode = null;
+      let audioUnlocked = false;
+      let cachedNoiseBuffer = null;
+
+      function buildBitcrushCurve(steps) {
+        const n = 256;
+        const curve = new Float32Array(n);
+        const s = steps || 16;
+        for (let i = 0; i < n; i += 1) {
+          const x = (i * 2) / (n - 1) - 1;
+          const q = Math.round(x * (s / 2)) / (s / 2);
+          curve[i] = Math.max(-1, Math.min(1, q));
+        }
+        return curve;
+      }
+
+      function ensureMasterBus() {
+        if (!audioCtx) return null;
+        if (masterShaperNode && masterGainNode) return masterShaperNode;
+        try {
+          masterShaperNode = typeof audioCtx.createWaveShaper === "function"
+            ? audioCtx.createWaveShaper()
+            : null;
+          masterGainNode = typeof audioCtx.createGain === "function"
+            ? audioCtx.createGain()
+            : null;
+          if (!masterGainNode) return null;
+          const gainVal = currentState && currentState.audio === false ? 0 : 0.35;
+          if (masterGainNode.gain && typeof masterGainNode.gain.setValueAtTime === "function") {
+            masterGainNode.gain.setValueAtTime(gainVal, audioCtx.currentTime || 0);
+          } else if (masterGainNode.gain) {
+            masterGainNode.gain.value = gainVal;
+          }
+          if (masterShaperNode) {
+            masterShaperNode.curve = buildBitcrushCurve(16);
+            masterShaperNode.connect(masterGainNode);
+          }
+          masterGainNode.connect(audioCtx.destination);
+          return masterShaperNode || masterGainNode;
+        } catch (_err) {
+          return null;
+        }
+      }
+
+      function getNoiseBuffer() {
+        if (!audioCtx || typeof audioCtx.createBuffer !== "function") return null;
+        if (cachedNoiseBuffer) return cachedNoiseBuffer;
+        try {
+          const rate = audioCtx.sampleRate || 44100;
+          const len = Math.floor(rate * 0.35);
+          const buf = audioCtx.createBuffer(1, len, rate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < len; i += 1) {
+            data[i] = Math.random() * 2 - 1;
+          }
+          cachedNoiseBuffer = buf;
+          return buf;
+        } catch (_err) {
+          return null;
+        }
+      }
+
+      function canPlayAudio() {
+        return Boolean(
+          audioUnlocked &&
+          audioCtx &&
+          currentState &&
+          currentState.audio !== false &&
+          masterGainNode
+        );
+      }
+
+      function disconnectSafe(nodes, delayMs) {
+        window.setTimeout(function () {
+          nodes.forEach(function (n) {
+            try {
+              if (n && typeof n.disconnect === "function") n.disconnect();
+            } catch (_err) { /* ignore */ }
+          });
+        }, Math.max(20, delayMs + 30));
+      }
+
+      function sfxBlip(freq, durMs, type, gainLevel, opts) {
+        if (!canPlayAudio()) return false;
+        try {
+          const bus = ensureMasterBus();
+          if (!bus || typeof audioCtx.createOscillator !== "function" || typeof audioCtx.createGain !== "function") return false;
+          const now = (audioCtx.currentTime || 0) + ((opts && opts.delaySec) || 0);
+          const durSec = Math.max(0.01, (durMs || 40) / 1000);
+          const peak = Number.isFinite(gainLevel) ? gainLevel : 0.45;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type || "square";
+          if (osc.frequency && typeof osc.frequency.setValueAtTime === "function") {
+            osc.frequency.setValueAtTime(Math.max(20, freq), now);
+            if (opts && opts.endFreq) {
+              osc.frequency.linearRampToValueAtTime(Math.max(20, opts.endFreq), now + durSec);
+            }
+          }
+          if (opts && opts.detuneEnd && osc.detune && typeof osc.detune.setValueAtTime === "function") {
+            osc.detune.setValueAtTime(0, now);
+            osc.detune.linearRampToValueAtTime(opts.detuneEnd, now + durSec);
+          }
+          if (gain.gain && typeof gain.gain.setValueAtTime === "function") {
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.linearRampToValueAtTime(peak, now + 0.002);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + durSec);
+          }
+          osc.connect(gain);
+          gain.connect(bus);
+          osc.start(now);
+          osc.stop(now + durSec + 0.01);
+          disconnectSafe([osc, gain], Math.ceil(((opts && opts.delaySec) || 0) * 1000) + durMs);
+          return true;
+        } catch (_err) {
+          return false;
+        }
+      }
+
+      function sfxNoise(durMs, filterFreq, gainLevel, opts) {
+        if (!canPlayAudio()) return false;
+        try {
+          const bus = ensureMasterBus();
+          const buf = getNoiseBuffer();
+          if (!bus || !buf || typeof audioCtx.createBufferSource !== "function") return false;
+          const now = (audioCtx.currentTime || 0) + ((opts && opts.delaySec) || 0);
+          const durSec = Math.max(0.01, (durMs || 60) / 1000);
+          const src = audioCtx.createBufferSource();
+          src.buffer = buf;
+          const filter = typeof audioCtx.createBiquadFilter === "function"
+            ? audioCtx.createBiquadFilter()
+            : null;
+          const gain = audioCtx.createGain();
+          if (filter) {
+            filter.type = "bandpass";
+            if (filter.frequency && typeof filter.frequency.setValueAtTime === "function") {
+              filter.frequency.setValueAtTime(Math.max(60, filterFreq || 900), now);
+              if (opts && opts.endFreq) {
+                filter.frequency.exponentialRampToValueAtTime(Math.max(60, opts.endFreq), now + durSec);
+              }
+            }
+          }
+          const peak = Number.isFinite(gainLevel) ? gainLevel : 0.4;
+          if (gain.gain && typeof gain.gain.setValueAtTime === "function") {
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.linearRampToValueAtTime(peak, now + 0.002);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + durSec);
+          }
+          if (filter) {
+            src.connect(filter);
+            filter.connect(gain);
+          } else {
+            src.connect(gain);
+          }
+          gain.connect(bus);
+          src.start(now);
+          src.stop(now + durSec + 0.01);
+          disconnectSafe(filter ? [src, filter, gain] : [src, gain], Math.ceil(((opts && opts.delaySec) || 0) * 1000) + durMs);
+          return true;
+        } catch (_err) {
+          return false;
+        }
+      }
+
+      function haptic(ms) {
+        try {
+          if (window.navigator && typeof window.navigator.vibrate === "function") {
+            window.navigator.vibrate(ms);
+          }
+        } catch (_err) { /* ignore */ }
+      }
+
+      const SFX = {
+        unlock: function () {
+          audioUnlocked = true;
+          ensureMasterBus();
+        },
+        syncMute: function () {
+          if (!masterGainNode || !audioCtx) return;
+          const val = currentState && currentState.audio === false ? 0 : 0.35;
+          try {
+            if (masterGainNode.gain && typeof masterGainNode.gain.setValueAtTime === "function") {
+              masterGainNode.gain.setValueAtTime(val, audioCtx.currentTime || 0);
+            } else if (masterGainNode.gain) {
+              masterGainNode.gain.value = val;
+            }
+          } catch (_err) { /* ignore */ }
+        },
+        toggleMute: function () {
+          currentState.audio = currentState.audio === false;
+          save(currentState);
+          SFX.syncMute();
+          if (currentState.audio) SFX.tap();
+          return currentState.audio;
+        },
+        blip: sfxBlip,
+        noise: sfxNoise,
+        tap: function () { return sfxBlip(440, 40, "square", 0.35); },
+        swap: function () { return sfxBlip(330, 60, "square", 0.35, { endFreq: 392 }); },
+        invalid: function () { return sfxBlip(110, 120, "square", 0.42, { detuneEnd: -80 }); },
+        match: function (type, cascadeNum) {
+          const mult = 1 + 0.12 * Math.max(0, (cascadeNum || 1) - 1);
+          haptic(10);
+          if (type === "exploit") {
+            sfxBlip(90 * mult, 90, "square", 0.55);
+            sfxNoise(60, 420 * mult, 0.38);
+          } else if (type === "stealth") {
+            for (let i = 0; i < 3; i += 1) {
+              sfxBlip(660 * mult, 22, "square", 0.28, { delaySec: i * 0.025 });
+            }
+          } else if (type === "data") {
+            sfxBlip(520 * mult, 50, "square", 0.32);
+            sfxBlip(780 * mult, 50, "square", 0.32, { delaySec: 0.05 });
+          } else if (type === "payload") {
+            sfxBlip(440 * mult, 120, "square", 0.38, { endFreq: 220 * mult });
+          } else if (type === "zeroday") {
+            sfxBlip(1200 * mult, 70, "square", 0.42);
+            sfxNoise(80, 1800 * mult, 0.45);
+          }
+        },
+        payloadFire: function () {
+          haptic(30);
+          sfxBlip(60, 200, "square", 0.65);
+          sfxNoise(200, 1400, 0.45, { endFreq: 180 });
+        },
+        firewallMove: function () { return sfxBlip(140, 80, "square", 0.4); },
+        traceSpike: function () {
+          haptic(40);
+          return sfxBlip(200, 200, "square", 0.5, { endFreq: 80 });
+        },
+        win: function () {
+          [392, 523.25, 659.25].forEach(function (f, i) {
+            sfxBlip(f, 80, "square", 0.4, { delaySec: i * 0.08 });
+          });
+        },
+        traced: function () {
+          [330, 277, 220, 165].forEach(function (f, i) {
+            sfxBlip(f, 70, "square", 0.42, { delaySec: i * 0.07, detuneEnd: -55 });
+          });
+        },
+        panel: function () { return sfxBlip(220, 30, "square", 0.3); }
       };
 
       /* ============================================================
@@ -3238,7 +3986,6 @@
 
       let handlingPopstate = false;
       let bootComplete = false;
-      let audioCtx = null;
 
       function ensureHistoryState(screenName, panelName, replace) {
         try {
@@ -3262,6 +4009,9 @@
           }
         });
         activePanel = null;
+        if (hadPanel && (!opts || !opts.silentSfx)) {
+          SFX.panel();
+        }
         if (hadPanel && (!opts || !opts.fromHistory) && bootComplete && !handlingPopstate) {
           ensureHistoryState(activeScreen, null, false);
         }
@@ -3278,9 +4028,12 @@
       function showPanel(name, opts) {
         if (!panelEls[name]) return false;
         const alreadyOpen = activePanel === name;
-        hideAllPanels({ fromHistory: true });
+        hideAllPanels({ fromHistory: true, silentSfx: true });
         panelEls[name].classList.add("is-active");
         activePanel = name;
+        if (!alreadyOpen) {
+          SFX.panel();
+        }
         if (name === "skills" && typeof renderSkillsPanel === "function") {
           renderSkillsPanel();
         }
@@ -4275,22 +5028,15 @@
             }
 
             if (dropOffsets && dropOffsets[r + "," + c]) {
-              const offsetRows = dropOffsets[r + "," + c];
-              btn.classList.add("is-no-transition");
-              btn.style.transform = "translate3d(0, " + (-offsetRows * 100) + "%, 0)";
+              btn.classList.add("is-spawn-drop");
+              if (btn.style) {
+                btn.style.setProperty("--drop-from", "-24px");
+                btn.style.animationDelay = (c * 12) + "ms";
+              }
             }
 
             breachBoardEl.appendChild(btn);
           }
-        }
-
-        if (dropOffsets && breachBoardEl.querySelectorAll) {
-          void breachBoardEl.offsetHeight;
-          const tiles = breachBoardEl.querySelectorAll(".is-no-transition");
-          tiles.forEach(function (el) {
-            el.classList.remove("is-no-transition");
-            el.style.transform = "translate3d(0, 0, 0)";
-          });
         }
       }
 
@@ -4323,6 +5069,235 @@
         return breachBoardEl.querySelector('[data-r="' + r + '"][data-c="' + c + '"]');
       }
 
+      /* ============================================================
+         PATCH B — BOARD VFX POOL (CAP 40, TRANSFORM & OPACITY ONLY)
+         ============================================================ */
+      const breachCrtWrapEl = breachBoardEl && breachBoardEl.parentElement ? breachBoardEl.parentElement : null;
+      const breachVfxLayerEl = document.getElementById("breach-vfx-layer");
+      const breachBoardFlashEl = document.getElementById("breach-board-flash");
+      const breachCrtSweepEl = document.getElementById("breach-crt-sweep");
+      const breachCascadeBadgeEl = document.getElementById("breach-cascade-badge");
+      const vfxScreenFlashEl = document.getElementById("vfx-screen-flash");
+      const overlayScanlinesEl = document.getElementById("overlay-scanlines");
+      const breachHexBarEl = document.querySelector ? document.querySelector(".breach-hex-bar") : null;
+
+      const MAX_VFX_NODES = 40;
+      const vfxActiveNodes = [];
+      let cascadeCount = 0;
+      let hpDisplayVal = 90;
+      let hpAnimRaf = 0;
+
+      function retriggerClass(el, cls, ms) {
+        if (!el || !el.classList) return;
+        el.classList.remove(cls);
+        if (typeof el.getBoundingClientRect === "function") void el.getBoundingClientRect();
+        el.classList.add(cls);
+        if (ms) {
+          window.setTimeout(function () { el.classList.remove(cls); }, ms);
+        }
+      }
+
+      function pushVfxNode(el, removeMs) {
+        if (!breachVfxLayerEl || !el) return;
+        while (vfxActiveNodes.length >= MAX_VFX_NODES) {
+          const oldest = vfxActiveNodes.shift();
+          if (oldest && typeof oldest.remove === "function") oldest.remove();
+        }
+        breachVfxLayerEl.appendChild(el);
+        vfxActiveNodes.push(el);
+        window.setTimeout(function () {
+          const idx = vfxActiveNodes.indexOf(el);
+          if (idx !== -1) vfxActiveNodes.splice(idx, 1);
+          if (typeof el.remove === "function") el.remove();
+        }, removeMs);
+      }
+
+      function getCellBox(r, c) {
+        const bw = breachVfxLayerEl && breachVfxLayerEl.clientWidth ? breachVfxLayerEl.clientWidth : 300;
+        const bh = breachVfxLayerEl && breachVfxLayerEl.clientHeight ? breachVfxLayerEl.clientHeight : 300;
+        const gap = 4;
+        const pad = 2;
+        const cellW = (bw - pad * 2 - gap * 5) / 6;
+        const cellH = (bh - pad * 2 - gap * 5) / 6;
+        return {
+          left: pad + c * (cellW + gap),
+          top: pad + r * (cellH + gap),
+          width: cellW,
+          height: cellH
+        };
+      }
+
+      function spawnTileVfx(type, r, c) {
+        if (!breachVfxLayerEl) return;
+        const box = getCellBox(r, c);
+        const node = document.createElement("div");
+        node.className = "vfx-node";
+        node.style.left = box.left + "px";
+        node.style.top = box.top + "px";
+        node.style.width = box.width + "px";
+        node.style.height = box.height + "px";
+
+        if (type === "exploit") {
+          node.className += " vfx-exploit";
+          for (let i = 0; i < 16; i += 1) {
+            const ch = document.createElement("span");
+            ch.className = "vfx-exploit-chunk";
+            const ang = (Math.PI * 2 * i) / 16 + (Math.random() - 0.5) * 0.45;
+            const speed = 20 + Math.random() * 40;
+            const dx = Math.cos(ang) * speed;
+            const dy = Math.sin(ang) * speed;
+            const gEnd = 0.5 * 180 * 0.26 * 0.26;
+            const gMid = 0.5 * 180 * 0.13 * 0.13;
+            if (ch.style && typeof ch.style.setProperty === "function") {
+              ch.style.setProperty("--dx", dx.toFixed(1) + "px");
+              ch.style.setProperty("--dy", (dy + gEnd).toFixed(1) + "px");
+              ch.style.setProperty("--dx-mid", (dx * 0.5).toFixed(1) + "px");
+              ch.style.setProperty("--dy-mid", (dy * 0.5 + gMid).toFixed(1) + "px");
+            }
+            node.appendChild(ch);
+          }
+          pushVfxNode(node, 270);
+        } else if (type === "stealth") {
+          node.className += " vfx-stealth";
+          const glyph = TILE_GLYPHS.stealth || "";
+          const bands = [];
+          ["r", "b", "base"].forEach(function (mode, bIdx) {
+            const band = document.createElement("div");
+            band.className = "vfx-stealth-band vfx-stealth-band--" + bIdx;
+            const copy = document.createElement("div");
+            copy.className = "vfx-stealth-copy" + (mode === "r" ? " vfx-stealth-copy--r" : mode === "b" ? " vfx-stealth-copy--b" : "");
+            copy.innerHTML = mode === "r" ? glyph.replace(/#3b7bff/g, "#ff3b3b") : glyph;
+            band.appendChild(copy);
+            node.appendChild(band);
+            bands.push(band);
+          });
+          const iv = window.setInterval(function () {
+            bands.forEach(function (b) {
+              const ox = Math.round((Math.random() * 12) - 6);
+              if (b.style) b.style.transform = "translate3d(" + ox + "px, 0, 0)";
+            });
+          }, 40);
+          window.setTimeout(function () { window.clearInterval(iv); }, 180);
+          pushVfxNode(node, 195);
+        } else if (type === "data") {
+          node.className += " vfx-data";
+          const bar = document.createElement("div");
+          bar.className = "vfx-data-bar";
+          node.appendChild(bar);
+          pushVfxNode(node, 330);
+        } else if (type === "payload") {
+          const core = document.createElement("div");
+          core.className = "vfx-payload-core";
+          core.innerHTML = TILE_GLYPHS.payload || "";
+          const ring = document.createElement("div");
+          ring.className = "vfx-payload-ring";
+          node.appendChild(core);
+          node.appendChild(ring);
+          pushVfxNode(node, 330);
+        } else if (type === "zeroday") {
+          if (vfxScreenFlashEl) retriggerClass(vfxScreenFlashEl, "is-flash", 70);
+          const ring = document.createElement("div");
+          ring.className = "vfx-zeroday-ring";
+          node.appendChild(ring);
+          for (let i = 0; i < 8; i += 1) {
+            const ray = document.createElement("div");
+            ray.className = "vfx-zeroday-ray";
+            if (ray.style && typeof ray.style.setProperty === "function") {
+              ray.style.setProperty("--ang", (i * 45) + "deg");
+            }
+            node.appendChild(ray);
+          }
+          pushVfxNode(node, 310);
+        }
+      }
+
+      function triggerShake(px) {
+        if (!breachCrtWrapEl) return;
+        const cls = px >= 8 ? "is-shake-8" : px >= 6 ? "is-shake-6" : "is-shake-3";
+        breachCrtWrapEl.classList.remove("is-shake-3", "is-shake-6", "is-shake-8");
+        retriggerClass(breachCrtWrapEl, cls, 130);
+      }
+
+      function showCascadeBadge(count) {
+        if (!breachCascadeBadgeEl || count < 2) return;
+        breachCascadeBadgeEl.textContent = "x" + count;
+        retriggerClass(breachCascadeBadgeEl, "is-pop", 410);
+      }
+
+      function triggerFirewallHitFx(prevHp, nextHp) {
+        if (fwHpBarEl) retriggerClass(fwHpBarEl, "is-hit-flash", 85);
+        if (!fwHpTextEl || !breachState) return;
+        if (hpAnimRaf && typeof window.cancelAnimationFrame === "function") {
+          window.cancelAnimationFrame(hpAnimRaf);
+        }
+        const start = Number.isFinite(prevHp) ? prevHp : hpDisplayVal;
+        const end = Math.max(0, nextHp);
+        const startT = performance.now();
+        function step() {
+          const t = Math.min(1, (performance.now() - startT) / 200);
+          hpDisplayVal = Math.round(start + (end - start) * t);
+          if (fwHpTextEl && breachState) {
+            fwHpTextEl.textContent = hpDisplayVal + "/" + breachState.fwHpMax;
+          }
+          if (t < 1 && typeof window.requestAnimationFrame === "function") {
+            hpAnimRaf = window.requestAnimationFrame(step);
+          }
+        }
+        if (typeof window.requestAnimationFrame === "function") {
+          hpAnimRaf = window.requestAnimationFrame(step);
+        } else {
+          fwHpTextEl.textContent = end + "/" + breachState.fwHpMax;
+        }
+      }
+
+      function triggerTraceRiseFx() {
+        if (fwTraceBarEl) retriggerClass(fwTraceBarEl, "is-trace-pulse", 130);
+        const traceTrackEl = fwTraceBarEl && fwTraceBarEl.parentElement ? fwTraceBarEl.parentElement : null;
+        if (traceTrackEl) retriggerClass(traceTrackEl, "is-trace-edge", 130);
+      }
+
+      function triggerFirewallMoveFx(isTraceSpike) {
+        if (breachCrtWrapEl) retriggerClass(breachCrtWrapEl, "is-fw-flicker", 130);
+        if (breachCrtSweepEl) retriggerClass(breachCrtSweepEl, "is-sweeping", 210);
+        if (isTraceSpike) {
+          SFX.traceSpike();
+          triggerShake(8);
+        } else {
+          SFX.firewallMove();
+        }
+      }
+
+      function triggerPayloadFireFx() {
+        SFX.payloadFire();
+        if (breachBoardFlashEl) retriggerClass(breachBoardFlashEl, "is-flash", 70);
+        triggerShake(6);
+        if (breachHexBarEl) {
+          const ring = document.createElement("span");
+          ring.className = "payload-fire-ring";
+          breachHexBarEl.appendChild(ring);
+          window.setTimeout(function () {
+            if (typeof ring.remove === "function") ring.remove();
+          }, 300);
+        }
+        if (payloadPipsEl && payloadPipsEl.children) {
+          const pips = Array.prototype.slice.call(payloadPipsEl.children);
+          pips.forEach(function (pip) {
+            if (pip && pip.classList) {
+              pip.classList.remove("is-draining");
+              pip.classList.add("is-filled");
+            }
+          });
+          pips.forEach(function (pip, idx) {
+            window.setTimeout(function () {
+              if (pip && pip.classList) {
+                pip.classList.remove("is-filled");
+                pip.classList.add("is-draining");
+              }
+            }, idx * 18);
+          });
+        }
+      }
+
       function animateSwapPair(a, b, revert, done) {
         const elA = getTileEl(a.r, a.c);
         const elB = getTileEl(b.r, b.c);
@@ -4334,19 +5309,42 @@
         const dy = b.r - a.r;
         elA.style.zIndex = "3";
         elB.style.zIndex = "3";
-        elA.style.transform = "translate3d(" + (dx * 100) + "%, " + (dy * 100) + "%, 0)";
-        elB.style.transform = "translate3d(" + (-dx * 100) + "%, " + (-dy * 100) + "%, 0)";
+        elA.style.transition = "transform 90ms cubic-bezier(0.22, 1.25, 0.36, 1)";
+        elB.style.transition = "transform 90ms cubic-bezier(0.22, 1.25, 0.36, 1)";
+        elA.style.transform = "translate3d(" + (dx * 100) + "%, " + (dy * 100) + "%, 0) scale(1.06)";
+        elB.style.transform = "translate3d(" + (-dx * 100) + "%, " + (-dy * 100) + "%, 0) scale(1.06)";
 
         window.setTimeout(function () {
           if (revert) {
-            elA.style.transform = "translate3d(0, 0, 0)";
-            elB.style.transform = "translate3d(0, 0, 0)";
-            window.setTimeout(done, 160);
+            SFX.invalid();
+            elA.classList.add("is-invalid-swap");
+            elB.classList.add("is-invalid-swap");
+            elA.style.transition = "transform 120ms ease-out";
+            elB.style.transition = "transform 120ms ease-out";
+            elA.style.transform = "translate3d(0, 0, 0) scale(1)";
+            elB.style.transform = "translate3d(0, 0, 0) scale(1)";
+            window.setTimeout(function () {
+              elA.classList.remove("is-invalid-swap");
+              elB.classList.remove("is-invalid-swap");
+              done();
+            }, 120);
           } else {
             done();
           }
-        }, 150);
+        }, 90);
       }
+
+      const VFX = {
+        spawnTile: spawnTileVfx,
+        shake: triggerShake,
+        cascade: showCascadeBadge,
+        payloadFire: triggerPayloadFireFx,
+        firewallMove: triggerFirewallMoveFx,
+        firewallHit: triggerFirewallHitFx,
+        traceRise: triggerTraceRiseFx,
+        getActiveCount: function () { return vfxActiveNodes.length; },
+        getCap: function () { return MAX_VFX_NODES; }
+      };
 
       /* ============================================================
          STAGE 3B — FIREWALL, TURN MACHINE & OUTCOMES
@@ -4604,10 +5602,14 @@
           payload: 0,
           zeroday: 0
         };
+        const prevHp = breachState.fwHp;
+        const prevTrace = breachState.trace;
+        let payloadFiredNow = false;
 
         /* Exploit: 4 damage per tile (x1.25 with Relay Strike), absorbed 1:1 by shield */
         if (raw.exploit > 0) {
           applyDamageToFirewall(raw.exploit * breachState.exploitDamage, false);
+          triggerShake(3);
         }
 
         /* Stealth: -3 trace per tile (-5 with Signal Mask), floor at 0 */
@@ -4640,11 +5642,21 @@
           if (breachState.payloadCharge >= breachState.payloadRequired) {
             applyDamageToFirewall(breachState.payloadDamage, CONFIG.PAYLOAD.piercesShield);
             breachState.payloadCharge = 0;
+            payloadFiredNow = true;
             showToast("PAYLOAD FIRED · -" + breachState.payloadDamage + " HP");
           }
         }
 
         renderBreachHUD();
+        if (breachState.fwHp < prevHp) {
+          triggerFirewallHitFx(prevHp, breachState.fwHp);
+        }
+        if (breachState.trace > prevTrace) {
+          triggerTraceRiseFx();
+        }
+        if (payloadFiredNow) {
+          triggerPayloadFireFx();
+        }
       }
 
       function executeFirewallMove() {
@@ -4680,6 +5692,7 @@
         const move = CONFIG.FIREWALL.moves[moveId];
         if (!move) return;
 
+        const prevTrace = breachState.trace;
         if (moveId === "harden") {
           const shieldAmt = Math.round((move.shield || 12) * breachState.shieldMult);
           breachState.fwShield += shieldAmt;
@@ -4688,6 +5701,10 @@
           breachState.trace += traceAmt;
         }
         renderBreachHUD();
+        triggerFirewallMoveFx(moveId === "traceSpike");
+        if (breachState.trace > prevTrace) {
+          triggerTraceRiseFx();
+        }
       }
 
       function telegraphNextFirewallMove() {
@@ -4862,7 +5879,34 @@
         lastBreachResult = result;
         window.lastBreachResult = result;
         renderResultScreen(result);
-        showScreen("result");
+
+        if (outcome === "WIN") {
+          SFX.win();
+          if (breachBoardEl && breachBoardEl.querySelectorAll) {
+            const tiles = breachBoardEl.querySelectorAll(".breach-tile");
+            tiles.forEach(function (t) {
+              const r = Number(t.getAttribute("data-r"));
+              const c = Number(t.getAttribute("data-c"));
+              const ring = Math.round(Math.hypot(r - 2.5, c - 2.5));
+              if (t.style) t.style.animationDelay = (ring * 12) + "ms";
+              t.classList.add("is-win-clear");
+            });
+          }
+          window.setTimeout(function () {
+            if (screenEls.result) retriggerClass(screenEls.result, "is-fade-in", 250);
+            showScreen("result");
+          }, 220);
+        } else if (outcome === "TRACED") {
+          SFX.traced();
+          if (overlayScanlinesEl) overlayScanlinesEl.classList.add("is-traced");
+          if (breachCrtWrapEl) retriggerClass(breachCrtWrapEl, "is-traced-glitch", 210);
+          window.setTimeout(function () {
+            if (overlayScanlinesEl) overlayScanlinesEl.classList.remove("is-traced");
+            showScreen("result");
+          }, 200);
+        } else {
+          showScreen("result");
+        }
         return result;
       }
 
@@ -4914,10 +5958,27 @@
         }
 
         const result = scoreMatchRuns(board, runs);
+        cascadeCount += 1;
+        if (cascadeCount >= 2) {
+          showCascadeBadge(cascadeCount);
+        }
+
         const matchedKeys = new Set();
         result.cells.forEach(function (cell) {
           matchedKeys.add(cell.r + "," + cell.c);
+          const tileObj = board[cell.r] && board[cell.r][cell.c];
+          if (tileObj) spawnTileVfx(tileObj.type, cell.r, cell.c);
         });
+
+        /* Play SFX for each distinct matched type with cascade pitch multiplier */
+        const matchedTypes = Object.keys(result.rawTypeCounts || {}).filter(function (k) {
+          return result.rawTypeCounts[k] > 0;
+        });
+        if (matchedTypes.length > 0) {
+          matchedTypes.forEach(function (t) { SFX.match(t, cascadeCount); });
+        } else if (result.primaryType) {
+          SFX.match(result.primaryType, cascadeCount);
+        }
 
         totalHookScores.exploit += result.scores.exploit;
         totalHookScores.stealth += result.scores.stealth;
@@ -4973,6 +6034,8 @@
           return false;
         }
 
+        SFX.swap();
+        cascadeCount = 0;
         animateSwapPair(a, b, false, function () {
           renderBoard();
           resolveCascades(function (turnResult) {
@@ -4986,10 +6049,12 @@
         boardInitialized = true;
         selectedCell = null;
         boardBusy = false;
+        cascadeCount = 0;
         totalHookScores = { exploit: 0, stealth: 0, data: 0, payload: 0 };
         totalShardsEarned = 0;
         lastMatchSummary = { type: "NONE", size: 0, shards: 0 };
         breachState = freshBreachState();
+        hpDisplayVal = breachState.fwHp;
         generateBoard();
         renderBreachHUD();
         updateBreachDebugUI();
@@ -5045,12 +6110,14 @@
 
           if (!selectedCell) {
             selectedCell = { r: r, c: c };
+            SFX.tap();
             renderBoard();
             return;
           }
 
           if (selectedCell.r === r && selectedCell.c === c) {
             selectedCell = null;
+            SFX.tap();
             renderBoard();
             return;
           }
@@ -5060,6 +6127,7 @@
             attemptSwap(selectedCell, { r: r, c: c });
           } else {
             selectedCell = { r: r, c: c };
+            SFX.tap();
             renderBoard();
           }
         });
@@ -5642,6 +6710,7 @@
             const p = audioCtx.resume();
             if (p && typeof p.catch === "function") p.catch(function () {});
           }
+          SFX.unlock();
           return audioCtx;
         } catch (_err) {
           return null;
@@ -5839,6 +6908,19 @@
         document.addEventListener("fullscreenchange", function () {
           /* Passive: never force fullscreen back if user leaves it */
         });
+
+        if (hudAudioBtn) {
+          hudAudioBtn.addEventListener("pointerdown", function (e) {
+            if (e && e.stopPropagation) e.stopPropagation();
+          });
+          hudAudioBtn.addEventListener("pointerup", function (e) {
+            if (e && e.stopPropagation) e.stopPropagation();
+          });
+          hudAudioBtn.addEventListener("click", function (e) {
+            if (e && e.stopPropagation) e.stopPropagation();
+            SFX.toggleMute();
+          });
+        }
       }
 
       window.BootGate = {
@@ -5853,6 +6935,8 @@
         exit: handleConfirmExit,
         getContext: function () { return confirmContext; }
       };
+      window.SFX = SFX;
+      window.VFX = VFX;
 
       /* ============================================================
          BOOT
