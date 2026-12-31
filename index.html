@@ -5397,7 +5397,28 @@
        low-powered devices: the existing CRT/reduced-motion/low FX toggles win. */
     :root[data-ux-performance="low"] #hero-virus,:root[data-ux-performance="low"] .breach-crt-frame {filter:none}
 
-  </style>
+    /* Mutation extension: same square phosphor terminal family. */
+    #mutation-panel {flex-shrink:0;margin:4px 12px;border:3px double var(--accent-mid);background:#000;color:var(--accent-text);padding:6px;}
+    #mutation-panel summary {min-height:44px;padding:10px 5px;cursor:pointer;font:13px var(--console-display);color:var(--phosphor);}
+    .mutation-note {font:11px/1.45 var(--font-mono);margin:4px 6px 8px;color:var(--accent-text);}
+    #mutation-cards {display:grid;gap:6px;}
+    .mutation-card {display:grid;grid-template-columns:46px minmax(0,1fr);gap:6px;align-items:center;border:1px solid var(--accent-mid);padding:7px;background:#000;}
+    .mutation-card[data-equipped="true"] {border:2px solid var(--phosphor);}
+    .mutation-card h3 {font:15px var(--console-display);margin:0;color:var(--phosphor);}
+    .mutation-card p {font:11px/1.4 var(--font-mono);margin:4px 0;color:var(--accent-text);}
+    .mutation-glyph {width:42px;height:42px;color:var(--phosphor);}
+    .mutation-card button,#mutation-activate {border:1px solid var(--phosphor);background:#000;color:var(--phosphor);min-height:44px;font:13px var(--console-display);padding:5px 8px;cursor:pointer;}
+    .mutation-card button {grid-column:1/-1;}
+    .mutation-card button:disabled,#mutation-activate:disabled {opacity:.65;cursor:default;}
+    #mutation-hud {display:flex;align-items:center;gap:6px;justify-content:space-between;min-height:28px;border:1px solid var(--accent-mid);background:#000;padding:3px 6px;color:var(--accent-text);font:11px/1.3 var(--font-mono);}
+    #mutation-hud[hidden],#mutation-activate[hidden] {display:none!important}
+    #mutation-hud[data-used="true"] {color:var(--ux-amber)}
+    #mutation-status {min-width:0;overflow-wrap:anywhere}
+    #breach-telegraph {white-space:normal;overflow-wrap:anywhere;}
+    @media(max-width:359px){#breach-telegraph{font-size:12px;letter-spacing:0;}}
+    #mutation-activate {min-width:90px;flex-shrink:0}
+    #mutation-loadout {font:11px/1.45 var(--font-mono);margin:0;}
+    </style>
 </head>
 <body>
   <div id="app">
@@ -5586,6 +5607,7 @@
             </div>
           </div>
           <p class="ux-card-note" id="ux-node-threat"></p><p id="l3-node-dossier" class="l3-dossier" hidden></p>
+          <p id="mutation-loadout" class="mastery-box" hidden></p>
           <div id="mastery-node" class="mastery-box" hidden><b id="mastery-goal"></b><span id="mastery-node-record"></span></div>
           <div class="node-card-actions">
             <button type="button" class="term-btn term-btn--primary" id="node-breach-btn">INITIATE BREACH</button>
@@ -5634,6 +5656,7 @@
 
           <div id="breach-telegraph" aria-live="polite">NEXT: SCAN</div><div id="l3-modifier-status" aria-live="polite" hidden></div>
           <div class="ux-breach-tools"><span id="ux-turn-count">TURN 01</span><button id="ux-breach-hint" type="button">HINT</button><button id="ux-breach-help" type="button" aria-expanded="false">TILE GUIDE</button></div>
+          <div id="mutation-hud" hidden><span id="mutation-status" aria-live="polite"></span><button id="mutation-activate" type="button" hidden>ACTIVATE</button></div>
           <div id="ux-breach-guide" hidden><b>LINK THREE</b> · Swap adjacent tiles to create a line of 3+. <div class="ux-tile-key"><span style="--key:#ff3b3b">EXPLOIT · DAMAGE</span><span style="--key:#3b7bff">STEALTH · LOWER TRACE</span><span style="--key:#35d94a">DATA · REWARD</span><span style="--key:#ff8a1f">PAYLOAD · AUTO CHARGE</span><span style="--key:#ff3bd4">ZERO-DAY · WILD / CANCEL</span><span style="--key:#ffd24a" id="ux-gold-key" hidden>GOLD · WILD</span></div><span>Match 4+ to collect shards. Invalid swaps cost no turn.</span></div>
 
           <div class="breach-crt-wrap">
@@ -5807,6 +5830,12 @@
           </div>
           <button type="button" class="skills-spend-btn" id="skills-spend-btn">SPEND</button>
         </section>
+
+        <details id="mutation-panel" class="mutation-panel">
+          <summary id="mutation-summary">MUTATION SLOT // LOCKED</summary>
+          <p class="mutation-note" id="mutation-note"></p>
+          <div id="mutation-cards"></div>
+        </details>
 
         <footer class="skills-footer">
           <div class="skills-ngx-row" id="skills-ngx-row"></div>
@@ -6322,6 +6351,15 @@
           }
         },
 
+        MUTATIONS: [
+          {id:"ghost_buffer",branch:"stealth",master:"phantom",name:"Ghost Buffer",code:"GB",cost:3,manual:true,desc:"Once per breach, reduce trace or decay by 18. Requires at least 10 pressure.",glyph:"M-76 -18v-18h18 M58 -36h18v18 M-76 18v18h18 M58 36h18V18"},
+          {id:"null_signal",branch:"stealth",master:"phantom",name:"Null Signal",code:"NS",cost:3,manual:true,desc:"Once per breach, cancel the next uncancelled firewall move or duel swap. Does not stack with a delayed or cancelled move.",glyph:"M-88 0h24 M64 0h24 M0 -88v24 M0 64v24 M-12 -76h24 M-12 76h24"},
+          {id:"chain_relay",branch:"mesh",master:"swarm",name:"Chain Relay",code:"CR",cost:3,manual:false,desc:"First player cascade (chain ×2 or more) adds 3 payload charge. Can trigger a payload immediately.",glyph:"M-84 -44h12v12h-12z M72 -44h12v12H72z M-84 32h12v12h-12z M72 32h12v12H72z M-66 -36h12 M54 -36h12 M-66 38h12 M54 38h12"},
+          {id:"overclock",branch:"mesh",master:"swarm",name:"Overclock",code:"OC",cost:3,manual:true,desc:"Once per breach, add up to 3 payload charge, stopping one short of firing. Plan the finishing match.",glyph:"M-82 -40h20l-14 22h16l-18 26 M82 40H62l14 -22H60l18 -26"},
+          {id:"phase_anchor",branch:"fortress",master:"citadel",name:"Phase Anchor",code:"PA",cost:3,manual:true,desc:"Once per breach, release one quarantine marker (then matrix), or remove up to 12 shield if no markers remain. Does not count toward match-cleared mastery.",glyph:"M-86 -62h20v5h-15v15h-5z M86 -62H66v5h15v15h5z M-86 62h20v-5h-15V42h-5z M86 62H66v-5h15V42h5z"},
+          {id:"last_stand",branch:"fortress",master:"citadel",name:"Last Stand",code:"LS",cost:3,manual:false,desc:"Once per breach, survive a lethal trace or decay check at 80% capacity. Does not prevent the next lethal check.",glyph:"M-85 -75h170v12 M85 75H-85V63 M-85 -55v110 M85 -55v110"}
+        ],
+
         REWARDS: {
           dataByLayer: { 1: 20, 2: 28, 3: 36, 4: 44, 5: 52 },
           exitDataMultiplier: 2,
@@ -6583,6 +6621,7 @@
             fortress: [0, 0, 0, 0]
           },
           master: null,
+          mutations:{owned:[],active:null},
           snippets: [],
           records: {},
           audio: true,
@@ -6732,6 +6771,11 @@
 
         const validMasters = new Set(["phantom", "swarm", "citadel", "stealth", "mesh", "fortress"]);
         base.master = typeof raw.master === "string" && validMasters.has(raw.master) ? raw.master : null;
+
+        const mutationOwned=Array.isArray(raw.mutations?.owned)?raw.mutations.owned:[];
+        base.mutations.owned=CONFIG.MUTATIONS.filter(d=>mutationOwned.includes(d.id)&&base.skills[d.branch][3]===1&&isLayerUnlocked("03",base)).map(d=>d.id);
+        const activeMutation=CONFIG.MUTATIONS.find(d=>d.id===raw.mutations?.active&&base.mutations.owned.includes(d.id)&&normalizeMasterId(base.master)===d.master);
+        base.mutations.active=activeMutation?.id||null;
 
         base.snippets = Array.isArray(raw.snippets)
           ? raw.snippets.filter(function (id) { return typeof id === "string"; })
@@ -8007,6 +8051,8 @@
         uxEl("ux-node-device").innerHTML=uxNodeGraphic(node);
         uxEl("ux-node-status").textContent=(alreadyCaptured?"REPLAY // ":"FIRST CLEAR // ")+(node.exit?"EXIT GATE":node.duel?"DUEL":"STANDARD LINK");
         uxEl("ux-node-threat").textContent=uxMoveText(firstMoveId,node.duel)+(node.exit?" · Capturing this gate completes the layer.":"");
+        const mut=equippedMutation(currentState),loadout=uxEl("mutation-loadout");
+        loadout.hidden=!mut;loadout.textContent=mut?"MUTATION // "+mut.name.toUpperCase()+" · "+mut.desc:"";
         const dossier=uxEl("l3-node-dossier");dossier.hidden=!node.dossier;dossier.textContent=node.dossier||"";
         if(node.boss)uxEl("ux-node-status").textContent=(alreadyCaptured?"REPLAY // ":"FIRST CLEAR // ")+"THREE-PHASE SENTINEL";
         nodeBreachBtn.textContent=alreadyCaptured?"REPLAY BREACH":"INITIATE BREACH";
@@ -9821,6 +9867,42 @@
         };
       }
 
+      function equippedMutation(state=currentState){
+        return CONFIG.MUTATIONS.find(d=>d.id===state.mutations?.active&&state.mutations.owned.includes(d.id)&&state.skills?.[d.branch]?.[3]===1&&normalizeMasterId(state.master)===d.master&&isLayerUnlocked("03",state))||null;
+      }
+      function mutationGlyph(d){
+        return '<svg class="mutation-glyph" viewBox="-100 -100 200 200" aria-hidden="true"><path d="'+d.glyph+'" fill="none" stroke="currentColor" stroke-width="6"/><path d="M-23 0L0 -23 23 0 0 23Z" fill="none" stroke="currentColor" stroke-width="6"/></svg>';
+      }
+      function renderMutationPanel(branch){
+        const defs=CONFIG.MUTATIONS.filter(d=>d.branch===branch),owned=currentState.mutations.owned;
+        const available=isLayerUnlocked("03",currentState),masterOwned=currentState.skills[branch][3]===1;
+        uxEl("mutation-summary").textContent="MUTATION SLOT // "+(available?defs.filter(d=>owned.includes(d.id)).length+"/2":"L03 LOCKED");
+        uxEl("mutation-note").textContent=!available?"Reach Layer 03 to unlock mutations.":!masterOwned?"Unlock this branch's master first.":"Equip one mutation alongside its master. Each activates once per breach. Respec refunds its full SP cost.";
+        const cards=uxEl("mutation-cards");cards.replaceChildren();
+        for(const d of defs){
+          const bought=owned.includes(d.id),active=equippedMutation()?.id===d.id,card=document.createElement("article");
+          card.className="mutation-card";card.dataset.mutation=d.id;card.dataset.equipped=String(active);
+          card.innerHTML=mutationGlyph(d)+'<div><h3>'+d.name.toUpperCase()+'</h3><p>'+d.desc+'</p><p>'+(d.manual?"MANUAL":"AUTOMATIC")+' · '+(active?"EQUIPPED":bought?"OWNED":d.cost+" SP")+'</p></div>';
+          const btn=document.createElement("button");btn.type="button";
+          btn.textContent=active?"UNEQUIP":bought?(normalizeMasterId(currentState.master)===d.master?"EQUIP":"EQUIP + MASTER"):!available?"L03 LOCKED":!masterOwned?"MASTER REQUIRED":currentState.sp<d.cost?"NEED "+(d.cost-currentState.sp)+" SP":"UNLOCK · "+d.cost+" SP";
+          btn.disabled=!available||!masterOwned||(!bought&&currentState.sp<d.cost);
+          btn.dataset.mutationAction=d.id;
+          card.append(btn);cards.append(card);
+        }
+      }
+      function mutateLoadout(id){
+        const d=CONFIG.MUTATIONS.find(m=>m.id===id);
+        if(!d||activePanel!=="skills"||!isLayerUnlocked("03",currentState)||currentState.skills[d.branch][3]!==1)return false;
+        const m=currentState.mutations;
+        if(!m.owned.includes(id)){
+          if(currentState.sp<d.cost)return false;
+          currentState.sp-=d.cost;m.owned.push(id);
+          save(currentState);uxEl("mutation-cards").querySelector('[data-mutation-action="'+id+'"]')?.focus({preventScroll:true});showToast(d.name.toUpperCase()+" UNLOCKED");return true;
+        }
+        if(m.active===id)m.active=null;
+        else{currentState.master=d.master;m.active=id;}
+        save(currentState);uxEl("mutation-cards").querySelector('[data-mutation-action="'+id+'"]')?.focus({preventScroll:true});showToast(m.active===id?d.name.toUpperCase()+" EQUIPPED":"MUTATION UNEQUIPPED");return true;
+      }
       function computeSkillMods(state, layerId) {
         const s = state || currentState;
         const st = (s.skills && s.skills.stealth) || [0, 0, 0, 0];
@@ -10212,6 +10294,16 @@
         heroVirus.setAttribute("data-stealth", String(inv.stealth));
         heroVirus.setAttribute("data-mesh", String(inv.mesh));
         heroVirus.setAttribute("data-fortress", String(inv.fortress));
+        const mutation=equippedMutation(s),previous=heroVirus.querySelector(".hero-mutation-glyph");
+        if(previous?.dataset.id!==mutation?.id||(!mutation&&previous)){
+          previous?.remove();
+          if(mutation){
+            const el=document.createElementNS("http://www.w3.org/2000/svg","g");el.setAttribute("class","hero-mutation-glyph");el.dataset.id=mutation.id;
+            el.setAttribute("transform","translate(100 100)");el.setAttribute("aria-hidden","true");
+            el.innerHTML='<path d="'+mutation.glyph+'" fill="none" stroke="'+p.bright+'" stroke-width="2" shape-rendering="crispEdges"/>';
+            heroVirus.append(el);
+          }
+        }
       }
 
       const customisePanelEl = document.getElementById("panel-customise");
@@ -10674,6 +10766,8 @@
           nodeId: node.id,
           layerId: layerCfg.id,
           modifier:l3InitModifier(node),
+          mutation:equippedMutation()?.id||null,
+          mutationUsed:false,
           isDuel: isDuel,
           decay: 0,
           decayTier: 0,
@@ -10805,7 +10899,7 @@
             }
           }
         }
-        renderPayloadPips();uxSetDanger();l3RenderStatus();
+        renderPayloadPips();uxSetDanger();l3RenderStatus();renderMutationHUD();
         if(!powerupTelegraphText && breachTelegraphEl && !breachTelegraphEl.classList.contains("is-cancelled")){
           const raw=breachState.telegraphedMove;
           const move=CONFIG.FIREWALL.moves[breachState.citadelNoHarden&&raw==="harden"?"scan":raw];
@@ -10827,6 +10921,62 @@
         }
       }
 
+      // Mutations affect only local fictional board state. One use per breach,
+      // recorded in the existing stable-turn checkpoint.
+      function breachMutation(){return CONFIG.MUTATIONS.find(d=>d.id===breachState?.mutation)||null;}
+      function mutationPressure(){return breachState.isDuel?breachState.decay:breachState.trace;}
+      function mutationCapacity(){return breachState.isDuel?CONFIG.DUEL.decayMax:breachState.traceCapacity;}
+      function mutationSetPressure(value){
+        if(breachState.isDuel)setDuelDecay(value);
+        else breachState.trace=Math.max(0,Math.round(value));
+      }
+      function mutationBlocked(d){
+        if(!d||breachState.ended||breachState.mutationUsed)return "SPENT";
+        if(boardBusy)return "RESOLVING";
+        if(d.id==="ghost_buffer"&&mutationPressure()<10)return "NEED 10 PRESSURE";
+        if(d.id==="null_signal"&&(breachState.firewallSwapCancelled||breachState.telegraphCancelled||breachState.phantomCancelFirst||breachState.firstMoveDelayTurns>0))return "MOVE ALREADY PROTECTED";
+        if(d.id==="overclock"&&breachState.payloadCharge>=breachState.payloadRequired-1)return "PAYLOAD PRIMED";
+        if(d.id==="phase_anchor"&&!breachState.modifier?.quarantine?.length&&!breachState.modifier?.matrix?.length&&breachState.fwShield<=0)return "NO DEFENCE TO RELEASE";
+        return "";
+      }
+      function renderMutationHUD(){
+        const d=breachMutation(),row=uxEl("mutation-hud"),btn=uxEl("mutation-activate");
+        row.hidden=!d;if(!d)return;
+        const blocked=mutationBlocked(d);
+        row.dataset.used=String(breachState.mutationUsed);
+        const status=uxEl("mutation-status"),label=d.name.toUpperCase()+" // "+(breachState.mutationUsed?"SPENT":d.manual?(blocked||"READY"):d.id==="chain_relay"?"AUTO · CHAIN ×2":"AUTO · LETHAL CHECK");
+        if(status.textContent!==label)status.textContent=label;
+        btn.hidden=!d.manual;btn.disabled=Boolean(blocked);btn.title=d.desc;
+      }
+      function useMutation(){
+        const d=breachMutation();
+        if(!d?.manual||activeScreen!=="breach"||activePanel||mutationBlocked(d))return false;
+        breachState.mutationUsed=true;
+        let detail="";
+        if(d.id==="ghost_buffer"){
+          const before=mutationPressure();mutationSetPressure(before-18);detail="PRESSURE −"+(before-mutationPressure());
+        }else if(d.id==="null_signal"){
+          breachState.telegraphCancelled=true;
+          if(breachState.isDuel)breachState.firewallSwapCancelled=true;
+          detail="NEXT MOVE CANCELLED";
+        }else if(d.id==="overclock"){
+          const before=breachState.payloadCharge;breachState.payloadCharge=Math.min(breachState.payloadRequired-1,before+3);detail="CHARGE +"+(breachState.payloadCharge-before);
+        }else if(d.id==="phase_anchor"){
+          const m=breachState.modifier;
+          if(m?.quarantine?.length){m.quarantine.shift();detail="QUARANTINE RELEASED";}
+          else if(m?.matrix?.length){m.matrix.shift();detail="MATRIX RELEASED";}
+          else{const before=breachState.fwShield;breachState.fwShield=Math.max(0,before-12);detail="SHIELD −"+(before-breachState.fwShield);}
+          // Manual marker removal is not a match and never earns mastery credit.
+        }
+        selectedCell=null;uxClearHint();renderBoard();renderBreachHUD();
+        uxLog(d.name.toUpperCase()+" · "+detail);showToast(d.name.toUpperCase()+" · "+detail);SFX.tap();
+        uxStoreCheckpoint();uxResetHint();return true;
+      }
+      function mutationPreventLoss(){
+        if(breachState?.mutation!=="last_stand"||breachState.mutationUsed||mutationPressure()<mutationCapacity())return false;
+        breachState.mutationUsed=true;mutationSetPressure(Math.floor(mutationCapacity()*.8));
+        renderBreachHUD();uxLog("LAST STAND · LETHAL PRESSURE AVERTED");showToast("LAST STAND · LINK SURVIVES");return true;
+      }
       function applyWaveEffects(wave) {
         if (!breachState || !wave) return;
         const raw = wave.rawTypeCounts || {
@@ -10883,8 +11033,10 @@
         }
 
         /* Payload: +1 charge per tile; auto-fires at required charge (9 or 7 with Parallel Load) */
-        if (raw.payload > 0) {
-          breachState.payloadCharge += raw.payload * CONFIG.TILES.payload.charge;
+        const relay=breachState.mutation==="chain_relay"&&!breachState.mutationUsed&&cascadeCount>=2;
+        if(relay){breachState.mutationUsed=true;showToast("CHAIN RELAY · +3 CHARGE");uxLog("CHAIN RELAY · +3 PAYLOAD CHARGE");}
+        if (raw.payload > 0 || relay) {
+          breachState.payloadCharge += raw.payload * CONFIG.TILES.payload.charge+(relay?3:0);
           if (breachState.payloadCharge >= breachState.payloadRequired) {
             applyDamageToFirewall(breachState.payloadDamage, CONFIG.PAYLOAD.piercesShield);
             breachState.payloadCharge = 0;
@@ -11264,7 +11416,7 @@
         }
         const fwRuns = findFirewallMatches(board);
         if (fwRuns.length === 0) {
-          if (breachState.decay >= CONFIG.DUEL.decayMax) {
+          if (breachState.decay >= CONFIG.DUEL.decayMax && !mutationPreventLoss()) {
             endBreach("TRACED");
             if (typeof onComplete === "function") onComplete("TRACED");
             return;
@@ -11382,7 +11534,7 @@
         executeFirewallMove();
 
         /* 5. Trace check: trace >= capacity -> TRACED */
-        if (breachState.trace >= breachState.traceCapacity) {
+        if (breachState.trace >= breachState.traceCapacity && !mutationPreventLoss()) {
           endBreach("TRACED");
           if (typeof onComplete === "function") onComplete("TRACED");
           return;
@@ -11972,7 +12124,7 @@
         if(!l3SwapAllowed(a,b)){
           selectedCell=null;renderBoard();uxLog("QUARANTINED · MATCH BESIDE THE MARKED CELL. NO TURN LOST.");uxResetHint();return false;
         }
-        uxClearHint();boardBusy = true;
+        uxClearHint();boardBusy = true;renderMutationHUD();
         selectedCell = null;
         const activeSession = breachSessionId;
 
@@ -11989,7 +12141,7 @@
           animateSwapPair(a, b, true, function () {
             if (activeSession !== breachSessionId) return;
             renderBoard();
-            boardBusy = false;
+            boardBusy = false;renderMutationHUD();
             uxLog("NO LINK · SWAP REVERTED, NO TURN LOST.");uxResetHint();
             if (typeof onComplete === "function") onComplete(false);
           });
@@ -12558,6 +12710,7 @@
         }
 
         updateSkillDetail();
+        renderMutationPanel(branch);
         renderSkillsNgxRow();
       }
 
@@ -12636,6 +12789,7 @@
             }
           }
         });
+        for(const d of CONFIG.MUTATIONS)if(s.mutations?.owned?.includes(d.id))spent+=d.cost;
         return spent;
       }
 
@@ -12655,6 +12809,7 @@
           fortress: [0, 0, 0, 0]
         };
         currentState.master = null;
+        currentState.mutations={owned:[],active:null};
         save(currentState);
         updateHeroVirusVisuals();
         SFX.win();
@@ -12665,6 +12820,7 @@
       }
 
       function initSkillsPanel() {
+        uxEl("mutation-cards").addEventListener("click",e=>{const b=e.target.closest("[data-mutation-action]");if(b&&!b.disabled)mutateLoadout(b.dataset.mutationAction);});
         if (skillsResetBtn) {
           skillsResetBtn.addEventListener("click", function () {
             const spent = calcSpentSkillPoints(currentState);
@@ -13929,7 +14085,7 @@
         if(typeof d.close==="function"&&d.open)d.close();else d.removeAttribute("open");
       }
       function uxProfileKey() {
-        return JSON.stringify({data:currentState.data,sp:currentState.sp,shards:currentState.shards,layer:currentState.layer,nodes:currentState.nodes,layers:currentState.layers,skills:currentState.skills,master:currentState.master,snippets:currentState.snippets,records:currentState.records||{},ngx:ngxActive()});
+        return JSON.stringify({data:currentState.data,sp:currentState.sp,shards:currentState.shards,layer:currentState.layer,nodes:currentState.nodes,layers:currentState.layers,skills:currentState.skills,master:currentState.master,snippets:currentState.snippets,records:currentState.records||{},ngx:ngxActive(),mutations:currentState.mutations});
       }
       // A checkpoint is session-local, never a reward settlement. Write only after
       // a stable turn; clear BEFORE banking completion, and validate profile hash
@@ -13940,6 +14096,10 @@
           if(!cp||cp.v!==1||!cp.breach||cp.breach.ended)return null;
           if(cp.profile!==uxProfileKey()){
             const key=JSON.parse(uxProfileKey()),old=JSON.parse(cp.profile);
+            if(!Object.prototype.hasOwnProperty.call(old,"mutations")){
+              if(key.mutations.owned.length||key.mutations.active)return null;
+              delete key.mutations;
+            }
             if(!Object.prototype.hasOwnProperty.call(old,"records")){
               if(Object.keys(key.records).length)return null;
               delete key.records;
@@ -13950,6 +14110,10 @@
             }
             if(cp.profile!==JSON.stringify(key))return null;
           }
+          const mutation=equippedMutation()?.id||null;
+          if((cp.breach.mutation??null)!==mutation)return null;
+          if(cp.breach.mutationUsed!==undefined&&typeof cp.breach.mutationUsed!=="boolean")return null;
+          if(mutation&&typeof cp.breach.mutationUsed!=="boolean")return null;
           const n=getNodeById(cp.breach.nodeId);
           if(!n||n.layerId!==cp.breach.layerId||getLayerStateMap(n.layerId,currentState)[n.id]==="locked")return null;
           if(!Array.isArray(cp.grid)||cp.grid.length!==BOARD_SIZE||cp.grid.some(row=>!Array.isArray(row)||row.length!==BOARD_SIZE||row.some(type=>!Object.prototype.hasOwnProperty.call(CONFIG.TILES,type))))return null;
@@ -13969,6 +14133,7 @@
       function uxClearCheckpoint() { try{sessionStorage.removeItem(UX_CHECKPOINT_KEY);}catch(_err){} }
       function uxStoreCheckpoint() {
         if(!breachState||breachState.ended||boardBusy||!Array.isArray(board)||board.some(row=>row.some(t=>!t)))return;
+        renderMutationHUD();
         try {
           sessionStorage.setItem(UX_CHECKPOINT_KEY,JSON.stringify({v:1,profile:uxProfileKey(),breach:breachState,grid:board.map(row=>row.map(t=>t.type)),scores:totalHookScores,match:lastMatchSummary,shards:totalShardsEarned}));
         }catch(_err){}
@@ -14108,6 +14273,7 @@
         uxEl("ux-map-replay").addEventListener("click",()=>{if(uxCapturedNode&&getLayerStateMap(uxCapturedNode.layerId,currentState)[uxCapturedNode.id]==="captured"){hideCapturedCard();openNodeScreen(uxCapturedNode.id);}});
         uxEl("ux-breach-help").addEventListener("click",()=>{uxGuideOpen=!uxGuideOpen;uxEl("ux-breach-guide").hidden=!uxGuideOpen;uxEl("ux-breach-help").setAttribute("aria-expanded",String(uxGuideOpen));});
         uxEl("ux-breach-hint").addEventListener("click",uxShowHint);
+        uxEl("mutation-activate").addEventListener("click",useMutation);
         uxEl("ux-result-retry").addEventListener("click",()=>{if(!lastBreachResult)return;openNodeScreen(lastBreachResult.nodeId);});
         uxEl("vault-records-shortcut").addEventListener("click",()=>{const wasRecords=activeVaultTab==="Records";activeVaultTab=wasRecords?"UI":"Records";recordLayerFilter=highestUnlockedLayer(currentState);uxVaultQuery="";uxEl("ux-vault-search").value="";uxVaultUnlockedOnly=false;uxEl("ux-vault-filter").setAttribute("aria-pressed","false");renderVaultPanel();});
         uxEl("record-result-open").addEventListener("click",()=>{activeVaultTab="Records";recordLayerFilter=lastBreachResult?.layerId||"ALL";uxVaultQuery="";uxEl("ux-vault-search").value="";uxVaultUnlockedOnly=false;uxEl("ux-vault-filter").textContent="ALL";uxEl("ux-vault-filter").setAttribute("aria-pressed","false");showPanel("vault");});

@@ -36,7 +36,7 @@ with sync_playwright() as p:
     click("#ux-meshnet-command");screen("meshnet")
     start_node("c1")
     # Simulate an in-progress checkpoint made by preview v1, before records/metrics.
-    legacy_cp=page.evaluate("""()=>{const cp=JSON.parse(sessionStorage.getItem('codered_breach_checkpoint_v1')),old=JSON.parse(cp.profile);delete old.records;delete cp.breach.metrics;cp.profile=JSON.stringify(old);return JSON.stringify(cp)}""")
+    legacy_cp=page.evaluate("""()=>{const cp=JSON.parse(sessionStorage.getItem('codered_breach_checkpoint_v1')),old=JSON.parse(cp.profile);delete old.records;delete old.mutations;delete cp.breach.metrics;delete cp.breach.mutation;delete cp.breach.mutationUsed;cp.profile=JSON.stringify(old);return JSON.stringify(cp)}""")
     page.add_init_script("if(!sessionStorage.getItem('qa_legacy_cp_injected')){sessionStorage.setItem('codered_breach_checkpoint_v1',"+json.dumps(legacy_cp)+");sessionStorage.setItem('qa_legacy_cp_injected','1')}")
     page.reload();click("#boot-gate");page.wait_for_timeout(2900);screen("hero")
     click("#ux-resume-command");screen("breach")
