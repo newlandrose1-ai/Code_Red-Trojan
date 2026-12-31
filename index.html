@@ -5142,6 +5142,16 @@
     .l3-archive-fragment { margin:10px 0 0;padding:10px;background:#061114;border-left:2px solid #79c9bd;color:#b0e8df;font-size:12px;line-height:1.55;text-transform:none; }
     #l3-modifier-status { border:1px solid #568f89;background:#061314;color:#b0e8df;font-size:10px;line-height:1.4;padding:6px 8px;letter-spacing:.02em;text-align:left; }
     #l3-modifier-status[data-phase="3"] { border-color:var(--ux-danger); }
+    .mastery-box { display:grid;gap:5px;background:#061315;border:1px solid #568f89;padding:9px;color:#b0e8df;font:11px/1.4 var(--font-mono);text-align:left;letter-spacing:.01em;text-transform:none; }
+    .mastery-box b { color:var(--ux-amber);font-size:11px; }
+    .mastery-record-card { display:grid;gap:7px;border:1px solid var(--accent-mid);padding:11px;background:#061114; }
+    .mastery-record-card h3 { font-size:12px;letter-spacing:.04em;color:var(--accent-bright);margin:0; }
+    .mastery-record-meta { color:var(--ux-amber);font:10px/1.4 var(--font-mono); }
+    .mastery-record-stats { color:var(--accent-text);font:11px/1.6 var(--font-mono); }
+    .mastery-node-badge { position:absolute;left:3px;top:1px;color:var(--ux-amber);z-index:2;font-size:10px;font-weight:bold;pointer-events:none; }
+    .mastery-record-filter { display:flex;gap:6px;flex-wrap:wrap;padding:3px 0; }
+    .mastery-record-filter button { min-height:38px;flex:1;border:1px solid var(--accent-mid);background:#07110c;color:var(--accent-bright);font:600 10px var(--font-mono); }
+    .mastery-record-filter button[aria-pressed="true"] { background:var(--accent);color:#06110b; }
     .breach-tile[data-l3-matrix="true"] { box-shadow:inset 0 0 0 2px #ffce78,0 0 4px #a96936; }
     .breach-tile[data-l3-quarantine="true"] { outline:2px dashed #e9f0f7;outline-offset:-2px;background-image:repeating-linear-gradient(135deg,transparent 0 6px,rgba(230,240,250,.12) 6px 8px); }
     .l3-cell-badge { position:absolute;right:1px;bottom:0;z-index:5;background:#0b1519;color:#fff3d4;padding:1px 3px;font:bold 9px/1.1 var(--font-mono);pointer-events:none; }
@@ -5362,6 +5372,7 @@
             </div>
           </div>
           <p class="ux-card-note" id="ux-node-threat"></p><p id="l3-node-dossier" class="l3-dossier" hidden></p>
+          <div id="mastery-node" class="mastery-box" hidden><b id="mastery-goal"></b><span id="mastery-node-record"></span></div>
           <div class="node-card-actions">
             <button type="button" class="term-btn term-btn--primary" id="node-breach-btn">INITIATE BREACH</button>
           </div>
@@ -5529,6 +5540,7 @@
           <div class="result-card-convert" id="res-convert"></div>
           <div class="result-card-note" id="res-note"></div>
           <p class="ux-card-note" id="ux-result-route"></p>
+          <div class="mastery-box" id="record-result" hidden><b id="record-result-title"></b><span id="record-result-detail"></span></div>
           <div class="ux-result-actions">
             <button type="button" class="ux-primary" id="result-return-btn">CONTINUE TO MESHNET</button>
             <button type="button" id="ux-result-retry">RETRY NODE</button>
@@ -5536,6 +5548,7 @@
             <button type="button" id="l3-result-next" class="ux-primary" hidden>ENTER NEXT LAYER</button>
             <button type="button" id="l3-result-archive" hidden>VIEW RECOVERED ARCHIVE</button>
             <button type="button" id="l3-result-evolution" hidden>PREVIEW PRISM EVOLUTION</button>
+            <button type="button" id="record-result-open" hidden>VIEW PERSONAL RECORDS</button>
           </div>
         </div>
       </section>
@@ -5600,8 +5613,9 @@
         <header class="vault-header">
           <div class="vault-header-left">
             <h2 class="vault-title">VAULT</h2>
-            <div class="vault-count-line">UNLOCKED: <span class="vault-count-val" id="vault-count-val">0/18</span></div>
+            <div class="vault-count-line"><span id="vault-count-label">UNLOCKED:</span> <span class="vault-count-val" id="vault-count-val">0/26</span></div>
           </div>
+          <button id="vault-records-shortcut" class="ux-settings-link" type="button">RECORDS</button>
         </header>
 
         <nav class="vault-tabs" id="vault-tabs" aria-label="Vault categories"></nav>
@@ -6057,14 +6071,14 @@
             edges:[["c1","c2"],["c1","c3"],["c2","c4"],["c2","c5"],["c3","c4"],["c3","c5"],
               ["c4","c6"],["c4","c7"],["c5","c6"],["c5","c7"],["c6","c8"],["c7","c8"]],
             nodes:[
-              {id:"c1",layerId:"03",index:1,name:"Reception Terminal",exit:false,duel:false,x:108,y:582,hp:130,shieldCap:20,queue:["scan","scan","harden"],dossier:"The lobby is deserted. A welcome message addresses a visitor who has not yet arrived.",archive:"WELCOME // Visitor 00. Access requested before arrival. The directory has been waiting."},
-              {id:"c2",layerId:"03",index:2,name:"Access Controller",exit:false,duel:false,x:288,y:302,hp:135,shieldCap:24,queue:["scan","harden","scan"],matrix:["2,2","3,3"],dossier:"A Warden defends the board with a shield matrix. Match beside the marked cells to weaken it.",archive:"ACCESS LOG // The visitor signature was entered by an administrator. Approval date: redacted."},
-              {id:"c3",layerId:"03",index:3,name:"Mail Archive",exit:false,duel:false,x:288,y:818,hp:130,shieldCap:24,queue:["scan","traceSpike","scan"],quarantine:["2,2","3,3"],dossier:"A quarantined archive: marked cells cannot be swapped, but adjacent matches release them.",archive:"INTERNAL MAIL // Do not send another query. The test subject has already answered."},
-              {id:"c4",layerId:"03",index:4,name:"Accounting Server",exit:false,duel:false,x:468,y:280,hp:145,shieldCap:30,queue:["harden","scan","scan"],matrix:["1,2","4,3"],dossier:"The ledger holds an unexplained recurring expense: SITE 7. Warden encounter.",archive:"LEDGER // Allocation: SITE 7. Status: active. No corresponding physical asset exists."},
-              {id:"c5",layerId:"03",index:5,name:"Records Vault",exit:false,duel:false,x:468,y:829,hp:140,shieldCap:24,queue:["scan","traceSpike","harden"],quarantine:["1,2","2,3","4,3"],dossier:"Three isolated cells preserve a sealed record. Clear the marked region.",archive:"RECORD 003 // The containment incident is not scheduled to occur for another eleven minutes."},
-              {id:"c6",layerId:"03",index:6,name:"Security Console",exit:false,duel:true,x:648,y:325,hp:155,shieldCap:30,queue:["scan","harden"],matrix:["2,1","3,4"],dossier:"A Warden duel. The opposing firewall swaps tiles while its matrix absorbs incoming damage.",archive:"SECURITY // All perimeter alarms suppressed by override. Authorized by: [unreadable]."},
-              {id:"c7",layerId:"03",index:7,name:"Backup Array",exit:false,duel:false,x:648,y:806,hp:150,shieldCap:30,queue:["harden","scan","traceSpike"],matrix:["2,4"],quarantine:["2,1","3,3"],dossier:"Both protections are active. Choose matches that release cells and strip the matrix.",archive:"BACKUP // Snapshot diff: the subject appeared in the archive before its original file was created."},
-              {id:"c8",layerId:"03",index:8,name:"Mainframe Sentinel",exit:true,duel:true,boss:true,x:810,y:538,hp:210,shieldCap:30,queue:["scan","harden"],matrix:["2,2","3,3"],dossier:"Three phases: Warden, Quarantine, Sentinel. Damage stops at each phase gate until the opponent's next turn. Recover the PRISM evolution.",archive:"SENTINEL // You were never outside the network. Someone opened the door. NEXT: RESEARCH FACILITY."}
+              {id:"c1",layerId:"03",mastery:{kind:"turns",target:12,label:"Clear in 12 turns or fewer",bonus:12},index:1,name:"Reception Terminal",exit:false,duel:false,x:108,y:582,hp:130,shieldCap:20,queue:["scan","scan","harden"],dossier:"The lobby is deserted. A welcome message addresses a visitor who has not yet arrived.",archive:"WELCOME // Visitor 00. Access requested before arrival. The directory has been waiting."},
+              {id:"c2",layerId:"03",mastery:{kind:"markers",target:2,label:"Clear both matrix markers and win",bonus:12},index:2,name:"Access Controller",exit:false,duel:false,x:288,y:302,hp:135,shieldCap:24,queue:["scan","harden","scan"],matrix:["2,2","3,3"],dossier:"A Warden defends the board with a shield matrix. Match beside the marked cells to weaken it.",archive:"ACCESS LOG // The visitor signature was entered by an administrator. Approval date: redacted."},
+              {id:"c3",layerId:"03",mastery:{kind:"markers",target:2,label:"Release both quarantine markers and win",bonus:12},index:3,name:"Mail Archive",exit:false,duel:false,x:288,y:818,hp:130,shieldCap:24,queue:["scan","traceSpike","scan"],quarantine:["2,2","3,3"],dossier:"A quarantined archive: marked cells cannot be swapped, but adjacent matches release them.",archive:"INTERNAL MAIL // Do not send another query. The test subject has already answered."},
+              {id:"c4",layerId:"03",mastery:{kind:"pressure",target:30,label:"Clear with 30% trace or less",bonus:12},index:4,name:"Accounting Server",exit:false,duel:false,x:468,y:280,hp:145,shieldCap:30,queue:["harden","scan","scan"],matrix:["1,2","4,3"],dossier:"The ledger holds an unexplained recurring expense: SITE 7. Warden encounter.",archive:"LEDGER // Allocation: SITE 7. Status: active. No corresponding physical asset exists."},
+              {id:"c5",layerId:"03",mastery:{kind:"shards",target:2,label:"Earn at least 2 shards in one clear",bonus:12},index:5,name:"Records Vault",exit:false,duel:false,x:468,y:829,hp:140,shieldCap:24,queue:["scan","traceSpike","harden"],quarantine:["1,2","2,3","4,3"],dossier:"Three isolated cells preserve a sealed record. Clear the marked region.",archive:"RECORD 003 // The containment incident is not scheduled to occur for another eleven minutes."},
+              {id:"c6",layerId:"03",mastery:{kind:"pressure",target:40,label:"Clear with 40% decay or less",bonus:12},index:6,name:"Security Console",exit:false,duel:true,x:648,y:325,hp:155,shieldCap:30,queue:["scan","harden"],matrix:["2,1","3,4"],dossier:"A Warden duel. The opposing firewall swaps tiles while its matrix absorbs incoming damage.",archive:"SECURITY // All perimeter alarms suppressed by override. Authorized by: [unreadable]."},
+              {id:"c7",layerId:"03",mastery:{kind:"markers",target:3,label:"Clear all 3 defence markers and win",bonus:12},index:7,name:"Backup Array",exit:false,duel:false,x:648,y:806,hp:150,shieldCap:30,queue:["harden","scan","traceSpike"],matrix:["2,4"],quarantine:["2,1","3,3"],dossier:"Both protections are active. Choose matches that release cells and strip the matrix.",archive:"BACKUP // Snapshot diff: the subject appeared in the archive before its original file was created."},
+              {id:"c8",layerId:"03",mastery:{kind:"turns",target:16,label:"Defeat all three phases in 16 turns or fewer",bonus:12},index:8,name:"Mainframe Sentinel",exit:true,duel:true,boss:true,x:810,y:538,hp:210,shieldCap:30,queue:["scan","harden"],matrix:["2,2","3,3"],dossier:"Three phases: Warden, Quarantine, Sentinel. Damage stops at each phase gate until the opponent's next turn. Recover the PRISM evolution.",archive:"SENTINEL // You were never outside the network. Someone opened the door. NEXT: RESEARCH FACILITY."}
             ],
             initialNodeStates:{c1:"locked",c2:"locked",c3:"locked",c4:"locked",c5:"locked",c6:"locked",c7:"locked",c8:"locked"}
           }
@@ -6105,7 +6119,7 @@
         },
 
         VAULT: {
-          tabs: ["UI", "Logic", "Data", "API", "Automation", "Archive"],
+          tabs: ["UI", "Logic", "Data", "API", "Automation", "Archive", "Records"],
           snippetsPerCategory: 2,
           copyConfirmMs: 1200,
           snippets: [
@@ -6356,6 +6370,7 @@
           },
           master: null,
           snippets: [],
+          records: {},
           audio: true,
           virus: {
             shape: CONFIG.VIRUS.defaultShape,
@@ -6508,6 +6523,18 @@
           ? raw.snippets.filter(function (id) { return typeof id === "string"; })
           : [];
 
+        // Records are optional and never unlock routes. Old saves migrate to an
+        // empty record map without altering any earned campaign progress.
+        if(raw.records&&typeof raw.records==="object"){
+          Object.values(CONFIG.LAYERS).forEach(cfg=>cfg.nodes.forEach(node=>{
+            const v=raw.records[node.id];
+            if(!v||typeof v!=="object"||getLayerStateMap(cfg.id,base)[node.id]!=="captured")return;
+            const integer=(n,lo,hi)=>Number.isFinite(n)?Math.max(lo,Math.min(hi,Math.floor(n))):null;
+            const clears=integer(v.clears,1,100000);
+            if(clears===null)return;
+            base.records[node.id]={clears,bestTurns:integer(v.bestTurns,1,100000),bestPressure:integer(v.bestPressure,0,100),bestChain:integer(v.bestChain,0,100000),bestMatch:integer(v.bestMatch,0,36),bestData:integer(v.bestData,0,1000000000),mastered:Boolean(node.mastery&&v.mastered===true)};
+          }));
+        }
         base.audio = typeof raw.audio === "boolean" ? raw.audio : true;
 
         if (raw.virus && typeof raw.virus === "object") {
@@ -7769,6 +7796,11 @@
         const dossier=uxEl("l3-node-dossier");dossier.hidden=!node.dossier;dossier.textContent=node.dossier||"";
         if(node.boss)uxEl("ux-node-status").textContent=(alreadyCaptured?"REPLAY // ":"FIRST CLEAR // ")+"THREE-PHASE SENTINEL";
         nodeBreachBtn.textContent=alreadyCaptured?"REPLAY BREACH":"INITIATE BREACH";
+        const record=currentState.records?.[node.id],box=uxEl("mastery-node");
+        box.hidden=!node.mastery&&!record;
+        uxEl("mastery-goal").textContent=node.mastery?(record?.mastered?"◆ MASTERY COMPLETE":"OPTIONAL MASTERY · +"+node.mastery.bonus+" DATA ONCE")+" — "+node.mastery.label:"PERSONAL RECORD";
+        uxEl("mastery-node-record").textContent=record?"BEST "+(record.bestTurns??"—")+" TURNS · "+(record.bestPressure??"—")+"% PRESSURE · "+record.clears+" CLEAR"+(record.clears===1?"":"S"):"NO RECORD YET · CLEAR THIS NODE TO SET YOUR FIRST.";
+        if(record?.mastered)box.dataset.mastered="true";else delete box.dataset.mastered;
       }
 
       function openNodeScreen(nodeId) {
@@ -8036,6 +8068,7 @@
           label.textContent = node.index + " " + node.name.toUpperCase();
 
           btn.appendChild(svg);
+          if(currentState.records?.[node.id]?.mastered){const badge=document.createElement("span");badge.className="mastery-node-badge";badge.textContent="◆";badge.setAttribute("aria-hidden","true");btn.appendChild(badge);btn.setAttribute("aria-label",btn.getAttribute("aria-label")+", mastery complete");}
           const statusGlyph=document.createElement("span");statusGlyph.className="ux-node-dot";
           statusGlyph.textContent=nodeState==="captured"?"✓":nodeState==="locked"?"◇":"●";statusGlyph.setAttribute("aria-hidden","true");btn.appendChild(statusGlyph);
           if (node.duel) {
@@ -10464,6 +10497,7 @@
           lastX5Type: null,
           turnHasX5: false,
           turnNumber: 1,
+          metrics:{maxChain:0,maxMatch:0},
           ended: false
         };
       }
@@ -10818,6 +10852,13 @@
         uxEl("l3-result-archive").hidden=!res.archiveRecovered;
         uxEl("l3-result-evolution").hidden=!res.evolutionUnlocked;
         uxEl("l3-result-next").hidden=!res.newLayerId;
+        const personal=res.personalRecord,recordBox=uxEl("record-result");
+        recordBox.hidden=!personal;
+        uxEl("record-result-open").hidden=!personal;
+        if(personal){
+          uxEl("record-result-title").textContent=personal.bonus?"◆ MASTERY COMPLETE · +"+personal.bonus+" BONUS DATA":personal.improved.length?"PERSONAL BEST: "+personal.improved.join(" / "):"PERSONAL RECORD UPDATED";
+          uxEl("record-result-detail").textContent="THIS CLEAR · "+personal.run.turns+" TURNS · "+personal.run.pressure+"% PRESSURE · CHAIN ×"+personal.run.chain;
+        }
         if(res.newLayerId)uxEl("l3-result-next").textContent="ENTER L"+res.newLayerId+" // "+getLayerConfig(res.newLayerId).title;
         if (resNoteEl) {
           if (res.outcome === "WIN") {
@@ -10831,6 +10872,36 @@
         }
       }
 
+      function masteryGoalMet(node,bs){
+        const g=node.mastery;
+        if(!g)return false;
+        if(g.kind==="turns")return bs.turnNumber<=g.target;
+        if(g.kind==="pressure")return recordPressure(bs)<=g.target;
+        if(g.kind==="markers")return (bs.modifier?.released||0)>=g.target;
+        if(g.kind==="shards")return bs.shardsEarned>=g.target;
+        return false;
+      }
+      function recordPressure(bs){
+        return Math.max(0,Math.min(100,Math.ceil(100*(bs.isDuel?bs.decay/CONFIG.DUEL.decayMax:bs.trace/Math.max(1,bs.traceCapacity)))));
+      }
+      function bankPersonalRecord(node,bs,dataEarned){
+        const map=currentState.records||(currentState.records={}),old=map[node.id];
+        const metrics=bs.metrics||{maxChain:0,maxMatch:0};
+        const run={turns:bs.turnNumber,pressure:recordPressure(bs),chain:metrics.maxChain||0,match:metrics.maxMatch||0,data:dataEarned};
+        const bonus=masteryGoalMet(node,bs)&&!old?.mastered?node.mastery.bonus:0;
+        const min=(before,now)=>Number.isFinite(before)?Math.min(before,now):now;
+        const max=(before,now)=>Number.isFinite(before)?Math.max(before,now):now;
+        const improved=[];
+        if(!old||!Number.isFinite(old.bestTurns)||run.turns<old.bestTurns)improved.push("TURNS");
+        if(!old||!Number.isFinite(old.bestPressure)||run.pressure<old.bestPressure)improved.push("FINISH PRESSURE");
+        if(!old||run.chain>(old.bestChain||0))improved.push("CHAIN");
+        if(!old||run.match>(old.bestMatch||0))improved.push("MATCH");
+        if(!old||run.data>(old.bestData||0))improved.push("DATA");
+        const record={clears:(old?.clears||0)+1,bestTurns:min(old?.bestTurns,run.turns),bestPressure:min(old?.bestPressure,run.pressure),
+          bestChain:max(old?.bestChain,run.chain),bestMatch:max(old?.bestMatch,run.match),bestData:max(old?.bestData,run.data),mastered:Boolean(old?.mastered||bonus)};
+        map[node.id]=record;
+        return {bonus,improved,record,run};
+      }
       function endBreach(outcome) {
         if (!breachState || breachState.ended) return null;
         breachState.ended = true;
@@ -10846,7 +10917,7 @@
         let shardsEarned = 0;
         let shardsConverted = 0;
         let isReplay = false;
-        let newLayerId=null;
+        let newLayerId=null,personalRecord=null;
         const usedBackupCopy = Boolean(breachState.keepAllDataOnTraced);
 
         if (outcome === "WIN") {
@@ -10854,9 +10925,11 @@
           const clearData = layerCfg.baseData * (node.exit ? layerCfg.exitDataMultiplier : 1);
 
           const rawTotalData = clearData + breachState.dataEarned;
-          dataEarned = Math.round(rawTotalData * (breachState.dataMult || 1));
-          shardsEarned = breachState.shardsEarned;
-          currentState.data += dataEarned;
+          dataEarned=Math.round(rawTotalData*(breachState.dataMult||1));
+          personalRecord=bankPersonalRecord(node,breachState,dataEarned);
+          dataEarned+=personalRecord.bonus; // fixed one-time mastery award, not multiplied by skill modifiers
+          shardsEarned=breachState.shardsEarned;
+          currentState.data+=dataEarned;
 
           if (!isReplay) {
             spEarned = node.exit ? layerCfg.exitFirstClearSP : layerCfg.firstClearSP;
@@ -10913,6 +10986,7 @@
           newLayerId:newLayerId,
           archiveRecovered:outcome==="WIN"&&!isReplay&&Boolean(node.archive),
           evolutionUnlocked:outcome==="WIN"&&!isReplay&&Boolean(node.boss),
+          personalRecord:personalRecord,
           backupCopy: usedBackupCopy,
           data: dataEarned,
           sp: spEarned,
@@ -11552,6 +11626,11 @@
 
         const result = scoreMatchRuns(board, runs);
         cascadeCount += 1;
+        if(breachState){
+          const m=breachState.metrics||(breachState.metrics={maxChain:0,maxMatch:0});
+          m.maxChain=Math.max(m.maxChain,cascadeCount);
+          m.maxMatch=Math.max(m.maxMatch,result.primarySize||0);
+        }
         const isInitialWave = cascadeCount === 1;
         if (cascadeCount >= 2) {
           showCascadeBadge(cascadeCount);
@@ -12500,7 +12579,8 @@
       const vaultListEl = document.getElementById("vault-list");
       const vaultCloseBtn = document.getElementById("vault-close-btn");
 
-      let activeVaultTab = CONFIG.VAULT.tabs[0];
+      let activeVaultTab=CONFIG.VAULT.tabs[0];
+      let recordLayerFilter="ALL";
       const vaultCopyTimers = new Map();
 
       function isSnippetUnlocked(snippetId, state) {
@@ -12582,8 +12662,12 @@
 
       function renderVaultPanel() {
         const unlockedCount = countUnlockedSnippets(currentState);
-        if (vaultCountValEl) {
-          vaultCountValEl.textContent = unlockedCount + "/" + CONFIG.VAULT.snippets.length;
+        if(vaultCountValEl){
+          const isRecords=activeVaultTab==="Records",archive=activeVaultTab==="Archive";
+          uxEl("vault-count-label").textContent=isRecords?"RECORDED:":archive?"RECOVERED:":"UNLOCKED:";
+          vaultCountValEl.textContent=isRecords?Object.keys(currentState.records||{}).length+"/"+Object.values(CONFIG.LAYERS).reduce((n,l)=>n+l.nodes.length,0):archive?countCapturedInLayer(currentState,"03")+"/8":unlockedCount+"/"+CONFIG.VAULT.snippets.length;
+          uxEl("vault-records-shortcut").textContent=isRecords?"SNIPPETS":"RECORDS";
+          uxEl("vault-records-shortcut").setAttribute("aria-label",isRecords?"Return to snippets":"Open personal records");
         }
 
         if (vaultTabsEl) {
@@ -12595,7 +12679,7 @@
             btn.setAttribute("data-tab", tabName);
             btn.setAttribute("aria-pressed", tabName === activeVaultTab ? "true" : "false");
             const cat=CONFIG.VAULT.snippets.filter(s=>s.tab===tabName);
-            btn.textContent = tabName==="Archive"?"ARCHIVE "+countCapturedInLayer(currentState,"03")+"/8":tabName.toUpperCase()+" "+cat.filter(s=>isSnippetUnlocked(s.id,currentState)).length+"/"+cat.length;
+            btn.textContent=tabName==="Archive"?"ARCHIVE "+countCapturedInLayer(currentState,"03")+"/8":tabName==="Records"?"RECORDS "+Object.keys(currentState.records||{}).length:tabName.toUpperCase()+" "+cat.filter(s=>isSnippetUnlocked(s.id,currentState)).length+"/"+cat.length;
             vaultTabsEl.appendChild(btn);
           });
         }
@@ -12603,6 +12687,30 @@
         if (!vaultListEl) return;
         vaultListEl.innerHTML = "";
 
+        uxEl("ux-vault-filter").textContent=uxVaultUnlockedOnly?(activeVaultTab==="Records"?"RECORDED":"UNLOCKED"):"ALL";
+        if(activeVaultTab==="Records"){
+          const nodes=Object.values(CONFIG.LAYERS).flatMap(l=>l.nodes),records=currentState.records||{};
+          const mastered=Object.values(records).filter(r=>r.mastered).length;
+          uxEl("ux-vault-next").textContent="PERSONAL RECORDS · "+Object.keys(records).length+"/"+nodes.length+" RECORDED · "+mastered+"/8 MASTERED";
+          const filters=document.createElement("div");filters.className="mastery-record-filter";
+          ["ALL",...Object.keys(CONFIG.LAYERS)].forEach(id=>{
+            const btn=document.createElement("button");btn.type="button";btn.textContent=id==="ALL"?"ALL LAYERS":"L"+id;
+            btn.setAttribute("aria-pressed",String(recordLayerFilter===id));btn.addEventListener("click",()=>{recordLayerFilter=id;renderVaultPanel();});
+            filters.appendChild(btn);
+          });
+          vaultListEl.appendChild(filters);
+          const items=nodes.filter(n=>(recordLayerFilter==="ALL"||recordLayerFilter===n.layerId)&&(!uxVaultUnlockedOnly||records[n.id])&&(!uxVaultQuery||(n.name+" "+(n.mastery?.label||"")).toLowerCase().includes(uxVaultQuery)));
+          items.forEach(n=>{
+            const r=records[n.id],card=document.createElement("article");card.className="mastery-record-card";card.dataset.recordNode=n.id;
+            const title=document.createElement("h3");title.textContent="L"+n.layerId+" / "+n.name.toUpperCase();
+            const objective=document.createElement("span");objective.className="mastery-record-meta";objective.textContent=n.mastery?(r?.mastered?"◆ MASTERED · ":"OPTIONAL · ")+n.mastery.label+(r?.mastered?"":" · +"+n.mastery.bonus+" DATA"):"PERSONAL RECORD";
+            const detail=document.createElement("span");detail.className="mastery-record-stats";
+            detail.textContent=r?"CLEARS "+r.clears+" · BEST "+(r.bestTurns??"—")+" TURNS · "+(r.bestPressure??"—")+"% FINISH PRESSURE · CHAIN ×"+(r.bestChain??"—")+" · MATCH ×"+(r.bestMatch??"—")+" · DATA "+(r.bestData??"—")+" (BONUS EXCLUDED)":"NO RECORD · CLEAR THIS DEVICE TO SET A RECORD.";
+            card.append(title,objective,detail);vaultListEl.appendChild(card);
+          });
+          if(!items.length){const p=document.createElement("p");p.className="ux-card-note";p.textContent="NO MATCHING RECORDS.";vaultListEl.appendChild(p);}
+          return;
+        }
         if(activeVaultTab==="Archive"||uxVaultQuery){
           const cfg=CONFIG.LAYERS["03"],map=getLayerStateMap("03",currentState);
           if(activeVaultTab==="Archive")uxEl("ux-vault-next").textContent="MAINFRAME RECORDS · "+countCapturedInLayer(currentState,"03")+"/8 RECOVERED";
@@ -13607,7 +13715,7 @@
         if(typeof d.close==="function"&&d.open)d.close();else d.removeAttribute("open");
       }
       function uxProfileKey() {
-        return JSON.stringify({data:currentState.data,sp:currentState.sp,shards:currentState.shards,layer:currentState.layer,nodes:currentState.nodes,layers:currentState.layers,skills:currentState.skills,master:currentState.master,snippets:currentState.snippets,ngx:ngxActive()});
+        return JSON.stringify({data:currentState.data,sp:currentState.sp,shards:currentState.shards,layer:currentState.layer,nodes:currentState.nodes,layers:currentState.layers,skills:currentState.skills,master:currentState.master,snippets:currentState.snippets,records:currentState.records||{},ngx:ngxActive()});
       }
       // A checkpoint is session-local, never a reward settlement. Write only after
       // a stable turn; clear BEFORE banking completion, and validate profile hash
@@ -13617,8 +13725,15 @@
           const cp=JSON.parse(sessionStorage.getItem(UX_CHECKPOINT_KEY)||"null");
           if(!cp||cp.v!==1||!cp.breach||cp.breach.ended)return null;
           if(cp.profile!==uxProfileKey()){
-            if(cp.breach.layerId==="03"||Object.values(getLayerStateMap("03",currentState)).includes("captured"))return null;
-            const key=JSON.parse(uxProfileKey());delete key.layers["03"];key.layer=Math.min(key.layer,2);
+            const key=JSON.parse(uxProfileKey()),old=JSON.parse(cp.profile);
+            if(!Object.prototype.hasOwnProperty.call(old,"records")){
+              if(Object.keys(key.records).length)return null;
+              delete key.records;
+            }
+            if(!old.layers?.["03"]){
+              if(cp.breach.layerId==="03"||Object.values(getLayerStateMap("03",currentState)).includes("captured"))return null;
+              delete key.layers["03"];key.layer=Math.min(key.layer,2);
+            }
             if(cp.profile!==JSON.stringify(key))return null;
           }
           const n=getNodeById(cp.breach.nodeId);
@@ -13626,6 +13741,10 @@
           if(!Array.isArray(cp.grid)||cp.grid.length!==BOARD_SIZE||cp.grid.some(row=>!Array.isArray(row)||row.length!==BOARD_SIZE||row.some(type=>!Object.prototype.hasOwnProperty.call(CONFIG.TILES,type))))return null;
           if(!Number.isFinite(cp.breach.fwHp)||cp.breach.fwHp<=0||cp.breach.fwHp>n.hp||!Number.isFinite(cp.breach.turnNumber))return null;
           if(!cp.scores||!cp.match||!Number.isFinite(cp.shards))return null;
+          if(cp.breach.metrics!==undefined){
+            const m=cp.breach.metrics;
+            if(!m||!Number.isInteger(m.maxChain)||m.maxChain<0||!Number.isInteger(m.maxMatch)||m.maxMatch<0||m.maxMatch>36)return null;
+          }
           if(n.layerId==="03"){
             const m=cp.breach.modifier,validKeys=x=>Array.isArray(x)&&x.length<=8&&x.every(k=>typeof k==="string"&&/^[0-5],[0-5]$/.test(k))&&new Set(x).size===x.length;
             if(!m||!validKeys(m.matrix)||!validKeys(m.quarantine)||Boolean(m.boss)!==Boolean(n.boss)||!Number.isInteger(m.phase)||m.phase<0||m.phase>(n.boss?3:0)||(n.boss&&m.phase<1))return null;
@@ -13776,6 +13895,8 @@
         uxEl("ux-breach-help").addEventListener("click",()=>{uxGuideOpen=!uxGuideOpen;uxEl("ux-breach-guide").hidden=!uxGuideOpen;uxEl("ux-breach-help").setAttribute("aria-expanded",String(uxGuideOpen));});
         uxEl("ux-breach-hint").addEventListener("click",uxShowHint);
         uxEl("ux-result-retry").addEventListener("click",()=>{if(!lastBreachResult)return;openNodeScreen(lastBreachResult.nodeId);});
+        uxEl("vault-records-shortcut").addEventListener("click",()=>{const wasRecords=activeVaultTab==="Records";activeVaultTab=wasRecords?"UI":"Records";recordLayerFilter=highestUnlockedLayer(currentState);uxVaultQuery="";uxEl("ux-vault-search").value="";uxVaultUnlockedOnly=false;uxEl("ux-vault-filter").setAttribute("aria-pressed","false");renderVaultPanel();});
+        uxEl("record-result-open").addEventListener("click",()=>{activeVaultTab="Records";recordLayerFilter=lastBreachResult?.layerId||"ALL";uxVaultQuery="";uxEl("ux-vault-search").value="";uxVaultUnlockedOnly=false;uxEl("ux-vault-filter").textContent="ALL";uxEl("ux-vault-filter").setAttribute("aria-pressed","false");showPanel("vault");});
         uxEl("l3-result-next").addEventListener("click",()=>{const id=lastBreachResult?.newLayerId;if(id&&switchLayer(id))showScreen("meshnet");});
         uxEl("l3-result-evolution").addEventListener("click",()=>{showScreen("hero");showPanel("customise");});
         uxEl("l3-result-archive").addEventListener("click",()=>{activeVaultTab="Archive";uxVaultQuery="";uxEl("ux-vault-search").value="";uxVaultUnlockedOnly=false;uxEl("ux-vault-filter").textContent="ALL";uxEl("ux-vault-filter").setAttribute("aria-pressed","false");showPanel("vault");});

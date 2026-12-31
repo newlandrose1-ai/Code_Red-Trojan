@@ -137,6 +137,7 @@ with sync_playwright() as p:
     pair=find_marker_move("matrix");assert pair is not None
     play_pair(pair)
     assert bs()["modifier"]["released"]>=1
+    assert bs()["metrics"]["maxChain"]>=1 and bs()["metrics"]["maxMatch"]>=3
     assert len(bs()["modifier"]["matrix"])<2
     snap("05-matrix-cleared")
     fixture_win();map_return()
@@ -156,6 +157,7 @@ with sync_playwright() as p:
     cp=checkpoint();assert cp and cp["breach"]["modifier"]==bs()["modifier"]
     page.reload();boot();click("#ux-resume-command");screen("breach")
     assert bs()["modifier"]==cp["breach"]["modifier"]
+    assert bs()["metrics"]==cp["breach"]["metrics"]
     snap("07-modifier-resumed")
     fixture_win();map_return()
     # Traverse one of two actual routes to the exit; the other stays optional.
