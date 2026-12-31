@@ -5133,6 +5133,22 @@
     .ux-preview-tiles { display:flex;gap:5px; }
     .ux-preview-tiles i { width:23px;height:18px; }
     .ux-theme-preview small { color:var(--accent-text);font-size:9px; }
+    /* Layer 03 // Mainframe: restrained cold circuitry and distinct cell markings. */
+    #app[data-campaign-layer="03"] #meshnet-viewport { background-color:#030c12; }
+    #app[data-campaign-layer="03"] .mesh-edge.is-open { stroke:#87e6dc; }
+    #app[data-campaign-layer="03"] .ux-node-device { color:#93eadb; }
+    #app[data-campaign-layer="03"] .node-card { background:linear-gradient(180deg,#081d20,#030806 55%); }
+    .l3-dossier { border-left:2px solid #79c9bd;padding:6px 9px;color:#9cded2;font-size:11px;line-height:1.45;text-align:left;letter-spacing:.02em;text-transform:none;margin:0; }
+    .l3-archive-fragment { margin:10px 0 0;padding:10px;background:#061114;border-left:2px solid #79c9bd;color:#b0e8df;font-size:12px;line-height:1.55;text-transform:none; }
+    #l3-modifier-status { border:1px solid #568f89;background:#061314;color:#b0e8df;font-size:10px;line-height:1.4;padding:6px 8px;letter-spacing:.02em;text-align:left; }
+    #l3-modifier-status[data-phase="3"] { border-color:var(--ux-danger); }
+    .breach-tile[data-l3-matrix="true"] { box-shadow:inset 0 0 0 2px #ffce78,0 0 4px #a96936; }
+    .breach-tile[data-l3-quarantine="true"] { outline:2px dashed #e9f0f7;outline-offset:-2px;background-image:repeating-linear-gradient(135deg,transparent 0 6px,rgba(230,240,250,.12) 6px 8px); }
+    .l3-cell-badge { position:absolute;right:1px;bottom:0;z-index:5;background:#0b1519;color:#fff3d4;padding:1px 3px;font:bold 9px/1.1 var(--font-mono);pointer-events:none; }
+    .breach-tile[data-l3-quarantine="true"] .l3-cell-badge { color:#edfaff;background:#142a33; }
+    .customise-shapes { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .customise-shapes.has-ngx-crown { grid-template-columns:repeat(3,minmax(0,1fr)); }
+    .customise-shape-card:disabled { filter:saturate(.25); }
     #ux-settings { color:var(--accent-bright);background:#08120d;border:1px solid var(--accent);width:min(calc(100vw - 24px),460px);max-height:calc(100dvh - 24px);padding:0;margin:auto;z-index:200;overflow:auto; }
     #ux-settings::backdrop { background:rgba(0,0,0,.8); }
     .ux-settings-inner { padding:16px;display:grid;gap:12px; }
@@ -5345,7 +5361,7 @@
               <span class="term-row-val" id="node-reward">20 DATA · 1 SP · 1 SNIPPET</span>
             </div>
           </div>
-          <p class="ux-card-note" id="ux-node-threat"></p>
+          <p class="ux-card-note" id="ux-node-threat"></p><p id="l3-node-dossier" class="l3-dossier" hidden></p>
           <div class="node-card-actions">
             <button type="button" class="term-btn term-btn--primary" id="node-breach-btn">INITIATE BREACH</button>
           </div>
@@ -5391,7 +5407,7 @@
             </div>
           </div>
 
-          <div id="breach-telegraph" aria-live="polite">NEXT: SCAN</div>
+          <div id="breach-telegraph" aria-live="polite">NEXT: SCAN</div><div id="l3-modifier-status" aria-live="polite" hidden></div>
           <div class="ux-breach-tools"><span id="ux-turn-count">TURN 01</span><button id="ux-breach-hint" type="button">HINT</button><button id="ux-breach-help" type="button" aria-expanded="false">TILE GUIDE</button></div>
           <div id="ux-breach-guide" hidden><b>LINK THREE</b> · Swap adjacent tiles to create a line of 3+. <div class="ux-tile-key"><span style="--key:#ff3b3b">EXPLOIT · DAMAGE</span><span style="--key:#3b7bff">STEALTH · LOWER TRACE</span><span style="--key:#35d94a">DATA · REWARD</span><span style="--key:#ff8a1f">PAYLOAD · AUTO CHARGE</span><span style="--key:#ff3bd4">ZERO-DAY · WILD / CANCEL</span><span style="--key:#ffd24a" id="ux-gold-key" hidden>GOLD · WILD</span></div><span>Match 4+ to collect shards. Invalid swaps cost no turn.</span></div>
 
@@ -5517,6 +5533,9 @@
             <button type="button" class="ux-primary" id="result-return-btn">CONTINUE TO MESHNET</button>
             <button type="button" id="ux-result-retry">RETRY NODE</button>
             <button type="button" id="ux-result-vault" hidden>VIEW UNLOCKED SNIPPET</button>
+            <button type="button" id="l3-result-next" class="ux-primary" hidden>ENTER NEXT LAYER</button>
+            <button type="button" id="l3-result-archive" hidden>VIEW RECOVERED ARCHIVE</button>
+            <button type="button" id="l3-result-evolution" hidden>PREVIEW PRISM EVOLUTION</button>
           </div>
         </div>
       </section>
@@ -5997,7 +6016,7 @@
             entryNodeId: "u1",
             exitNodeId: "u8",
             prevLayerId: "01",
-            nextLayerId: null,
+            nextLayerId: "03",
             unlockRequiresNode: { layerId: "01", nodeId: "b8" },
             totalNodes: 8,
             mirroredX: true,
@@ -6028,6 +6047,26 @@
               u1: "locked", u2: "locked", u3: "locked", u4: "locked",
               u5: "locked", u6: "locked", u7: "locked", u8: "locked"
             }
+          },
+          "03": {
+            id:"03", number:3, title:"CORPORATE MAINFRAME", headerTitle:"03 // MAINFRAME",
+            breadcrumbTitle:"LAYER 03 / MAINFRAME", bottomLabel:"CAPTURED",
+            entryNodeId:"c1", exitNodeId:"c8", prevLayerId:"02", nextLayerId:null,
+            unlockRequiresNode:{layerId:"02",nodeId:"u8"}, totalNodes:8, mirroredX:false,
+            shieldCap:30, baseData:34, exitDataMultiplier:2, firstClearSP:1, exitFirstClearSP:2,
+            edges:[["c1","c2"],["c1","c3"],["c2","c4"],["c2","c5"],["c3","c4"],["c3","c5"],
+              ["c4","c6"],["c4","c7"],["c5","c6"],["c5","c7"],["c6","c8"],["c7","c8"]],
+            nodes:[
+              {id:"c1",layerId:"03",index:1,name:"Reception Terminal",exit:false,duel:false,x:108,y:582,hp:130,shieldCap:20,queue:["scan","scan","harden"],dossier:"The lobby is deserted. A welcome message addresses a visitor who has not yet arrived.",archive:"WELCOME // Visitor 00. Access requested before arrival. The directory has been waiting."},
+              {id:"c2",layerId:"03",index:2,name:"Access Controller",exit:false,duel:false,x:288,y:302,hp:135,shieldCap:24,queue:["scan","harden","scan"],matrix:["2,2","3,3"],dossier:"A Warden defends the board with a shield matrix. Match beside the marked cells to weaken it.",archive:"ACCESS LOG // The visitor signature was entered by an administrator. Approval date: redacted."},
+              {id:"c3",layerId:"03",index:3,name:"Mail Archive",exit:false,duel:false,x:288,y:818,hp:130,shieldCap:24,queue:["scan","traceSpike","scan"],quarantine:["2,2","3,3"],dossier:"A quarantined archive: marked cells cannot be swapped, but adjacent matches release them.",archive:"INTERNAL MAIL // Do not send another query. The test subject has already answered."},
+              {id:"c4",layerId:"03",index:4,name:"Accounting Server",exit:false,duel:false,x:468,y:280,hp:145,shieldCap:30,queue:["harden","scan","scan"],matrix:["1,2","4,3"],dossier:"The ledger holds an unexplained recurring expense: SITE 7. Warden encounter.",archive:"LEDGER // Allocation: SITE 7. Status: active. No corresponding physical asset exists."},
+              {id:"c5",layerId:"03",index:5,name:"Records Vault",exit:false,duel:false,x:468,y:829,hp:140,shieldCap:24,queue:["scan","traceSpike","harden"],quarantine:["1,2","2,3","4,3"],dossier:"Three isolated cells preserve a sealed record. Clear the marked region.",archive:"RECORD 003 // The containment incident is not scheduled to occur for another eleven minutes."},
+              {id:"c6",layerId:"03",index:6,name:"Security Console",exit:false,duel:true,x:648,y:325,hp:155,shieldCap:30,queue:["scan","harden"],matrix:["2,1","3,4"],dossier:"A Warden duel. The opposing firewall swaps tiles while its matrix absorbs incoming damage.",archive:"SECURITY // All perimeter alarms suppressed by override. Authorized by: [unreadable]."},
+              {id:"c7",layerId:"03",index:7,name:"Backup Array",exit:false,duel:false,x:648,y:806,hp:150,shieldCap:30,queue:["harden","scan","traceSpike"],matrix:["2,4"],quarantine:["2,1","3,3"],dossier:"Both protections are active. Choose matches that release cells and strip the matrix.",archive:"BACKUP // Snapshot diff: the subject appeared in the archive before its original file was created."},
+              {id:"c8",layerId:"03",index:8,name:"Mainframe Sentinel",exit:true,duel:true,boss:true,x:810,y:538,hp:210,shieldCap:30,queue:["scan","harden"],matrix:["2,2","3,3"],dossier:"Three phases: Warden, Quarantine, Sentinel. Damage stops at each phase gate until the opponent's next turn. Recover the PRISM evolution.",archive:"SENTINEL // You were never outside the network. Someone opened the door. NEXT: RESEARCH FACILITY."}
+            ],
+            initialNodeStates:{c1:"locked",c2:"locked",c3:"locked",c4:"locked",c5:"locked",c6:"locked",c7:"locked",c8:"locked"}
           }
         },
 
@@ -6066,7 +6105,7 @@
         },
 
         VAULT: {
-          tabs: ["UI", "Logic", "Data", "API", "Automation"],
+          tabs: ["UI", "Logic", "Data", "API", "Automation", "Archive"],
           snippetsPerCategory: 2,
           copyConfirmMs: 1200,
           snippets: [
@@ -6195,7 +6234,15 @@
               title: "Retry with backoff",
               lang: "JS",
               code: "async function retry(fn,tries=3,delay=200){let err;for(let i=0;i<tries;i++){try{return await fn()}catch(e){err=e;if(i<tries-1)await new Promise(r=>setTimeout(r,delay*2**i))}}throw err}"
-            }
+            },
+            {id:"s19",tab:"Logic",title:"Grid adjacency",lang:"JS",code:"const adjacent=(a,b)=>Math.abs(a.r-b.r)+Math.abs(a.c-b.c)===1;"},
+            {id:"s20",tab:"Data",title:"Coordinate key",lang:"JS",code:"const cellKey=(r,c)=>r+','+c;"},
+            {id:"s21",tab:"UI",title:"Focus outline",lang:"CSS",code:"button:focus-visible{outline:2px solid currentColor;outline-offset:3px}"},
+            {id:"s22",tab:"Logic",title:"Match threshold",lang:"JS",code:"const isMatch=run=>run.length>=3;"},
+            {id:"s23",tab:"Automation",title:"Frame cancellation",lang:"JS",code:"let frame=0;const schedule=fn=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(fn)};"},
+            {id:"s24",tab:"Data",title:"Immutable update",lang:"JS",code:"const update=(obj,key,value)=>({...obj,[key]:value});"},
+            {id:"s25",tab:"UI",title:"Screen reader status",lang:"HTML",code:"<p role='status' aria-live='polite'>READY</p>"},
+            {id:"s26",tab:"Logic",title:"Progress ratio",lang:"JS",code:"const ratio=(value,max)=>max>0?Math.min(1,Math.max(0,value/max)):0;"}
           ]
         },
 
@@ -6301,9 +6348,7 @@
           shards: 0,
           layer: 1,
           nodes: Object.assign({}, CONFIG.INITIAL_NODE_STATES),
-          layers: {
-            "02": Object.assign({}, CONFIG.LAYERS["02"].initialNodeStates)
-          },
+          layers: Object.fromEntries(Object.keys(CONFIG.LAYERS).filter(id=>id!=="01").map(id=>[id,{...CONFIG.LAYERS[id].initialNodeStates}])),
           skills: {
             stealth: [0, 0, 0, 0],
             mesh: [0, 0, 0, 0],
@@ -6341,12 +6386,12 @@
       function getLayerStateMap(layerId, stateObj) {
         const s = stateObj || currentState;
         if (!s) return {};
-        if (layerId === "02") {
+        if (layerId !== "01" && Object.prototype.hasOwnProperty.call(CONFIG.LAYERS,layerId)) {
           if (!s.layers || typeof s.layers !== "object") s.layers = {};
-          if (!s.layers["02"] || typeof s.layers["02"] !== "object") {
-            s.layers["02"] = Object.assign({}, CONFIG.LAYERS["02"].initialNodeStates);
+          if (!s.layers[layerId] || typeof s.layers[layerId] !== "object") {
+            s.layers[layerId] = Object.assign({}, CONFIG.LAYERS[layerId].initialNodeStates);
           }
-          return s.layers["02"];
+          return s.layers[layerId];
         }
         if (!s.nodes || typeof s.nodes !== "object") {
           s.nodes = Object.assign({}, CONFIG.INITIAL_NODE_STATES);
@@ -6439,17 +6484,16 @@
         /* Patch H: recompute open nodes from captured nodes on load to migrate saves */
         recomputeLayerNodeStates("01", base);
 
-        /* Patch N: migrate Layer 02 node states without altering Layer 01 progress */
-        const rawLayer02 = raw.layers && typeof raw.layers === "object" ? raw.layers["02"] : null;
-        if (rawLayer02 && typeof rawLayer02 === "object") {
-          Object.keys(CONFIG.LAYERS["02"].initialNodeStates).forEach(function (nodeId) {
-            const val = rawLayer02[nodeId];
-            if (VALID_NODE_STATES.has(val)) {
-              base.layers["02"][nodeId] = val;
-            }
+        // Additive migration: preserve existing node captures; new layers are locked unless
+        // their predecessor exit was captured. Never discard v1 player data.
+        Object.keys(CONFIG.LAYERS).filter(id=>id!=="01").forEach(id=>{
+          const src=raw.layers && typeof raw.layers==="object" ? raw.layers[id] : null;
+          if(src && typeof src==="object") Object.keys(CONFIG.LAYERS[id].initialNodeStates).forEach(nodeId=>{
+            if(VALID_NODE_STATES.has(src[nodeId]))base.layers[id][nodeId]=src[nodeId];
           });
-        }
-        recomputeLayerNodeStates("02", base);
+          recomputeLayerNodeStates(id,base);
+        });
+        base.layer=getLayerConfig(highestUnlockedLayer(base)).number;
 
         if (raw.skills && typeof raw.skills === "object") {
           base.skills.stealth = normalizeSkillArray(raw.skills.stealth);
@@ -6472,6 +6516,7 @@
             cluster: "cluster",
             vortex: "vortex",
             crown: "crown",
+            prism: "prism",
             spore: "knot",
             shard: "cluster",
             worm: "vortex"
@@ -6482,6 +6527,7 @@
             : CONFIG.VIRUS.defaultShape;
           const rawColour = Number.isFinite(raw.virus.colour) ? Math.floor(raw.virus.colour) : CONFIG.VIRUS.defaultColour;
           base.virus.colour = rawColour >= 0 && rawColour <= 2 ? rawColour : CONFIG.VIRUS.defaultColour;
+          if(base.virus.shape==="prism"&&!isPrismUnlocked(base))base.virus.shape=CONFIG.VIRUS.defaultShape;
         }
 
         base.ngx = {
@@ -6559,7 +6605,7 @@
       }
 
       function isFreeVirusShape(shape) {
-        return shape === "knot" || shape === "cluster" || shape === "vortex";
+        return shape==="knot"||shape==="cluster"||shape==="vortex"||(shape==="prism"&&isPrismUnlocked(currentState));
       }
 
       let currentState = freshState();
@@ -7300,6 +7346,7 @@
           clearDuelDecayEffects();uxClearHint();delete appEl.dataset.uxDanger;
         }
         if (name==="hero") uxUpdateHero();
+        appEl.dataset.campaignLayer=name==="hero"?highestUnlockedLayer(currentState):activeLayerId;
         if (name === "meshnet" && typeof onShowMeshnet === "function") {
           onShowMeshnet();
         }
@@ -7586,10 +7633,16 @@
         return null;
       }
 
-      function isLayer02Unlocked() {
-        const l1 = getLayerStateMap("01", currentState);
-        return l1.b8 === "captured";
+      function isLayerUnlocked(id,stateObj) {
+        if(!Object.prototype.hasOwnProperty.call(CONFIG.LAYERS,id))return false;
+        const cfg=CONFIG.LAYERS[id],req=cfg.unlockRequiresNode;
+        return !req || (isLayerUnlocked(req.layerId,stateObj) && getLayerStateMap(req.layerId,stateObj)[req.nodeId]==="captured");
       }
+      function highestUnlockedLayer(stateObj) {
+        return Object.keys(CONFIG.LAYERS).filter(id=>isLayerUnlocked(id,stateObj)).sort((a,b)=>CONFIG.LAYERS[b].number-CONFIG.LAYERS[a].number)[0]||"01";
+      }
+      function isLayer02Unlocked(){return isLayerUnlocked("02",currentState);}
+      function isPrismUnlocked(stateObj){return isLayerUnlocked("03",stateObj)&&getLayerStateMap("03",stateObj).c8==="captured";}
 
       function getMeshFieldMetrics() {
         const vw = meshViewport && meshViewport.clientWidth ? meshViewport.clientWidth : (window.innerWidth || 390);
@@ -7650,9 +7703,11 @@
           meshCardNameEl.textContent = node.index + " " + node.name.toUpperCase();
         }
         if (meshCardNextLayerBtn) {
-          const showEnterL02 = status==="captured" && node.id === "b8" && isLayer02Unlocked();
-          meshCardNextLayerBtn.hidden = !showEnterL02;
-          meshCardNextLayerBtn.classList.toggle("is-visible", showEnterL02);
+          const next=getLayerConfig(node.layerId).nextLayerId;
+          const showNext=status==="captured"&&node.exit&&next&&isLayerUnlocked(next,currentState);
+          meshCardNextLayerBtn.hidden=!showNext;
+          meshCardNextLayerBtn.classList.toggle("is-visible",Boolean(showNext));
+          if(showNext)meshCardNextLayerBtn.textContent="ENTER L"+next;
         }
         meshCapturedCard.classList.add("is-open");
       }
@@ -7706,17 +7761,20 @@
         if (nodeRewardEl) {
           nodeRewardEl.textContent = alreadyCaptured
             ? baseData + " DATA · SHARDS ONLY"
-            : baseData + " DATA · " + spReward + " SP · 1 SNIPPET";
+            : baseData+" DATA · "+spReward+" SP"+(CONFIG.VAULT.snippets.some(sn=>!currentState.snippets.includes(sn.id))?" · 1 SNIPPET":" · ARCHIVE FULL");
         }
         uxEl("ux-node-device").innerHTML=uxNodeGraphic(node);
         uxEl("ux-node-status").textContent=(alreadyCaptured?"REPLAY // ":"FIRST CLEAR // ")+(node.exit?"EXIT GATE":node.duel?"DUEL":"STANDARD LINK");
-        uxEl("ux-node-threat").textContent=uxMoveText(firstMoveId,node.duel)+(node.exit?" · Capturing this gate advances the layer.":"");
+        uxEl("ux-node-threat").textContent=uxMoveText(firstMoveId,node.duel)+(node.exit?" · Capturing this gate completes the layer.":"");
+        const dossier=uxEl("l3-node-dossier");dossier.hidden=!node.dossier;dossier.textContent=node.dossier||"";
+        if(node.boss)uxEl("ux-node-status").textContent=(alreadyCaptured?"REPLAY // ":"FIRST CLEAR // ")+"THREE-PHASE SENTINEL";
         nodeBreachBtn.textContent=alreadyCaptured?"REPLAY BREACH":"INITIATE BREACH";
       }
 
       function openNodeScreen(nodeId) {
         const node = getNodeById(nodeId);
-        if (!node) return;
+        if (!node || !isLayerUnlocked(node.layerId,currentState) || getLayerStateMap(node.layerId,currentState)[node.id]==="locked") return false;
+        if(activeLayerId!==node.layerId)switchLayer(node.layerId);
         selectedNodeId = node.id;
         window.selectedNodeId = node.id;
         if (nodeScreenEl) {
@@ -7832,11 +7890,13 @@
         }
         if (meshEntryGateBtn) {
           const showEntry = Boolean(layerCfg.prevLayerId);
+          if(showEntry){meshEntryGateBtn.textContent="‹ L"+layerCfg.prevLayerId;meshEntryGateBtn.setAttribute("aria-label","Return to "+getLayerConfig(layerCfg.prevLayerId).title);}
           meshEntryGateBtn.hidden = !showEntry;
           meshEntryGateBtn.classList.toggle("is-visible", showEntry);
         }
         if (meshNextLayerBtn) {
-          const showNext = layerCfg.id === "01" && isLayer02Unlocked();
+          const showNext=layerCfg.nextLayerId&&isLayerUnlocked(layerCfg.nextLayerId,currentState);
+          if(showNext){meshNextLayerBtn.textContent="L"+layerCfg.nextLayerId+" ›";meshNextLayerBtn.setAttribute("aria-label","Enter "+getLayerConfig(layerCfg.nextLayerId).title);}
           meshNextLayerBtn.hidden = !showNext;
           meshNextLayerBtn.classList.toggle("is-visible", showNext);
         }
@@ -8003,11 +8063,8 @@
       }
 
       function switchLayer(targetLayerId) {
-        if (!CONFIG.LAYERS[targetLayerId]) return false;
-        if (targetLayerId === "02" && !isLayer02Unlocked()) {
-          return false;
-        }
-        uxRememberMap();activeLayerId = targetLayerId;
+        if(!isLayerUnlocked(targetLayerId,currentState))return false;
+        uxRememberMap();activeLayerId = targetLayerId;appEl.dataset.campaignLayer=targetLayerId;
         meshZoom=uxLayerViews[targetLayerId]?.zoom||1;
         highlightedRouteNodes = new Set();
         highlightedRouteEdges = new Set();
@@ -8058,19 +8115,19 @@
         if (meshEntryGateBtn) {
           meshEntryGateBtn.addEventListener("click", function () {
             SFX.navTick();
-            switchLayer("01");
+            switchLayer(getActiveLayerConfig().prevLayerId);
           });
         }
         if (meshNextLayerBtn) {
           meshNextLayerBtn.addEventListener("click", function () {
             SFX.navTick();
-            switchLayer("02");
+            switchLayer(getActiveLayerConfig().nextLayerId);
           });
         }
         if (meshCardNextLayerBtn) {
           meshCardNextLayerBtn.addEventListener("click", function () {
             SFX.navTick();
-            switchLayer("02");
+            switchLayer(getActiveLayerConfig().nextLayerId);
           });
         }
 
@@ -8352,9 +8409,7 @@
           }
         }
         if (converted > 0 && boardInitialized) {
-          if (!hasAnyValidMove(board)) {
-            generateBoard();
-          }
+          if(l3EnsurePlayableBoard())renderBoard();
           renderBoard();
         }
         return converted;
@@ -8581,8 +8636,77 @@
         };
       }
 
-      function hasAnyValidMove(grid) {
+      function l3IsQuarantined(r,c,bs=breachState) {
+        return Boolean(bs?.modifier?.quarantine?.includes(r+","+c));
+      }
+      function l3SwapAllowed(a,b,bs=breachState) {
+        return !l3IsQuarantined(a.r,a.c,bs)&&!l3IsQuarantined(b.r,b.c,bs);
+      }
+      function l3ReleaseMarks(cells,bs=breachState) {
+        if(!bs?.modifier||!Array.isArray(cells)||!cells.length)return 0;
+        const clears=new Set();
+        cells.forEach(({r,c})=>{[[0,0],[0,1],[0,-1],[1,0],[-1,0]].forEach(([dr,dc])=>clears.add((r+dr)+","+(c+dc)));});
+        const before=bs.modifier.matrix.length+bs.modifier.quarantine.length;
+        bs.modifier.matrix=bs.modifier.matrix.filter(k=>!clears.has(k));
+        bs.modifier.quarantine=bs.modifier.quarantine.filter(k=>!clears.has(k));
+        const released=before-bs.modifier.matrix.length-bs.modifier.quarantine.length;
+        if(released){bs.modifier.released=(bs.modifier.released||0)+released;uxLog(released+" DEFENCE MARKER"+(released===1?"":"S")+" CLEARED");}
+        return released;
+      }
+      function l3InitModifier(node) {
+        if(node.layerId!=="03")return null;
+        return {matrix:[...(node.matrix||[])],quarantine:[...(node.quarantine||[])],released:0,boss:Boolean(node.boss),phase:node.boss?1:0};
+      }
+      function l3HasMove(grid){
+        return hasAnyValidMove(grid,true);
+      }
+      function l3EnsurePlayableBoard(){
+        // The entire sealed region can never make an otherwise playable board unwinnable.
+        if(l3HasMove(board))return false;
+        if(breachState?.modifier?.quarantine?.length&&hasAnyValidMove(board,false)){
+          breachState.modifier.quarantine=[];
+          uxLog("FAILSAFE · QUARANTINE RELEASED TO RESTORE LEGAL MOVES.");
+          renderBreachHUD();return true;
+        }
+        generateBoard();
+        if(!l3HasMove(board)&&breachState?.modifier?.quarantine?.length){
+          breachState.modifier.quarantine=[];
+          uxLog("FAILSAFE · QUARANTINE RELEASED TO RESTORE LEGAL MOVES.");
+        }
+        return true;
+      }
+      function l3BossGate(bs=breachState){
+        if(!bs?.modifier?.boss)return 0;
+        return bs.modifier.phase===1?Math.ceil(bs.fwHpMax*2/3):bs.modifier.phase===2?Math.ceil(bs.fwHpMax/3):0;
+      }
+      function l3AdvanceBossPhase(bs=breachState){
+        if(!bs?.modifier?.boss||bs.modifier.phase>=3||bs.fwHp>l3BossGate(bs))return false;
+        bs.modifier.phase+=1;
+        if(bs.modifier.phase===2){
+          bs.modifier.matrix=[];bs.modifier.quarantine=["1,2","2,3","4,3"];
+          uxLog("PHASE 2 · QUARANTINE. MATCH BESIDE SEALED CELLS.");
+        }else{
+          bs.modifier.matrix=["2,4","4,2"];bs.modifier.quarantine=["1,1","3,3"];
+          uxLog("PHASE 3 · SENTINEL. BOTH DEFENCES ACTIVE.");
+        }
+        return true;
+      }
+      function l3RenderStatus() {
+        const box=uxEl("l3-modifier-status"),m=breachState?.modifier;
+        if(!box)return;
+        box.hidden=!m||(!m.boss&&!m.matrix.length&&!m.quarantine.length);
+        if(!m){delete box.dataset.phase;return;}
+        box.dataset.phase=String(m.phase);
+        const parts=[];
+        if(m.boss)parts.push("PHASE "+m.phase+"/3 · "+["","WARDEN","QUARANTINE","SENTINEL"][m.phase]+(m.phase<3?" · NEXT GATE "+l3BossGate() + " HP":""));
+        if(m.matrix.length)parts.push("M "+m.matrix.length+" · DAMAGE −35%");
+        if(m.quarantine.length)parts.push("Q "+m.quarantine.length+" · SWAPS BLOCKED");
+        if(m.matrix.length||m.quarantine.length)parts.push("Match beside marked cells to clear.");
+        box.textContent=parts.join(" | ");
+      }
+      function hasAnyValidMove(grid,respectQuarantine=true) {
         function testSwap(r1, c1, r2, c2) {
+          if(respectQuarantine&&!l3SwapAllowed({r:r1,c:c1},{r:r2,c:c2}))return false;
           const tmp = grid[r1][c1];
           grid[r1][c1] = grid[r2][c2];
           grid[r2][c2] = tmp;
@@ -8644,7 +8768,7 @@
               }
             }
           }
-        } while ((findMatches(grid).length > 0 || !hasAnyValidMove(grid)) && attempts < 30);
+        } while ((findMatches(grid).length > 0 || !hasAnyValidMove(grid,false)) && attempts < 60);
 
         board = grid;
         return board;
@@ -8687,7 +8811,11 @@
             btn.setAttribute("data-r", String(r));
             btn.setAttribute("data-c", String(c));
             btn.setAttribute("data-type", tile ? tile.type : "");
-            btn.setAttribute("aria-label", formatTileAriaLabel(tile, r, c));
+            const key=r+","+c,m=breachState?.modifier;
+            const matrix=Boolean(m?.matrix?.includes(key)),quarantine=l3IsQuarantined(r,c);
+            btn.setAttribute("aria-label",formatTileAriaLabel(tile,r,c)+(matrix?", matrix protected":"")+(quarantine?", quarantined, cannot swap":""));
+            if(matrix)btn.dataset.l3Matrix="true";
+            if(quarantine){btn.dataset.l3Quarantine="true";btn.setAttribute("aria-disabled","true");}
             btn.setAttribute("tabindex", boardCursor.r === r && boardCursor.c === c ? "0" : "-1");
 
             if (selectedCell && selectedCell.r === r && selectedCell.c === c) {
@@ -8724,6 +8852,10 @@
                 btn.appendChild(spA);
                 btn.appendChild(spB);
               }
+            }
+
+            if(matrix||quarantine){
+              const badge=document.createElement("span");badge.className="l3-cell-badge";badge.textContent=(matrix?"M":"")+(quarantine?"Q":"");badge.setAttribute("aria-hidden","true");btn.appendChild(badge);
             }
 
             if (dropOffsets && dropOffsets[r + "," + c]) {
@@ -9516,6 +9648,7 @@
 
       function normalizeVirusShapeId(shape, allowCrown) {
         if (allowCrown && shape === "crown") return "crown";
+        if(shape==="prism")return "prism";
         if (shape === "cluster" || shape === "shard") return "cluster";
         if (shape === "vortex" || shape === "worm") return "vortex";
         return "knot";
@@ -9526,6 +9659,7 @@
         if (s === "crown") {
           return ngxActive() ? "crown" : lastFreeShape;
         }
+        if(s==="prism"&&!isPrismUnlocked(currentState))return "knot";
         return s;
       }
 
@@ -9657,7 +9791,9 @@
           : "";
 
         let shapeBody = "";
-        if (s === "crown") {
+        if(s==="prism"){
+          shapeBody='<g filter="'+gritUrl+'"><path d="M0 -82 L71 -41 L71 41 L0 82 L-71 41 L-71 -41 Z" fill="none" stroke="'+p.mid+'" stroke-width="6"/><path d="M0 -82L0 82M-71 -41L71 41M71 -41L-71 41" stroke="'+p.dim+'" stroke-width="3"/><path d="M0 -54L47 -27L47 27L0 54L-47 27L-47 -27Z" fill="'+gradUrl+'" stroke="'+p.bright+'" stroke-width="3"/><path d="M0 -54L47 27L-47 27Z M0 54L47 -27L-47 -27Z" fill="none" stroke="'+p.bright+'" stroke-width="3" opacity=".85"/><rect class="virus-core-dot" x="-7" y="-7" width="14" height="14" transform="rotate(45)" fill="'+p.core+'"/></g>';
+        } else if (s === "crown") {
           /* CROWN: gold diamond core, 5 orbiting crown shard plates, thin halo ring — full Patch E material stack */
           let plates = "";
           for (let i = 0; i < 5; i += 1) {
@@ -9850,9 +9986,7 @@
             if (isNgx) customiseShapesEl.classList.add("has-ngx-crown");
             else customiseShapesEl.classList.remove("has-ngx-crown");
           }
-          const shapeItems = isNgx
-            ? CONFIG.VIRUS.shapes.concat([CONFIG.NGX.crownShape])
-            : CONFIG.VIRUS.shapes;
+          const shapeItems=CONFIG.VIRUS.shapes.concat([{id:"prism",label:"PRISM",locked:!isPrismUnlocked(currentState)}],isNgx?[CONFIG.NGX.crownShape]:[]);
           shapeItems.forEach(function (item) {
             const btn = document.createElement("button");
             btn.type = "button";
@@ -9868,7 +10002,8 @@
 
             const name = document.createElement("span");
             name.className = "customise-shape-name";
-            name.textContent = item.label+(activeShape===item.id?" ✓":"");
+            name.textContent=item.label+(item.locked?" · LOCKED":activeShape===item.id?" ✓":"");
+            if(item.locked){btn.disabled=true;btn.title="Complete Layer 03 to unlock PRISM";btn.setAttribute("aria-label","PRISM locked: complete Layer 03");}
 
             btn.appendChild(svg);
             btn.appendChild(name);
@@ -9996,7 +10131,7 @@
             renderCustomisePanel();
             return;
           }
-          if (shape !== "knot" && shape !== "cluster" && shape !== "vortex") return;
+          if(!isFreeVirusShape(shape))return;
           lastFreeShape = shape;
           currentState.virus = { shape: shape, colour: currentState.virus.colour };
           save(currentState);
@@ -10238,6 +10373,7 @@
               const nr = r + dirs[d].dr;
               const nc = c + dirs[d].dc;
               if (nr >= BOARD_SIZE || nc >= BOARD_SIZE) continue;
+              if(!l3SwapAllowed({r,c},{r:nr,c:nc}))continue;
               const tA = g[r] && g[r][c];
               const tB = g[nr] && g[nr][nc];
               if (!tA || !tB || tA.type === "zeroday" || tB.type === "zeroday" || tA.type === "gold" || tB.type === "gold") continue;
@@ -10290,6 +10426,7 @@
         return {
           nodeId: node.id,
           layerId: layerCfg.id,
+          modifier:l3InitModifier(node),
           isDuel: isDuel,
           decay: 0,
           decayTier: 0,
@@ -10420,7 +10557,7 @@
             }
           }
         }
-        renderPayloadPips();uxSetDanger();
+        renderPayloadPips();uxSetDanger();l3RenderStatus();
         if(!powerupTelegraphText && breachTelegraphEl && !breachTelegraphEl.classList.contains("is-cancelled")){
           const raw=breachState.telegraphedMove;
           const move=CONFIG.FIREWALL.moves[breachState.citadelNoHarden&&raw==="harden"?"scan":raw];
@@ -10431,14 +10568,14 @@
 
       function applyDamageToFirewall(amount, piercesShield) {
         if (!breachState || amount <= 0) return;
-        let remaining = amount;
+        let remaining=breachState.modifier?.matrix?.length?Math.max(1,Math.round(amount*.65)):amount;
         if (!piercesShield && breachState.fwShield > 0) {
           const absorbed = Math.min(breachState.fwShield, remaining);
           breachState.fwShield -= absorbed;
           remaining -= absorbed;
         }
         if (remaining > 0) {
-          breachState.fwHp = Math.max(0, breachState.fwHp - remaining);
+          breachState.fwHp=Math.max(l3BossGate(),breachState.fwHp-remaining);
         }
       }
 
@@ -10617,12 +10754,7 @@
       const resNoteEl = document.getElementById("res-note");
       const resultReturnBtn = document.getElementById("result-return-btn");
 
-      const SNIPPET_POOL_IDS = [
-        "s1", "s2", "s3", "s4", "s5",
-        "s6", "s7", "s8", "s9", "s10",
-        "s11", "s12", "s13", "s14",
-        "s15", "s16", "s17", "s18"
-      ];
+      const SNIPPET_POOL_IDS=CONFIG.VAULT.snippets.map(s=>s.id);
 
       function unlockNextSnippetId() {
         for (let i = 0; i < SNIPPET_POOL_IDS.length; i += 1) {
@@ -10677,12 +10809,20 @@
         uxEl("ux-result-retry").hidden=res.outcome==="WIN"&&!res.replay;
         uxEl("ux-result-vault").hidden=res.snippets<=0;
         const opened=res.outcome==="WIN"&&recentCaptureFx?(recentCaptureFx.newlyOpenedIds||[]).map(id=>getNodeById(id)?.name.toUpperCase()).filter(Boolean):[];
-        uxEl("ux-result-route").textContent=opened.length?"NEW ROUTES: "+opened.join(" · "):res.outcome==="WIN"&&node?.exit&&layerCfg.id==="01"?"LAYER 02 // SUBURB UNLOCKED":res.outcome==="WIN"?"LINK CAPTURED. RETURN TO THE NETWORK.":res.outcome==="TRACED"?"LINK LOST. RETAINED DATA IS BANKED.":"LOCAL PROGRESS IS SAVED; THIS BREACH WAS ABANDONED.";
+        const messages=[];
+        if(res.newLayerId)messages.push("LAYER "+res.newLayerId+" // "+getLayerConfig(res.newLayerId).title+" UNLOCKED");
+        if(opened.length)messages.push("NEW ROUTES: "+opened.join(" · "));
+        if(res.archiveRecovered)messages.push("ARCHIVE FRAGMENT RECOVERED");
+        if(res.evolutionUnlocked)messages.push("PRISM EVOLUTION UNLOCKED · CUSTOMISE");
+        uxEl("ux-result-route").textContent=messages.join(" · ")||(res.outcome==="WIN"?"LINK CAPTURED. RETURN TO THE NETWORK.":res.outcome==="TRACED"?"LINK LOST. RETAINED DATA IS BANKED.":"LOCAL PROGRESS IS SAVED; THIS BREACH WAS ABANDONED.");
+        uxEl("l3-result-archive").hidden=!res.archiveRecovered;
+        uxEl("l3-result-evolution").hidden=!res.evolutionUnlocked;
+        uxEl("l3-result-next").hidden=!res.newLayerId;
+        if(res.newLayerId)uxEl("l3-result-next").textContent="ENTER L"+res.newLayerId+" // "+getLayerConfig(res.newLayerId).title;
         if (resNoteEl) {
           if (res.outcome === "WIN") {
-            resNoteEl.textContent = res.replay
-              ? "REPLAY · SHARDS " + currentState.shards + "/" + CONFIG.MATCH.shardsPerSnippet
-              : "NODE CAPTURED · SHARDS " + currentState.shards + "/" + CONFIG.MATCH.shardsPerSnippet;
+            const archiveFull=CONFIG.VAULT.snippets.every(s=>currentState.snippets.includes(s.id));
+            resNoteEl.textContent=(res.replay?"REPLAY":"NODE CAPTURED")+" · SHARDS "+currentState.shards+(archiveFull?" BANKED · ARCHIVE FULL":"/"+CONFIG.MATCH.shardsPerSnippet);
           } else if (res.outcome === "TRACED") {
             resNoteEl.textContent = res.backupCopy ? "ALL DATA RETAINED" : "HALF DATA RETAINED";
           } else {
@@ -10706,7 +10846,7 @@
         let shardsEarned = 0;
         let shardsConverted = 0;
         let isReplay = false;
-        let layer03LockedToast = false;
+        let newLayerId=null;
         const usedBackupCopy = Boolean(breachState.keepAllDataOnTraced);
 
         if (outcome === "WIN") {
@@ -10721,20 +10861,18 @@
           if (!isReplay) {
             spEarned = node.exit ? layerCfg.exitFirstClearSP : layerCfg.firstClearSP;
             currentState.sp += spEarned;
-            unlockNextSnippetId();
-            snippetsEarned += 1;
+            if(unlockNextSnippetId())snippetsEarned += 1;
           }
 
           /* Patch H & N: mark node captured and recompute open children from ANY captured parent */
           const prevNodeStates = Object.assign({}, layerStateMap);
           layerStateMap[node.id] = "captured";
           recomputeLayerNodeStates(layerCfg.id, currentState);
-          if (layerCfg.id === "01" && node.id === "b8") {
-            /* Unlock Layer 02 entry node (Payphone) when Blast Door is captured */
-            recomputeLayerNodeStates("02", currentState);
-            if (currentState.layer < 2) currentState.layer = 2;
-          } else if (layerCfg.id === "02" && node.id === "u8") {
-            layer03LockedToast = true;
+          if(node.exit&&layerCfg.nextLayerId){
+            const next=layerCfg.nextLayerId;
+            recomputeLayerNodeStates(next,currentState);
+            currentState.layer=Math.max(currentState.layer,getLayerConfig(next).number);
+            if(!isReplay)newLayerId=next;
           }
           const newlyOpenedIds = [];
           layerCfg.nodes.forEach(function (n) {
@@ -10751,17 +10889,13 @@
 
           /* Auto-convert 3 shards -> 1 snippet */
           const totalShards = currentState.shards + shardsEarned;
-          shardsConverted = Math.floor(totalShards / CONFIG.MATCH.shardsPerSnippet);
-          currentState.shards = totalShards % CONFIG.MATCH.shardsPerSnippet;
-          for (let i = 0; i < shardsConverted; i += 1) {
-            unlockNextSnippetId();
-            snippetsEarned += 1;
-          }
+          const convertLimit=Math.floor(totalShards/CONFIG.MATCH.shardsPerSnippet);
+          while(shardsConverted<convertLimit&&unlockNextSnippetId()){shardsConverted++;snippetsEarned++;}
+          currentState.shards=totalShards-shardsConverted*CONFIG.MATCH.shardsPerSnippet;
 
           save(currentState);
-          if (layer03LockedToast) {
-            showToast("LAYER 03 — SIGNAL LOCKED");
-          }
+          if(newLayerId)showToast("LAYER "+newLayerId+" · "+getLayerConfig(newLayerId).title+" UNLOCKED");
+          else if(node.boss&&!isReplay)showToast("PRISM EVOLUTION UNLOCKED");
         } else if (outcome === "TRACED") {
           const tracedRatio = usedBackupCopy ? 1 : CONFIG.REWARDS.tracedDataRatio;
           dataEarned = Math.floor(breachState.dataEarned * tracedRatio);
@@ -10776,6 +10910,9 @@
           isDuel: Boolean(breachState.isDuel),
           decay: breachState.isDuel ? breachState.decay : 0,
           replay: isReplay,
+          newLayerId:newLayerId,
+          archiveRecovered:outcome==="WIN"&&!isReplay&&Boolean(node.archive),
+          evolutionUnlocked:outcome==="WIN"&&!isReplay&&Boolean(node.boss),
           backupCopy: usedBackupCopy,
           data: dataEarned,
           sp: spEarned,
@@ -10844,9 +10981,7 @@
             if (typeof onComplete === "function") onComplete("TRACED");
             return;
           }
-          if (!hasAnyValidMove(board)) {
-            generateBoard();
-          }
+          if(l3EnsurePlayableBoard())renderBoard();
           breachState.intendedFirewallSwap = pickFirewallDuelSwap(board);
           breachState.turnNumber += 1;
           renderBreachHUD();
@@ -10890,9 +11025,7 @@
         if (breachState.firewallSwapCancelled) {
           breachState.firewallSwapCancelled = false;
           breachState.telegraphCancelled = false;
-          if (!hasAnyValidMove(board)) {
-            generateBoard();
-          }
+          if(l3EnsurePlayableBoard())renderBoard();
           breachState.intendedFirewallSwap = pickFirewallDuelSwap(board);
           breachState.turnNumber += 1;
           renderBreachHUD();
@@ -10949,6 +11082,9 @@
         }
         breachState.turnHasX5 = false;
 
+        if(l3AdvanceBossPhase()){
+          l3EnsurePlayableBoard();renderBoard();renderBreachHUD();
+        }
         if (breachState.isDuel) {
           executeFirewallDuelTurn(onComplete);
           return;
@@ -11409,10 +11545,7 @@
 
         const runs = findMatches(board, armedCells);
         if (runs.length === 0) {
-          if (!hasAnyValidMove(board)) {
-            generateBoard();
-            renderBoard();
-          }
+          if(l3EnsurePlayableBoard())renderBoard();
           finalizePlayerTurn(onComplete);
           return;
         }
@@ -11453,6 +11586,9 @@
         };
         updateBreachDebugUI();
 
+        /* Release defence markers before scoring damage; matching beside a
+           marker is useful immediately and never needs an extra turn. */
+        l3ReleaseMarks(result.cells);
         /* 2. Apply base effects (exploit, stealth, data, payload, zeroday, shards) */
         applyWaveEffects(result);
 
@@ -11540,7 +11676,9 @@
         if (boardBusy || (breachState && breachState.ended)) return false;
         const dist = Math.abs(a.r - b.r) + Math.abs(a.c - b.c);
         if (dist !== 1) return false;
-
+        if(!l3SwapAllowed(a,b)){
+          selectedCell=null;renderBoard();uxLog("QUARANTINED · MATCH BESIDE THE MARKED CELL. NO TURN LOST.");uxResetHint();return false;
+        }
         uxClearHint();boardBusy = true;
         selectedCell = null;
         const activeSession = breachSessionId;
@@ -11606,7 +11744,7 @@
         lastMatchSummary = { type: "NONE", size: 0, shards: 0 };
         breachState = freshBreachState();
         hpDisplayVal = breachState.fwHp;
-        generateBoard();
+        generateBoard();l3EnsurePlayableBoard();
         clearDuelDecayEffects();
         if (breachState.isDuel) {
           breachState.intendedFirewallSwap = pickFirewallDuelSwap(board);
@@ -11665,6 +11803,7 @@
           if (!Number.isFinite(r) || !Number.isFinite(c)) return;
 
           uxClearHint();boardCursor={r,c};
+          if(l3IsQuarantined(r,c)){selectedCell=null;renderBoard();uxLog("QUARANTINED · MATCH BESIDE THE MARKED CELL.");uxResetHint();return;}
           if (!selectedCell) {
             selectedCell = { r: r, c: c };
             SFX.tap();
@@ -11724,6 +11863,7 @@
             if (e.preventDefault) e.preventDefault();
             if (boardBusy || (breachState && breachState.ended)) return;
             const cur = { r: boardCursor.r, c: boardCursor.c };
+            if(l3IsQuarantined(cur.r,cur.c)){selectedCell=null;renderBoard();uxLog("QUARANTINED · MATCH BESIDE THE MARKED CELL.");uxResetHint();return;}
             if (!selectedCell) {
               selectedCell = cur;
               SFX.tap();
@@ -12455,7 +12595,7 @@
             btn.setAttribute("data-tab", tabName);
             btn.setAttribute("aria-pressed", tabName === activeVaultTab ? "true" : "false");
             const cat=CONFIG.VAULT.snippets.filter(s=>s.tab===tabName);
-            btn.textContent = tabName.toUpperCase()+" "+cat.filter(s=>isSnippetUnlocked(s.id,currentState)).length+"/"+cat.length;
+            btn.textContent = tabName==="Archive"?"ARCHIVE "+countCapturedInLayer(currentState,"03")+"/8":tabName.toUpperCase()+" "+cat.filter(s=>isSnippetUnlocked(s.id,currentState)).length+"/"+cat.length;
             vaultTabsEl.appendChild(btn);
           });
         }
@@ -12463,12 +12603,31 @@
         if (!vaultListEl) return;
         vaultListEl.innerHTML = "";
 
+        if(activeVaultTab==="Archive"||uxVaultQuery){
+          const cfg=CONFIG.LAYERS["03"],map=getLayerStateMap("03",currentState);
+          if(activeVaultTab==="Archive")uxEl("ux-vault-next").textContent="MAINFRAME RECORDS · "+countCapturedInLayer(currentState,"03")+"/8 RECOVERED";
+          cfg.nodes.filter(n=>{
+            const captured=map[n.id]==="captured";
+            return (!uxVaultUnlockedOnly||captured)&&(!uxVaultQuery||
+              (n.name+" "+(captured?n.archive:"")).toLowerCase().includes(uxVaultQuery));
+          }).forEach(n=>{
+            const card=document.createElement("article"),unlocked=map[n.id]==="captured";
+            card.className="vault-card"+(unlocked?"":" is-locked");card.dataset.archiveNode=n.id;
+            const title=document.createElement("h3");title.className="vault-card-title";title.textContent=n.name.toUpperCase();
+            const body=document.createElement("p");body.className=unlocked?"l3-archive-fragment":"vault-locked-body";body.textContent=unlocked?n.archive:"REDACTED · CAPTURE THIS DEVICE TO RECOVER THE RECORD.";
+            card.append(title,body);vaultListEl.appendChild(card);
+          });
+          if(activeVaultTab==="Archive"&&!uxVaultQuery){
+            if(!vaultListEl.children.length){const p=document.createElement("p");p.className="ux-card-note";p.textContent="NO RECORDS RECOVERED YET.";vaultListEl.appendChild(p);}
+            return;
+          }
+        }
         const next=CONFIG.VAULT.snippets.find(s=>!isSnippetUnlocked(s.id,currentState));
         uxEl("ux-vault-next").textContent=next?"NEXT INTERCEPT: "+next.title.toUpperCase()+" · "+currentState.shards+"/"+CONFIG.MATCH.shardsPerSnippet+" SHARDS. CLEAR A NEW NODE OR COMPLETE THE SHARD SET.":"ARCHIVE COMPLETE.";
         const items = CONFIG.VAULT.snippets.filter(function (s) {
           return (uxVaultQuery ? (s.title+" "+s.lang+" "+s.tab).toLowerCase().includes(uxVaultQuery) : s.tab===activeVaultTab)&&(!uxVaultUnlockedOnly||isSnippetUnlocked(s.id,currentState));
         });
-        if(!items.length){const empty=document.createElement("p");empty.className="ux-card-note";empty.textContent="NO MATCHING INTERCEPTS. TRY ANOTHER CATEGORY OR CLEAR FILTERS.";vaultListEl.appendChild(empty);}
+        if(!items.length&&!vaultListEl.children.length){const empty=document.createElement("p");empty.className="ux-card-note";empty.textContent="NO MATCHING INTERCEPTS. TRY ANOTHER CATEGORY OR CLEAR FILTERS.";vaultListEl.appendChild(empty);}
 
         items.forEach(function (snippet) {
           const unlocked = isSnippetUnlocked(snippet.id, currentState);
@@ -12584,6 +12743,7 @@
         getLayerConfig: getLayerConfig,
         getLayerStateMap: getLayerStateMap,
         isLayer02Unlocked: isLayer02Unlocked,
+        isLayerUnlocked:id=>isLayerUnlocked(id,currentState),
         recomputeLayerNodeStates: recomputeLayerNodeStates,
         getEdges: function () { return getActiveLayerConfig().edges.slice(); },
         recomputeNodeStates: recomputeNodeStates,
@@ -13455,12 +13615,21 @@
       function uxReadCheckpoint() {
         try {
           const cp=JSON.parse(sessionStorage.getItem(UX_CHECKPOINT_KEY)||"null");
-          if(!cp||cp.v!==1||cp.profile!==uxProfileKey()||!cp.breach||cp.breach.ended)return null;
+          if(!cp||cp.v!==1||!cp.breach||cp.breach.ended)return null;
+          if(cp.profile!==uxProfileKey()){
+            if(cp.breach.layerId==="03"||Object.values(getLayerStateMap("03",currentState)).includes("captured"))return null;
+            const key=JSON.parse(uxProfileKey());delete key.layers["03"];key.layer=Math.min(key.layer,2);
+            if(cp.profile!==JSON.stringify(key))return null;
+          }
           const n=getNodeById(cp.breach.nodeId);
           if(!n||n.layerId!==cp.breach.layerId||getLayerStateMap(n.layerId,currentState)[n.id]==="locked")return null;
           if(!Array.isArray(cp.grid)||cp.grid.length!==BOARD_SIZE||cp.grid.some(row=>!Array.isArray(row)||row.length!==BOARD_SIZE||row.some(type=>!Object.prototype.hasOwnProperty.call(CONFIG.TILES,type))))return null;
           if(!Number.isFinite(cp.breach.fwHp)||cp.breach.fwHp<=0||cp.breach.fwHp>n.hp||!Number.isFinite(cp.breach.turnNumber))return null;
           if(!cp.scores||!cp.match||!Number.isFinite(cp.shards))return null;
+          if(n.layerId==="03"){
+            const m=cp.breach.modifier,validKeys=x=>Array.isArray(x)&&x.length<=8&&x.every(k=>typeof k==="string"&&/^[0-5],[0-5]$/.test(k))&&new Set(x).size===x.length;
+            if(!m||!validKeys(m.matrix)||!validKeys(m.quarantine)||Boolean(m.boss)!==Boolean(n.boss)||!Number.isInteger(m.phase)||m.phase<0||m.phase>(n.boss?3:0)||(n.boss&&m.phase<1))return null;
+          }
           return cp;
         }catch(_err){ return null; }
       }
@@ -13486,10 +13655,11 @@
       }
       function uxUpdateHero() {
         const el=uxEl("ux-hero-progress");if(!el)return;
-        const lid=isLayer02Unlocked()?"02":"01";
+        const lid=highestUnlockedLayer(currentState);
         const cfg=getLayerConfig(lid), inv=getSkillInvestment(currentState), done=countCapturedInLayer(currentState,lid);
-        el.textContent="LAYER "+lid+" · "+done+"/"+cfg.totalNodes+" CAPTURED · VIRUS LV "+(1+inv.stealth+inv.mesh+inv.fortress);
-        uxEl("ux-meshnet-command").textContent=done||lid==="02"?"CONTINUE MESHNET":"ENTER MESHNET";
+        HUD.setLeft("SITE 7 // "+(lid==="03"?"MAINFRAME":cfg.title));
+        el.textContent="LAYER "+lid+(lid==="03"?" MAINFRAME":"")+" · "+done+"/"+cfg.totalNodes+" CAPTURED · VIRUS LV "+(1+inv.stealth+inv.mesh+inv.fortress);
+        uxEl("ux-meshnet-command").textContent=done||lid!=="01"?"CONTINUE MESHNET":"ENTER MESHNET";
         const cp=uxReadCheckpoint();
         uxEl("ux-resume-command").hidden=!cp;
         uxEl("ux-resume-command").textContent=cp?"RESUME "+getNodeById(cp.breach.nodeId).name.toUpperCase():"RESUME BREACH";
@@ -13515,6 +13685,7 @@
         for(let r=0;r<BOARD_SIZE;r++)for(let c=0;c<BOARD_SIZE;c++) {
           for(const [dr,dc] of [[0,1],[1,0]]) {
             const nr=r+dr,nc=c+dc;if(nr>=BOARD_SIZE||nc>=BOARD_SIZE)continue;
+            if(!l3SwapAllowed({r,c},{r:nr,c:nc}))continue;
             const tmp=grid[r][c];grid[r][c]=grid[nr][nc];grid[nr][nc]=tmp;
             const valid=findMatches(grid,new Set([r+","+c,nr+","+nc])).length>0;
             grid[nr][nc]=grid[r][c];grid[r][c]=tmp;
@@ -13568,6 +13739,14 @@
           "Family PC":'<rect x="4" y="8" width="47" height="34" rx="3"/><path d="M14 48h27m-14-6v6M55 7h16v42H55zm4 9h8m-8 6h8"/><circle cx="63" cy="42" r="2"/>',
           "Doorbell":'<rect x="26" y="4" width="24" height="54" rx="8"/><circle cx="38" cy="17" r="5"/><circle cx="38" cy="43" r="8"/><path d="M33 29h10"/>',
           "Cable Box":'<rect x="6" y="21" width="64" height="28" rx="2"/><rect x="13" y="28" width="30" height="12"/><path d="M17 34h5m4 0h5m4 0h5M48 28h16M48 42h16"/><circle cx="58" cy="35" r="3"/>',
+          "Reception Terminal":'<rect x="7" y="7" width="62" height="35" rx="2"/><path d="M16 15h24m-24 7h32M22 49h32m-16-7v7M8 56h60"/>',
+          "Access Controller":'<rect x="15" y="5" width="46" height="52" rx="2"/><path d="M22 11h32v17H22zm0 25h8m7 0h8m-23 8h8m7 0h8"/><circle cx="52" cy="47" r="3"/>',
+          "Mail Archive":'<rect x="7" y="13" width="62" height="36" rx="2"/><path d="M8 15l30 20 30-20M8 48l22-17m38 17L46 31"/>',
+          "Accounting Server":'<rect x="10" y="6" width="56" height="50"/><path d="M10 17h56M10 29h56M10 41h56M21 11h29m-29 12h29m-29 12h29m-29 12h29"/><circle cx="59" cy="11" r="2"/><circle cx="59" cy="23" r="2"/>',
+          "Records Vault":'<rect x="10" y="4" width="56" height="54"/><rect x="15" y="9" width="46" height="44"/><circle cx="38" cy="31" r="11"/><path d="M38 17v28M24 31h28M15 15h7m-7 32h7"/>',
+          "Security Console":'<path d="M8 8h60v31H8zM8 39L3 53h70l-5-14M14 46h48"/><path d="M18 22h10l4-6 5 12 5-6h16"/>',
+          "Backup Array":'<rect x="6" y="7" width="64" height="49"/><path d="M13 13h50v9H13zm0 14h50v9H13zm0 14h50v9H13zM20 17h20m-20 14h20m-20 14h20"/><circle cx="56" cy="17" r="2"/><circle cx="56" cy="31" r="2"/><circle cx="56" cy="45" r="2"/>',
+          "Mainframe Sentinel":'<path d="M38 3L69 18v26L38 59 7 44V18zM38 11l21 10v20L38 51 17 41V21zM38 20l10 11-10 11-10-11zM38 3v8m0 40v8M7 18l10 3m42 0 10-3"/>',
           "Router":'<path d="M12 29h52v18H12zM20 29V8M56 29V8M23 39h4m6 0h4m6 0h4"/>',
           "Payphone":'<rect x="23" y="3" width="30" height="54"/><path d="M30 9h16v15H30zM31 31h14m-14 6h14m-14 6h14M53 13c14 7 12 22 0 30"/>'
         };
@@ -13578,7 +13757,7 @@
         document.querySelectorAll("[data-hero-command]").forEach(b=>b.addEventListener("click",e=>{
           e.stopPropagation();const cmd=b.dataset.heroCommand;SFX.tap();
           if(cmd==="settings")uxOpenSettings();
-          else if(cmd==="meshnet"){showScreen("meshnet");}
+          else if(cmd==="meshnet"){const next=highestUnlockedLayer(currentState);if(activeLayerId!==next)switchLayer(next);showScreen("meshnet");}
           else if(cmd==="resume")uxResumeCheckpoint();
           else showPanel(cmd);
         }));
@@ -13597,6 +13776,9 @@
         uxEl("ux-breach-help").addEventListener("click",()=>{uxGuideOpen=!uxGuideOpen;uxEl("ux-breach-guide").hidden=!uxGuideOpen;uxEl("ux-breach-help").setAttribute("aria-expanded",String(uxGuideOpen));});
         uxEl("ux-breach-hint").addEventListener("click",uxShowHint);
         uxEl("ux-result-retry").addEventListener("click",()=>{if(!lastBreachResult)return;openNodeScreen(lastBreachResult.nodeId);});
+        uxEl("l3-result-next").addEventListener("click",()=>{const id=lastBreachResult?.newLayerId;if(id&&switchLayer(id))showScreen("meshnet");});
+        uxEl("l3-result-evolution").addEventListener("click",()=>{showScreen("hero");showPanel("customise");});
+        uxEl("l3-result-archive").addEventListener("click",()=>{activeVaultTab="Archive";uxVaultQuery="";uxEl("ux-vault-search").value="";uxVaultUnlockedOnly=false;uxEl("ux-vault-filter").textContent="ALL";uxEl("ux-vault-filter").setAttribute("aria-pressed","false");showPanel("vault");});
         uxEl("ux-result-vault").addEventListener("click",()=>{const id=currentState.snippets[currentState.snippets.length-1];const snippet=CONFIG.VAULT.snippets.find(s=>s.id===id);if(snippet){activeVaultTab=snippet.tab;uxVaultQuery="";uxEl("ux-vault-search").value="";uxVaultUnlockedOnly=false;uxEl("ux-vault-filter").textContent="ALL";uxEl("ux-vault-filter").setAttribute("aria-pressed","false");}showPanel("vault");});
         uxEl("ux-vault-search").addEventListener("input",e=>{uxVaultQuery=e.target.value.trim().toLowerCase();renderVaultPanel();});
         uxEl("ux-vault-filter").addEventListener("click",()=>{uxVaultUnlockedOnly=!uxVaultUnlockedOnly;uxEl("ux-vault-filter").textContent=uxVaultUnlockedOnly?"UNLOCKED":"ALL";uxEl("ux-vault-filter").setAttribute("aria-pressed",String(uxVaultUnlockedOnly));renderVaultPanel();});
@@ -13615,7 +13797,7 @@
          BOOT
          ============================================================ */
       load();
-      if(isLayer02Unlocked())activeLayerId="02";
+      activeLayerId=highestUnlockedLayer(currentState);
       applyNgxOwnershipAnswer(resolveNgxOwnership());
       ngxLastActive = ngxActive();
       applyAccentPalette(currentState.virus.colour);
