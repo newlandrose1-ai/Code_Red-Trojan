@@ -5418,6 +5418,12 @@
     @media(max-width:359px){#breach-telegraph{font-size:12px;letter-spacing:0;}}
     #mutation-activate {min-width:90px;flex-shrink:0}
     #mutation-loadout {font:11px/1.45 var(--font-mono);margin:0;}
+      /* L04 instrument display: cold secondary signal, unchanged core tile palette. */
+    #app[data-campaign-layer="04"] #meshnet-viewport {background-color:#020507;background-image:linear-gradient(rgba(95,194,211,.075) 1px,transparent 1px),linear-gradient(90deg,rgba(95,194,211,.075) 1px,transparent 1px);background-size:34px 34px}
+    #app[data-campaign-layer="04"] .mesh-edge.is-open {stroke:#8edee9}
+    .breach-tile[data-l4-unstable="open"] {outline:2px dotted #8edee9;outline-offset:-2px}
+    .breach-tile[data-l4-unstable="sealed"] {outline:2px dashed #d4edf4;outline-offset:-2px}
+    .breach-tile[data-l4-unstable] .l3-cell-badge {color:#d4edf4;background:#06131a}
     </style>
 </head>
 <body>
@@ -6308,7 +6314,7 @@
           "03": {
             id:"03", number:3, title:"CORPORATE MAINFRAME", headerTitle:"03 // MAINFRAME",
             breadcrumbTitle:"LAYER 03 / MAINFRAME", bottomLabel:"CAPTURED",
-            entryNodeId:"c1", exitNodeId:"c8", prevLayerId:"02", nextLayerId:null,
+            entryNodeId:"c1", exitNodeId:"c8", prevLayerId:"02", nextLayerId:"04",
             unlockRequiresNode:{layerId:"02",nodeId:"u8"}, totalNodes:8, mirroredX:false,
             shieldCap:30, baseData:34, exitDataMultiplier:2, firstClearSP:1, exitFirstClearSP:2,
             edges:[["c1","c2"],["c1","c3"],["c2","c4"],["c2","c5"],["c3","c4"],["c3","c5"],
@@ -6324,6 +6330,23 @@
               {id:"c8",layerId:"03",mastery:{kind:"turns",target:16,label:"Defeat all three phases in 16 turns or fewer",bonus:12},index:8,name:"Mainframe Sentinel",exit:true,duel:true,boss:true,x:810,y:538,hp:210,shieldCap:30,queue:["scan","harden"],matrix:["2,2","3,3"],dossier:"Three phases: Warden, Quarantine, Sentinel. Damage stops at each phase gate until the opponent's next turn. Recover the PRISM evolution.",archive:"SENTINEL // You were never outside the network. Someone opened the door. NEXT: RESEARCH FACILITY."}
             ],
             initialNodeStates:{c1:"locked",c2:"locked",c3:"locked",c4:"locked",c5:"locked",c6:"locked",c7:"locked",c8:"locked"}
+          },
+          "04":{
+            id:"04",number:4,title:"RESEARCH FACILITY",headerTitle:"04 // RESEARCH",breadcrumbTitle:"LAYER 04 / RESEARCH",bottomLabel:"CAPTURED",
+            entryNodeId:"r1",exitNodeId:"r8",prevLayerId:"03",nextLayerId:null,
+            unlockRequiresNode:{layerId:"03",nodeId:"c8"},totalNodes:8,mirroredX:false,shieldCap:34,baseData:44,exitDataMultiplier:2,firstClearSP:1,exitFirstClearSP:3,
+            edges:[["r1","r2"],["r1","r3"],["r2","r4"],["r2","r5"],["r3","r4"],["r3","r5"],["r4","r6"],["r4","r7"],["r5","r6"],["r5","r7"],["r6","r8"],["r7","r8"]],
+            nodes:[
+              {id:"r1",layerId:"04",index:1,name:"Observation Console",mapLabel:"OBS. CONSOLE",exit:false,duel:false,x:108,y:582,hp:150,shieldCap:22,queue:["scan","harden","scan"],unstable:["2,2","3,3"],mastery:{kind:"stabilize",target:2,label:"Stabilise both volatile cells and win",bonus:16},dossier:"Volatile U cells are open on odd turns, sealed on even turns. Match beside them on any turn to stabilise them permanently.",archive:"OBSERVATION // The subject did not escape. It was transferred into a simulated exit."},
+              {id:"r2",layerId:"04",index:2,name:"Specimen Archive",exit:false,duel:false,x:288,y:302,hp:155,shieldCap:26,queue:["scan","scan","harden"],adaptive:true,mastery:{kind:"turns",target:12,label:"Clear in 12 turns or fewer",bonus:16},dossier:"Mirror response: primary red match prompts Harden next turn; primary orange prompts Trace Spike; all others prompt Scan. The next response is always announced.",archive:"SPECIMEN // Trial 07: identity stable. Trial 08: identity disputed. Both samples report being the original."},
+              {id:"r3",layerId:"04",index:3,name:"Sensor Hub",exit:false,duel:false,x:288,y:818,hp:155,shieldCap:26,queue:["scan","traceSpike","scan"],unstable:["1,2","3,4","4,1"],mastery:{kind:"pressure",target:35,label:"Clear with 35% trace or less",bonus:16},dossier:"Three volatile sensors alternate sealed/open. A lit U indicates the cell can be swapped now; U× indicates it cannot.",archive:"SENSOR // The expected external signal is absent. The observer itself is generating the reading."},
+              {id:"r4",layerId:"04",index:4,name:"Calibration Station",mapLabel:"CAL. STATION",exit:false,duel:false,x:468,y:280,hp:165,shieldCap:30,queue:["harden","scan","traceSpike"],unstable:["2,1","3,4"],adaptive:true,mastery:{kind:"stabilize",target:2,label:"Stabilise both volatile cells and win",bonus:16},dossier:"Alternating cells and Mirror response. Red → Harden; orange → Trace Spike; other primary matches → Scan next turn.",archive:"CALIBRATION // The control group has been removed. The experiment now measures the response of the observer."},
+              {id:"r5",layerId:"04",index:5,name:"Containment Monitor",mapLabel:"CONT. MONITOR",exit:false,duel:true,x:468,y:829,hp:165,shieldCap:30,queue:["scan","harden"],unstable:["1,1","4,4"],mastery:{kind:"pressure",target:40,label:"Clear with 40% decay or less",bonus:16},dossier:"Instrumented duel. Odd turns permit all volatile cells; even turns seal them for both participants. Adjacent matches permanently stabilise them.",archive:"CONTAINMENT // Former procedure: protect the system from the subject. Current procedure: protect the subject from the observer."},
+              {id:"r6",layerId:"04",index:6,name:"Test Terminal",exit:false,duel:false,x:648,y:325,hp:170,shieldCap:32,queue:["scan","traceSpike","harden"],matrix:["2,4"],unstable:["1,2","4,3"],adaptive:true,mastery:{kind:"shards",target:3,label:"Earn at least 3 shards in one clear",bonus:16},dossier:"One matrix absorbs incoming damage. Two volatile cells cycle. Red → Harden; orange → Trace Spike; other primary matches → Scan next turn.",archive:"TEST // Response does not match prediction. The subject has reached a decision the model cannot represent."},
+              {id:"r7",layerId:"04",index:7,name:"Quarantine Core",exit:false,duel:true,x:648,y:806,hp:175,shieldCap:34,queue:["scan","harden"],quarantine:["2,3"],unstable:["1,1","4,4"],mastery:{kind:"stabilize",target:2,label:"Stabilise both volatile cells and win",bonus:16},dossier:"One fixed quarantine cell and two volatile U cells. Plan the alternating windows, or match beside marked cells to release them.",archive:"QUARANTINE // Experimenter A requests termination. Experimenter B authorises continuation. Audit signature: identical."},
+              {id:"r8",layerId:"04",index:8,name:"Experimental Guardian",mapLabel:"GUARDIAN",exit:true,duel:true,boss:true,x:810,y:538,hp:228,shieldCap:34,queue:["scan","harden"],unstable:["2,2","3,3"],mastery:{kind:"turns",target:18,label:"Defeat all phases in 18 turns or fewer",bonus:16},dossier:"Three phases: Specimen, Containment, Experiment. Alternating seals and matrix gates protect the Guardian. Recover LATTICE evolution.",archive:"GUARDIAN // I was not guarding the experiment. I was keeping the observer in. NEXT: RESTRICTED CENTRAL NETWORK."}
+            ],
+            initialNodeStates:{r1:"locked",r2:"locked",r3:"locked",r4:"locked",r5:"locked",r6:"locked",r7:"locked",r8:"locked"}
           }
         },
 
@@ -6356,7 +6379,7 @@
           {id:"null_signal",branch:"stealth",master:"phantom",name:"Null Signal",code:"NS",cost:3,manual:true,desc:"Once per breach, cancel the next uncancelled firewall move or duel swap. Does not stack with a delayed or cancelled move.",glyph:"M-88 0h24 M64 0h24 M0 -88v24 M0 64v24 M-12 -76h24 M-12 76h24"},
           {id:"chain_relay",branch:"mesh",master:"swarm",name:"Chain Relay",code:"CR",cost:3,manual:false,desc:"First player cascade (chain ×2 or more) adds 3 payload charge. Can trigger a payload immediately.",glyph:"M-84 -44h12v12h-12z M72 -44h12v12H72z M-84 32h12v12h-12z M72 32h12v12H72z M-66 -36h12 M54 -36h12 M-66 38h12 M54 38h12"},
           {id:"overclock",branch:"mesh",master:"swarm",name:"Overclock",code:"OC",cost:3,manual:true,desc:"Once per breach, add up to 3 payload charge, stopping one short of firing. Plan the finishing match.",glyph:"M-82 -40h20l-14 22h16l-18 26 M82 40H62l14 -22H60l18 -26"},
-          {id:"phase_anchor",branch:"fortress",master:"citadel",name:"Phase Anchor",code:"PA",cost:3,manual:true,desc:"Once per breach, release one quarantine marker (then matrix), or remove up to 12 shield if no markers remain. Does not count toward match-cleared mastery.",glyph:"M-86 -62h20v5h-15v15h-5z M86 -62H66v5h15v15h5z M-86 62h20v-5h-15V42h-5z M86 62H66v-5h15V42h5z"},
+          {id:"phase_anchor",branch:"fortress",master:"citadel",name:"Phase Anchor",code:"PA",cost:3,manual:true,desc:"Once per breach, release one quarantine marker, sealed volatile cell, or matrix (in that order); otherwise remove up to 12 shield. Does not count toward match-cleared mastery.",glyph:"M-86 -62h20v5h-15v15h-5z M86 -62H66v5h15v15h5z M-86 62h20v-5h-15V42h-5z M86 62H66v-5h15V42h5z"},
           {id:"last_stand",branch:"fortress",master:"citadel",name:"Last Stand",code:"LS",cost:3,manual:false,desc:"Once per breach, survive a lethal trace or decay check at 80% capacity. Does not prevent the next lethal check.",glyph:"M-85 -75h170v12 M85 75H-85V63 M-85 -55v110 M85 -55v110"}
         ],
 
@@ -6508,7 +6531,15 @@
             {id:"s23",tab:"Automation",title:"Frame cancellation",lang:"JS",code:"let frame=0;const schedule=fn=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(fn)};"},
             {id:"s24",tab:"Data",title:"Immutable update",lang:"JS",code:"const update=(obj,key,value)=>({...obj,[key]:value});"},
             {id:"s25",tab:"UI",title:"Screen reader status",lang:"HTML",code:"<p role='status' aria-live='polite'>READY</p>"},
-            {id:"s26",tab:"Logic",title:"Progress ratio",lang:"JS",code:"const ratio=(value,max)=>max>0?Math.min(1,Math.max(0,value/max)):0;"}
+            {id:"s26",tab:"Logic",title:"Progress ratio",lang:"JS",code:"const ratio=(value,max)=>max>0?Math.min(1,Math.max(0,value/max)):0;"},
+            {id:"s27",tab:"Logic",title:"Turn parity",lang:"JS",code:"const evenTurn=turn=>turn%2===0;"},
+            {id:"s28",tab:"Data",title:"Stable sort",lang:"JS",code:"const byIndex=items=>[...items].sort((a,b)=>a.index-b.index);"},
+            {id:"s29",tab:"UI",title:"Instrument label",lang:"HTML",code:"<output aria-live='polite'>STABLE</output>"},
+            {id:"s30",tab:"Logic",title:"Bounded counter",lang:"JS",code:"const step=(count,max)=>(count+1)%max;"},
+            {id:"s31",tab:"Data",title:"Set intersection",lang:"JS",code:"const intersect=(a,b)=>a.filter(x=>b.includes(x));"},
+            {id:"s32",tab:"Automation",title:"Animation guard",lang:"JS",code:"const canAnimate=prefs=>prefs.motion!=='reduced';"},
+            {id:"s33",tab:"UI",title:"Square phosphor contact",lang:"CSS",code:".contact{width:4px;height:4px;background:currentColor;}"},
+            {id:"s34",tab:"Data",title:"Record range",lang:"JS",code:"const clamp=(v,lo,hi)=>Math.min(hi,Math.max(lo,v));"}
           ]
         },
 
@@ -6802,6 +6833,7 @@
             vortex: "vortex",
             crown: "crown",
             prism: "prism",
+            lattice: "lattice",
             spore: "knot",
             shard: "cluster",
             worm: "vortex"
@@ -6812,7 +6844,7 @@
             : CONFIG.VIRUS.defaultShape;
           const rawColour = Number.isFinite(raw.virus.colour) ? Math.floor(raw.virus.colour) : CONFIG.VIRUS.defaultColour;
           base.virus.colour = rawColour >= 0 && rawColour <= 2 ? rawColour : CONFIG.VIRUS.defaultColour;
-          if(base.virus.shape==="prism"&&!isPrismUnlocked(base))base.virus.shape=CONFIG.VIRUS.defaultShape;
+          if((base.virus.shape==="prism"&&!isPrismUnlocked(base))||(base.virus.shape==="lattice"&&!isLatticeUnlocked(base)))base.virus.shape=CONFIG.VIRUS.defaultShape;
         }
 
         base.ngx = {
@@ -6890,7 +6922,7 @@
       }
 
       function isFreeVirusShape(shape) {
-        return shape==="knot"||shape==="cluster"||shape==="vortex"||(shape==="prism"&&isPrismUnlocked(currentState));
+        return shape==="knot"||shape==="cluster"||shape==="vortex"||(shape==="prism"&&isPrismUnlocked(currentState))||(shape==="lattice"&&isLatticeUnlocked(currentState));
       }
 
       let currentState = freshState();
@@ -7928,6 +7960,7 @@
       }
       function isLayer02Unlocked(){return isLayerUnlocked("02",currentState);}
       function isPrismUnlocked(stateObj){return isLayerUnlocked("03",stateObj)&&getLayerStateMap("03",stateObj).c8==="captured";}
+      function isLatticeUnlocked(stateObj){return isLayerUnlocked("04",stateObj)&&getLayerStateMap("04",stateObj).r8==="captured";}
 
       function getMeshFieldMetrics() {
         const vw = meshViewport && meshViewport.clientWidth ? meshViewport.clientWidth : (window.innerWidth || 390);
@@ -8054,7 +8087,7 @@
         const mut=equippedMutation(currentState),loadout=uxEl("mutation-loadout");
         loadout.hidden=!mut;loadout.textContent=mut?"MUTATION // "+mut.name.toUpperCase()+" · "+mut.desc:"";
         const dossier=uxEl("l3-node-dossier");dossier.hidden=!node.dossier;dossier.textContent=node.dossier||"";
-        if(node.boss)uxEl("ux-node-status").textContent=(alreadyCaptured?"REPLAY // ":"FIRST CLEAR // ")+"THREE-PHASE SENTINEL";
+        if(node.boss)uxEl("ux-node-status").textContent=(alreadyCaptured?"REPLAY // ":"FIRST CLEAR // ")+(node.layerId==="04"?"THREE-PHASE GUARDIAN":"THREE-PHASE SENTINEL");
         nodeBreachBtn.textContent=alreadyCaptured?"REPLAY BREACH":"INITIATE BREACH";
         const record=currentState.records?.[node.id],box=uxEl("mastery-node");
         box.hidden=!node.mastery&&!record;
@@ -8325,7 +8358,7 @@
 
           const label = document.createElement("span");
           label.className = "mesh-node-label";
-          label.textContent = node.index + " " + node.name.toUpperCase();
+          label.textContent = node.index + " " + (node.mapLabel||node.name).toUpperCase();
 
           btn.appendChild(svg);
           if(currentState.records?.[node.id]?.mastered){const badge=document.createElement("span");badge.className="mastery-node-badge";badge.textContent="◆";badge.setAttribute("aria-hidden","true");btn.appendChild(badge);btn.setAttribute("aria-label",btn.getAttribute("aria-label")+", mastery complete");}
@@ -8929,8 +8962,11 @@
         };
       }
 
+      function l4Sealed(bs=breachState){
+        return Boolean(bs?.modifier?.unstable?.length&&bs.turnNumber%2===0&&bs.modifier.bypassTurn!==bs.turnNumber);
+      }
       function l3IsQuarantined(r,c,bs=breachState) {
-        return Boolean(bs?.modifier?.quarantine?.includes(r+","+c));
+        return Boolean(bs?.modifier?.quarantine?.includes(r+","+c)||(l4Sealed(bs)&&bs.modifier.unstable.includes(r+","+c)));
       }
       function l3SwapAllowed(a,b,bs=breachState) {
         return !l3IsQuarantined(a.r,a.c,bs)&&!l3IsQuarantined(b.r,b.c,bs);
@@ -8942,13 +8978,20 @@
         const before=bs.modifier.matrix.length+bs.modifier.quarantine.length;
         bs.modifier.matrix=bs.modifier.matrix.filter(k=>!clears.has(k));
         bs.modifier.quarantine=bs.modifier.quarantine.filter(k=>!clears.has(k));
+        const unstableBefore=bs.modifier.unstable?.length||0;
+        if(bs.modifier.unstable)bs.modifier.unstable=bs.modifier.unstable.filter(k=>!clears.has(k));
+        const stabilized=unstableBefore-(bs.modifier.unstable?.length||0);
+        if(stabilized)bs.modifier.stabilized=(bs.modifier.stabilized||0)+stabilized;
         const released=before-bs.modifier.matrix.length-bs.modifier.quarantine.length;
         if(released){bs.modifier.released=(bs.modifier.released||0)+released;uxLog(released+" DEFENCE MARKER"+(released===1?"":"S")+" CLEARED");}
-        return released;
+        if(stabilized)uxLog(stabilized+" VOLATILE CELL"+(stabilized===1?"":"S")+" STABILISED");
+        return released+stabilized;
       }
       function l3InitModifier(node) {
-        if(node.layerId!=="03")return null;
-        return {matrix:[...(node.matrix||[])],quarantine:[...(node.quarantine||[])],released:0,boss:Boolean(node.boss),phase:node.boss?1:0};
+        if(node.layerId!=="03"&&node.layerId!=="04")return null;
+        const base={matrix:[...(node.matrix||[])],quarantine:[...(node.quarantine||[])],released:0,boss:Boolean(node.boss),phase:node.boss?1:0};
+        if(node.layerId==="04")Object.assign(base,{unstable:[...(node.unstable||[])],stabilized:0,bypassTurn:0,adaptive:Boolean(node.adaptive),response:null,firstMatch:null});
+        return base;
       }
       function l3HasMove(grid){
         return hasAnyValidMove(grid,true);
@@ -8956,6 +8999,12 @@
       function l3EnsurePlayableBoard(){
         // The entire sealed region can never make an otherwise playable board unwinnable.
         if(l3HasMove(board))return false;
+        if(l4Sealed()){
+          // An even-turn seal can never leave the player without a legal move.
+          // Open the volatile cells for this turn only; no mastery credited.
+          breachState.modifier.bypassTurn=breachState.turnNumber;
+          if(l3HasMove(board)){uxLog("MEMORY FAILSAFE · VOLATILE CELLS OPEN THIS TURN.");return true;}
+        }
         if(breachState?.modifier?.quarantine?.length&&hasAnyValidMove(board,false)){
           breachState.modifier.quarantine=[];
           uxLog("FAILSAFE · QUARANTINE RELEASED TO RESTORE LEGAL MOVES.");
@@ -8975,6 +9024,15 @@
       function l3AdvanceBossPhase(bs=breachState){
         if(!bs?.modifier?.boss||bs.modifier.phase>=3||bs.fwHp>l3BossGate(bs))return false;
         bs.modifier.phase+=1;
+        if(bs.layerId==="04"){
+          const phase=bs.modifier.phase;
+          bs.modifier.matrix=phase===2?["2,4","4,2"]:["2,2"];
+          bs.modifier.quarantine=phase===2?[]:["1,4"];
+          bs.modifier.unstable=phase===2?["1,1","4,4"]:["1,2","4,3","3,1"];
+          bs.modifier.bypassTurn=0;
+          uxLog(phase===2?"PHASE 2 · CONTAINMENT: MATRIX + VOLATILE":"PHASE 3 · EXPERIMENT: COMBINED DEFENCES");
+          return true;
+        }
         if(bs.modifier.phase===2){
           bs.modifier.matrix=[];bs.modifier.quarantine=["1,2","2,3","4,3"];
           uxLog("PHASE 2 · QUARANTINE. MATCH BESIDE SEALED CELLS.");
@@ -8987,15 +9045,29 @@
       function l3RenderStatus() {
         const box=uxEl("l3-modifier-status"),m=breachState?.modifier;
         if(!box)return;
-        box.hidden=!m||(!m.boss&&!m.matrix.length&&!m.quarantine.length);
+        box.hidden=!m||(!m.boss&&!m.matrix.length&&!m.quarantine.length&&!m.unstable?.length&&!m.adaptive);
         if(!m){delete box.dataset.phase;return;}
         box.dataset.phase=String(m.phase);
         const parts=[];
-        if(m.boss)parts.push("PHASE "+m.phase+"/3 · "+["","WARDEN","QUARANTINE","SENTINEL"][m.phase]+(m.phase<3?" · NEXT GATE "+l3BossGate() + " HP":""));
+        if(m.boss)parts.push("PHASE "+m.phase+"/3 · "+(breachState.layerId==="04"?["","SPECIMEN","CONTAINMENT","EXPERIMENT"]:["","WARDEN","QUARANTINE","SENTINEL"])[m.phase]+(m.phase<3?" · NEXT GATE "+l3BossGate()+" HP":""));
         if(m.matrix.length)parts.push("M "+m.matrix.length+" · DAMAGE −35%");
         if(m.quarantine.length)parts.push("Q "+m.quarantine.length+" · SWAPS BLOCKED");
-        if(m.matrix.length||m.quarantine.length)parts.push("Match beside marked cells to clear.");
+        if(m.unstable?.length)parts.push("U "+m.unstable.length+" · "+(l4Sealed()?"SEALED · OPEN NEXT TURN":m.bypassTurn===breachState.turnNumber?"FAILSAFE OPEN THIS TURN":"OPEN · SEAL NEXT TURN"));
+        if(m.adaptive)parts.push("MIRROR · PRIMARY RED→HARDEN · ORANGE→SPIKE · ELSE SCAN");
+        if(m.matrix.length||m.quarantine.length||m.unstable?.length)parts.push("Match beside marks to clear.");
         box.textContent=parts.join(" | ");
+      }
+      function l4RefreshTurn(){
+        if(breachState?.layerId!=="04"||!breachState.modifier?.unstable?.length)return;
+        l3EnsurePlayableBoard();
+        if(breachState.isDuel)breachState.intendedFirewallSwap=pickFirewallDuelSwap(board);
+        renderBoard();
+      }
+      function l4AdaptiveMove(defaultMove){
+        const mod=breachState?.modifier;
+        if(!mod?.adaptive||!mod.firstMatch)return defaultMove;
+        mod.response=mod.firstMatch;
+        return mod.firstMatch==="exploit"?"harden":mod.firstMatch==="payload"?"traceSpike":"scan";
       }
       function hasAnyValidMove(grid,respectQuarantine=true) {
         function testSwap(r1, c1, r2, c2) {
@@ -9105,9 +9177,10 @@
             btn.setAttribute("data-c", String(c));
             btn.setAttribute("data-type", tile ? tile.type : "");
             const key=r+","+c,m=breachState?.modifier;
-            const matrix=Boolean(m?.matrix?.includes(key)),quarantine=l3IsQuarantined(r,c);
-            btn.setAttribute("aria-label",formatTileAriaLabel(tile,r,c)+(matrix?", matrix protected":"")+(quarantine?", quarantined, cannot swap":""));
+            const matrix=Boolean(m?.matrix?.includes(key)),quarantine=l3IsQuarantined(r,c),unstable=Boolean(m?.unstable?.includes(key));
+            btn.setAttribute("aria-label",formatTileAriaLabel(tile,r,c)+(matrix?", matrix protected":"")+(unstable?(quarantine?", volatile sealed, cannot swap":", volatile open, seals next turn"):quarantine?", quarantined, cannot swap":""));
             if(matrix)btn.dataset.l3Matrix="true";
+            if(unstable)btn.dataset.l4Unstable=l4Sealed()?"sealed":"open";
             if(quarantine){btn.dataset.l3Quarantine="true";btn.setAttribute("aria-disabled","true");}
             btn.setAttribute("tabindex", boardCursor.r === r && boardCursor.c === c ? "0" : "-1");
 
@@ -9147,8 +9220,8 @@
               }
             }
 
-            if(matrix||quarantine){
-              const badge=document.createElement("span");badge.className="l3-cell-badge";badge.textContent=(matrix?"M":"")+(quarantine?"Q":"");badge.setAttribute("aria-hidden","true");btn.appendChild(badge);
+            if(matrix||quarantine||unstable){
+              const badge=document.createElement("span");badge.className="l3-cell-badge";badge.textContent=(matrix?"M":"")+(unstable?(quarantine?"U×":"U"):(quarantine?"Q":""));badge.setAttribute("aria-hidden","true");btn.appendChild(badge);
             }
 
             if (dropOffsets && dropOffsets[r + "," + c]) {
@@ -9977,7 +10050,7 @@
 
       function normalizeVirusShapeId(shape, allowCrown) {
         if (allowCrown && shape === "crown") return "crown";
-        if(shape==="prism")return "prism";
+        if(shape==="prism"||shape==="lattice")return shape;
         if (shape === "cluster" || shape === "shard") return "cluster";
         if (shape === "vortex" || shape === "worm") return "vortex";
         return "knot";
@@ -9988,7 +10061,7 @@
         if (s === "crown") {
           return ngxActive() ? "crown" : lastFreeShape;
         }
-        if(s==="prism"&&!isPrismUnlocked(currentState))return "knot";
+        if(s==="prism"&&!isPrismUnlocked(currentState)||s==="lattice"&&!isLatticeUnlocked(currentState))return "knot";
         return s;
       }
 
@@ -10120,7 +10193,9 @@
           : "";
 
         let shapeBody = "";
-        if(s==="prism"){
+        if(s==="lattice"){
+          shapeBody='<g filter="'+gritUrl+'" shape-rendering="crispEdges"><path d="M-64 -64H64V64H-64Z M-42 -42H42V42H-42Z" fill="none" stroke="'+p.mid+'" stroke-width="5" transform="rotate(45)"/><path d="M-70 0H70M0 -70V70M-50 -50L50 50M50 -50L-50 50" stroke="'+p.accent+'" stroke-width="3"/><path d="M-32 -32H32V32H-32Z" transform="rotate(45)" fill="'+gradUrl+'" stroke="'+p.bright+'" stroke-width="4"/><path d="M-14 0H14M0 -14V14" stroke="'+p.core+'" stroke-width="5"/><g fill="'+p.bright+'"><rect x="-78" y="-5" width="10" height="10"/><rect x="68" y="-5" width="10" height="10"/><rect x="-5" y="-78" width="10" height="10"/><rect x="-5" y="68" width="10" height="10"/></g></g>';
+        } else if(s==="prism"){
           shapeBody='<g filter="'+gritUrl+'"><path d="M0 -82 L71 -41 L71 41 L0 82 L-71 41 L-71 -41 Z" fill="none" stroke="'+p.mid+'" stroke-width="6"/><path d="M0 -82L0 82M-71 -41L71 41M71 -41L-71 41" stroke="'+p.dim+'" stroke-width="3"/><path d="M0 -54L47 -27L47 27L0 54L-47 27L-47 -27Z" fill="'+gradUrl+'" stroke="'+p.bright+'" stroke-width="3"/><path d="M0 -54L47 27L-47 27Z M0 54L47 -27L-47 -27Z" fill="none" stroke="'+p.bright+'" stroke-width="3" opacity=".85"/><rect class="virus-core-dot" x="-7" y="-7" width="14" height="14" transform="rotate(45)" fill="'+p.core+'"/></g>';
         } else if (s === "crown") {
           /* CROWN: gold diamond core, 5 orbiting crown shard plates, thin halo ring — full Patch E material stack */
@@ -10325,7 +10400,7 @@
             if (isNgx) customiseShapesEl.classList.add("has-ngx-crown");
             else customiseShapesEl.classList.remove("has-ngx-crown");
           }
-          const shapeItems=CONFIG.VIRUS.shapes.concat([{id:"prism",label:"PRISM",locked:!isPrismUnlocked(currentState)}],isNgx?[CONFIG.NGX.crownShape]:[]);
+          const shapeItems=CONFIG.VIRUS.shapes.concat([{id:"prism",label:"PRISM",locked:!isPrismUnlocked(currentState)},{id:"lattice",label:"LATTICE",locked:!isLatticeUnlocked(currentState)}],isNgx?[CONFIG.NGX.crownShape]:[]);
           shapeItems.forEach(function (item) {
             const btn = document.createElement("button");
             btn.type = "button";
@@ -10342,7 +10417,7 @@
             const name = document.createElement("span");
             name.className = "customise-shape-name";
             name.textContent=item.label+(item.locked?" · LOCKED":activeShape===item.id?" ✓":"");
-            if(item.locked){btn.disabled=true;btn.title="Complete Layer 03 to unlock PRISM";btn.setAttribute("aria-label","PRISM locked: complete Layer 03");}
+            if(item.locked){const layer=item.id==="lattice"?"04":"03";btn.disabled=true;btn.title="Complete Layer "+layer+" to unlock "+item.label;btn.setAttribute("aria-label",item.label+" locked: complete Layer "+layer);}
 
             btn.appendChild(svg);
             btn.appendChild(name);
@@ -10936,7 +11011,7 @@
         if(d.id==="ghost_buffer"&&mutationPressure()<10)return "NEED 10 PRESSURE";
         if(d.id==="null_signal"&&(breachState.firewallSwapCancelled||breachState.telegraphCancelled||breachState.phantomCancelFirst||breachState.firstMoveDelayTurns>0))return "MOVE ALREADY PROTECTED";
         if(d.id==="overclock"&&breachState.payloadCharge>=breachState.payloadRequired-1)return "PAYLOAD PRIMED";
-        if(d.id==="phase_anchor"&&!breachState.modifier?.quarantine?.length&&!breachState.modifier?.matrix?.length&&breachState.fwShield<=0)return "NO DEFENCE TO RELEASE";
+        if(d.id==="phase_anchor"&&!breachState.modifier?.quarantine?.length&&!breachState.modifier?.matrix?.length&&!(l4Sealed()&&breachState.modifier?.unstable?.length)&&breachState.fwShield<=0)return "NO DEFENCE TO RELEASE";
         return "";
       }
       function renderMutationHUD(){
@@ -10964,6 +11039,7 @@
         }else if(d.id==="phase_anchor"){
           const m=breachState.modifier;
           if(m?.quarantine?.length){m.quarantine.shift();detail="QUARANTINE RELEASED";}
+          else if(m?.unstable?.length&&l4Sealed()){m.unstable.shift();detail="VOLATILE SEAL RELEASED";}
           else if(m?.matrix?.length){m.matrix.shift();detail="MATRIX RELEASED";}
           else{const before=breachState.fwShield;breachState.fwShield=Math.max(0,before-12);detail="SHIELD −"+(before-breachState.fwShield);}
           // Manual marker removal is not a match and never earns mastery credit.
@@ -11126,22 +11202,22 @@
         if (breachState.holdTelegraphOnce) {
           breachState.holdTelegraphOnce = false;
           breachState.telegraphedMove = breachState.queue[breachState.queueIndex];
-          breachState.turnNumber += 1;
+          breachState.turnNumber += 1;l4RefreshTurn();
           renderBreachHUD();
           return;
         }
         if (breachState.queueAlreadyAdvanced) {
           breachState.queueAlreadyAdvanced = false;
-          breachState.turnNumber += 1;
+          breachState.turnNumber += 1;l4RefreshTurn();
           renderBreachHUD();
           return;
         }
         breachState.queueIndex = (breachState.queueIndex + 1) % breachState.queue.length;
-        const nextMove = breachState.queue[breachState.queueIndex];
+        const nextMove = l4AdaptiveMove(breachState.queue[breachState.queueIndex]);
         breachState.telegraphedMove = breachState.citadelNoHarden && nextMove === "harden"
           ? "scan"
           : nextMove;
-        breachState.turnNumber += 1;
+        breachState.turnNumber += 1;l4RefreshTurn();
         renderBreachHUD();
       }
 
@@ -11213,10 +11289,11 @@
         if(res.newLayerId)messages.push("LAYER "+res.newLayerId+" // "+getLayerConfig(res.newLayerId).title+" UNLOCKED");
         if(opened.length)messages.push("NEW ROUTES: "+opened.join(" · "));
         if(res.archiveRecovered)messages.push("ARCHIVE FRAGMENT RECOVERED");
-        if(res.evolutionUnlocked)messages.push("PRISM EVOLUTION UNLOCKED · CUSTOMISE");
+        if(res.evolutionUnlocked)messages.push((res.evolutionName||"PRISM")+" EVOLUTION UNLOCKED · CUSTOMISE");
         uxEl("ux-result-route").textContent=messages.join(" · ")||(res.outcome==="WIN"?"LINK CAPTURED. RETURN TO THE NETWORK.":res.outcome==="TRACED"?"LINK LOST. RETAINED DATA IS BANKED.":"LOCAL PROGRESS IS SAVED; THIS BREACH WAS ABANDONED.");
         uxEl("l3-result-archive").hidden=!res.archiveRecovered;
         uxEl("l3-result-evolution").hidden=!res.evolutionUnlocked;
+        if(res.evolutionUnlocked)uxEl("l3-result-evolution").textContent="PREVIEW "+(res.evolutionName||"PRISM")+" EVOLUTION";
         uxEl("l3-result-next").hidden=!res.newLayerId;
         const personal=res.personalRecord,recordBox=uxEl("record-result");
         recordBox.hidden=!personal;
@@ -11244,6 +11321,7 @@
         if(g.kind==="turns")return bs.turnNumber<=g.target;
         if(g.kind==="pressure")return recordPressure(bs)<=g.target;
         if(g.kind==="markers")return (bs.modifier?.released||0)>=g.target;
+        if(g.kind==="stabilize")return (bs.modifier?.stabilized||0)>=g.target;
         if(g.kind==="shards")return bs.shardsEarned>=g.target;
         return false;
       }
@@ -11334,7 +11412,7 @@
 
           save(currentState);
           if(newLayerId)showToast("LAYER "+newLayerId+" · "+getLayerConfig(newLayerId).title+" UNLOCKED");
-          else if(node.boss&&!isReplay)showToast("PRISM EVOLUTION UNLOCKED");
+          else if(node.boss&&!isReplay)showToast((node.layerId==="04"?"LATTICE":"PRISM")+" EVOLUTION UNLOCKED");
         } else if (outcome === "TRACED") {
           const tracedRatio = usedBackupCopy ? 1 : CONFIG.REWARDS.tracedDataRatio;
           dataEarned = Math.floor(breachState.dataEarned * tracedRatio);
@@ -11352,6 +11430,7 @@
           newLayerId:newLayerId,
           archiveRecovered:outcome==="WIN"&&!isReplay&&Boolean(node.archive),
           evolutionUnlocked:outcome==="WIN"&&!isReplay&&Boolean(node.boss),
+          evolutionName:node.boss?(node.layerId==="04"?"LATTICE":"PRISM"):null,
           personalRecord:personalRecord,
           backupCopy: usedBackupCopy,
           data: dataEarned,
@@ -11423,7 +11502,7 @@
           }
           if(l3EnsurePlayableBoard())renderBoard();
           breachState.intendedFirewallSwap = pickFirewallDuelSwap(board);
-          breachState.turnNumber += 1;
+          breachState.turnNumber += 1;l4RefreshTurn();
           renderBreachHUD();
           renderBoard();
           boardBusy = false;
@@ -11467,7 +11546,7 @@
           breachState.telegraphCancelled = false;
           if(l3EnsurePlayableBoard())renderBoard();
           breachState.intendedFirewallSwap = pickFirewallDuelSwap(board);
-          breachState.turnNumber += 1;
+          breachState.turnNumber += 1;l4RefreshTurn();
           renderBreachHUD();
           renderBoard();
           boardBusy = false;
@@ -11479,7 +11558,7 @@
         breachState.intendedFirewallSwap = null;
         if (!swap) {
           breachState.intendedFirewallSwap = pickFirewallDuelSwap(board);
-          breachState.turnNumber += 1;
+          breachState.turnNumber += 1;l4RefreshTurn();
           renderBreachHUD();
           renderBoard();
           boardBusy = false;
@@ -11998,6 +12077,7 @@
           m.maxMatch=Math.max(m.maxMatch,result.primarySize||0);
         }
         const isInitialWave = cascadeCount === 1;
+        if(isInitialWave&&breachState?.modifier?.adaptive)breachState.modifier.firstMatch=result.primaryType;
         if (cascadeCount >= 2) {
           showCascadeBadge(cascadeCount);
         }
@@ -12122,7 +12202,7 @@
         const dist = Math.abs(a.r - b.r) + Math.abs(a.c - b.c);
         if (dist !== 1) return false;
         if(!l3SwapAllowed(a,b)){
-          selectedCell=null;renderBoard();uxLog("QUARANTINED · MATCH BESIDE THE MARKED CELL. NO TURN LOST.");uxResetHint();return false;
+          selectedCell=null;renderBoard();uxLog((breachState.layerId==="04"?"SEALED":"QUARANTINED")+" · MATCH BESIDE THE MARKED CELL. NO TURN LOST.");uxResetHint();return false;
         }
         uxClearHint();boardBusy = true;renderMutationHUD();
         selectedCell = null;
@@ -13030,12 +13110,14 @@
         });
       }
 
+      function archiveNodes(){return Object.values(CONFIG.LAYERS).flatMap(l=>l.nodes).filter(n=>n.archive);}
+      function archiveRecoveredCount(){return archiveNodes().filter(n=>getLayerStateMap(n.layerId,currentState)[n.id]==="captured").length;}
       function renderVaultPanel() {
         const unlockedCount = countUnlockedSnippets(currentState);
         if(vaultCountValEl){
           const isRecords=activeVaultTab==="Records",archive=activeVaultTab==="Archive";
           uxEl("vault-count-label").textContent=isRecords?"RECORDED:":archive?"RECOVERED:":"UNLOCKED:";
-          vaultCountValEl.textContent=isRecords?Object.keys(currentState.records||{}).length+"/"+Object.values(CONFIG.LAYERS).reduce((n,l)=>n+l.nodes.length,0):archive?countCapturedInLayer(currentState,"03")+"/8":unlockedCount+"/"+CONFIG.VAULT.snippets.length;
+          vaultCountValEl.textContent=isRecords?Object.keys(currentState.records||{}).length+"/"+Object.values(CONFIG.LAYERS).reduce((n,l)=>n+l.nodes.length,0):archive?archiveRecoveredCount()+"/"+archiveNodes().length:unlockedCount+"/"+CONFIG.VAULT.snippets.length;
           uxEl("vault-records-shortcut").textContent=isRecords?"SNIPPETS":"RECORDS";
           uxEl("vault-records-shortcut").setAttribute("aria-label",isRecords?"Return to snippets":"Open personal records");
         }
@@ -13049,7 +13131,7 @@
             btn.setAttribute("data-tab", tabName);
             btn.setAttribute("aria-pressed", tabName === activeVaultTab ? "true" : "false");
             const cat=CONFIG.VAULT.snippets.filter(s=>s.tab===tabName);
-            btn.textContent=tabName==="Archive"?"ARCHIVE "+countCapturedInLayer(currentState,"03")+"/8":tabName==="Records"?"RECORDS "+Object.keys(currentState.records||{}).length:tabName.toUpperCase()+" "+cat.filter(s=>isSnippetUnlocked(s.id,currentState)).length+"/"+cat.length;
+            btn.textContent=tabName==="Archive"?"ARCHIVE "+archiveRecoveredCount()+"/"+archiveNodes().length:tabName==="Records"?"RECORDS "+Object.keys(currentState.records||{}).length:tabName.toUpperCase()+" "+cat.filter(s=>isSnippetUnlocked(s.id,currentState)).length+"/"+cat.length;
             vaultTabsEl.appendChild(btn);
           });
         }
@@ -13061,7 +13143,7 @@
         if(activeVaultTab==="Records"){
           const nodes=Object.values(CONFIG.LAYERS).flatMap(l=>l.nodes),records=currentState.records||{};
           const mastered=Object.values(records).filter(r=>r.mastered).length;
-          uxEl("ux-vault-next").textContent="PERSONAL RECORDS · "+Object.keys(records).length+"/"+nodes.length+" RECORDED · "+mastered+"/8 MASTERED";
+          uxEl("ux-vault-next").textContent="PERSONAL RECORDS · "+Object.keys(records).length+"/"+nodes.length+" RECORDED · "+mastered+"/"+nodes.filter(n=>n.mastery).length+" MASTERED";
           const filters=document.createElement("div");filters.className="mastery-record-filter";
           ["ALL",...Object.keys(CONFIG.LAYERS)].forEach(id=>{
             const btn=document.createElement("button");btn.type="button";btn.textContent=id==="ALL"?"ALL LAYERS":"L"+id;
@@ -13082,16 +13164,16 @@
           return;
         }
         if(activeVaultTab==="Archive"||uxVaultQuery){
-          const cfg=CONFIG.LAYERS["03"],map=getLayerStateMap("03",currentState);
-          if(activeVaultTab==="Archive")uxEl("ux-vault-next").textContent="MAINFRAME RECORDS · "+countCapturedInLayer(currentState,"03")+"/8 RECOVERED";
-          cfg.nodes.filter(n=>{
-            const captured=map[n.id]==="captured";
+          const archived=archiveNodes();
+          if(activeVaultTab==="Archive")uxEl("ux-vault-next").textContent="NETWORK ARCHIVE · "+archiveRecoveredCount()+"/"+archived.length+" RECOVERED";
+          archived.filter(n=>{
+            const captured=getLayerStateMap(n.layerId,currentState)[n.id]==="captured";
             return (!uxVaultUnlockedOnly||captured)&&(!uxVaultQuery||
               (n.name+" "+(captured?n.archive:"")).toLowerCase().includes(uxVaultQuery));
           }).forEach(n=>{
-            const card=document.createElement("article"),unlocked=map[n.id]==="captured";
+            const card=document.createElement("article"),unlocked=getLayerStateMap(n.layerId,currentState)[n.id]==="captured";
             card.className="vault-card"+(unlocked?"":" is-locked");card.dataset.archiveNode=n.id;
-            const title=document.createElement("h3");title.className="vault-card-title";title.textContent=n.name.toUpperCase();
+            const title=document.createElement("h3");title.className="vault-card-title";title.textContent="L"+n.layerId+" / "+n.name.toUpperCase();
             const body=document.createElement("p");body.className=unlocked?"l3-archive-fragment":"vault-locked-body";body.textContent=unlocked?n.archive:"REDACTED · CAPTURE THIS DEVICE TO RECOVER THE RECORD.";
             card.append(title,body);vaultListEl.appendChild(card);
           });
@@ -14104,6 +14186,10 @@
               if(Object.keys(key.records).length)return null;
               delete key.records;
             }
+            if(!old.layers?.["04"]){
+              if(cp.breach.layerId==="04"||Object.values(getLayerStateMap("04",currentState)).includes("captured"))return null;
+              delete key.layers["04"];key.layer=Math.min(key.layer,3);
+            }
             if(!old.layers?.["03"]){
               if(cp.breach.layerId==="03"||Object.values(getLayerStateMap("03",currentState)).includes("captured"))return null;
               delete key.layers["03"];key.layer=Math.min(key.layer,2);
@@ -14123,9 +14209,10 @@
             const m=cp.breach.metrics;
             if(!m||!Number.isInteger(m.maxChain)||m.maxChain<0||!Number.isInteger(m.maxMatch)||m.maxMatch<0||m.maxMatch>36)return null;
           }
-          if(n.layerId==="03"){
+          if(n.layerId==="03"||n.layerId==="04"){
             const m=cp.breach.modifier,validKeys=x=>Array.isArray(x)&&x.length<=8&&x.every(k=>typeof k==="string"&&/^[0-5],[0-5]$/.test(k))&&new Set(x).size===x.length;
             if(!m||!validKeys(m.matrix)||!validKeys(m.quarantine)||Boolean(m.boss)!==Boolean(n.boss)||!Number.isInteger(m.phase)||m.phase<0||m.phase>(n.boss?3:0)||(n.boss&&m.phase<1))return null;
+            if(n.layerId==="04"&&(!validKeys(m.unstable)||!Number.isInteger(m.stabilized)||m.stabilized<0||m.stabilized>10||!Number.isInteger(m.bypassTurn)||m.bypassTurn<0||m.bypassTurn>cp.breach.turnNumber||m.adaptive!==Boolean(n.adaptive)||[m.response,m.firstMatch].some(t=>t!==null&&!Object.prototype.hasOwnProperty.call(CONFIG.TILES,t))))return null;
           }
           return cp;
         }catch(_err){ return null; }
@@ -14155,8 +14242,8 @@
         const el=uxEl("ux-hero-progress");if(!el)return;
         const lid=highestUnlockedLayer(currentState);
         const cfg=getLayerConfig(lid), inv=getSkillInvestment(currentState), done=countCapturedInLayer(currentState,lid);
-        HUD.setLeft("SITE 7 // "+(lid==="03"?"MAINFRAME":cfg.title));
-        el.textContent="LAYER "+lid+(lid==="03"?" MAINFRAME":"")+" · "+done+"/"+cfg.totalNodes+" CAPTURED · VIRUS LV "+(1+inv.stealth+inv.mesh+inv.fortress);
+        HUD.setLeft("SITE 7 // "+(lid==="04"?"RESEARCH":lid==="03"?"MAINFRAME":cfg.title));
+        el.textContent="LAYER "+lid+(lid==="04"?" RESEARCH":lid==="03"?" MAINFRAME":"")+" · "+done+"/"+cfg.totalNodes+" CAPTURED · VIRUS LV "+(1+inv.stealth+inv.mesh+inv.fortress);
         uxEl("ux-meshnet-command").textContent=done||lid!=="01"?"CONTINUE MESHNET":"ENTER MESHNET";
         const cp=uxReadCheckpoint();
         uxEl("ux-resume-command").hidden=!cp;
@@ -14245,6 +14332,14 @@
           "Security Console":'<path d="M8 8h60v31H8zM8 39L3 53h70l-5-14M14 46h48"/><path d="M18 22h10l4-6 5 12 5-6h16"/>',
           "Backup Array":'<rect x="6" y="7" width="64" height="49"/><path d="M13 13h50v9H13zm0 14h50v9H13zm0 14h50v9H13zM20 17h20m-20 14h20m-20 14h20"/><circle cx="56" cy="17" r="2"/><circle cx="56" cy="31" r="2"/><circle cx="56" cy="45" r="2"/>',
           "Mainframe Sentinel":'<path d="M38 3L69 18v26L38 59 7 44V18zM38 11l21 10v20L38 51 17 41V21zM38 20l10 11-10 11-10-11zM38 3v8m0 40v8M7 18l10 3m42 0 10-3"/>',
+          "Observation Console":'<rect x="5" y="5" width="66" height="49"/><path d="M10 31h12l5-13 7 22 8-13h24M28 59h20"/><path d="M12 12h8m34 0h8"/>',
+          "Specimen Archive":'<rect x="12" y="7" width="52" height="48"/><path d="M12 25h52M12 42h52M28 13h20m-20 19h20m-20 17h20"/>',
+          "Sensor Hub":'<rect x="27" y="18" width="22" height="22"/><path d="M38 18V6M38 40v14M27 29H5M49 29h22M17 10l10 8m22 22 10 10m0-40-10 8M27 40L17 50"/>',
+          "Calibration Station":'<rect x="6" y="6" width="64" height="49"/><path d="M12 30h52M38 12v36M20 20l36 20M56 20L20 40"/><rect x="32" y="24" width="12" height="12"/>',
+          "Containment Monitor":'<rect x="8" y="7" width="60" height="48"/><rect x="17" y="15" width="42" height="32"/><path d="M25 40l13-18 13 18zM38 30v5m0 3v1"/>',
+          "Test Terminal":'<rect x="10" y="6" width="56" height="41"/><path d="M18 15h13l6 7-6 7H18m22 0h16M30 48v10m16-10v10m-21 0h26"/>',
+          "Quarantine Core":'<path d="M12 7h52v48H12zM18 13h40v36H18zM30 20h16v22H30zM16 8l14 12m16 22 16 12M62 8L46 20M30 42L16 54"/>',
+          "Experimental Guardian":'<path d="M38 3L71 30 38 59 5 30Z M38 12L59 30 38 50 17 30Z M38 20L49 30 38 42 27 30Z M5 30h22m22 0h22M38 3v17m0 22v17"/>',
           "Router":'<path d="M12 29h52v18H12zM20 29V8M56 29V8M23 39h4m6 0h4m6 0h4"/>',
           "Payphone":'<rect x="23" y="3" width="30" height="54"/><path d="M30 9h16v15H30zM31 31h14m-14 6h14m-14 6h14M53 13c14 7 12 22 0 30"/>'
         };

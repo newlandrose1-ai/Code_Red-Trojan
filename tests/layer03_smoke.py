@@ -43,6 +43,7 @@ with sync_playwright() as p:
     def node(n):
         click(f'.mesh-node[data-node-id="{n}"]');screen("node")
     def begin():
+        page.evaluate("()=>{let k=20270101;Math.random=()=>((k=(Math.imul(k,1664525)+1013904223)>>>0)/4294967296)}")
         click("#node-breach-btn");screen("breach")
     def fixture_win():
         r=page.evaluate('BreachBoard.endBreach("WIN")');screen("result")
@@ -201,6 +202,8 @@ with sync_playwright() as p:
     page.reload();boot()
     assert state()["virus"]["shape"]=="prism" and state()["layers"]["03"]["c8"]=="captured"
     click("#ux-meshnet-command");screen("meshnet")
+    assert page.evaluate("Meshnet.getActiveLayer()")=="04"
+    click("#mesh-entry-gate-btn");assert page.evaluate("Meshnet.getActiveLayer()")=="03"
     click('.mesh-node[data-node-id="c8"]');click("#ux-map-replay");screen("node");begin()
     oldsp=state()["sp"]
     page.evaluate("""()=>{const s=State.get();s.snippets=CONFIG.VAULT.snippets.map(x=>x.id);s.shards=2;State.save(s);BreachBoard.getBreachState().shardsEarned=3;}""")
