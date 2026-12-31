@@ -3853,59 +3853,59 @@
       transform-origin: 0px 0px;
     }
 
-    #hero-virus[data-stealth="1"] .virus-core-dot {
+    :is(#hero-virus,.ux-skill-virus-preview)[data-stealth="1"] .virus-core-dot {
       animation-duration: 2.1s;
     }
 
-    #hero-virus[data-stealth="2"] .virus-core-dot {
+    :is(#hero-virus,.ux-skill-virus-preview)[data-stealth="2"] .virus-core-dot {
       animation-duration: 1.35s;
     }
 
-    #hero-virus[data-stealth="3"] .virus-core-dot {
+    :is(#hero-virus,.ux-skill-virus-preview)[data-stealth="3"] .virus-core-dot {
       animation-duration: 0.85s;
     }
 
-    #hero-virus[data-stealth="4"] .virus-core-dot {
+    :is(#hero-virus,.ux-skill-virus-preview)[data-stealth="4"] .virus-core-dot {
       animation-duration: 0.55s;
     }
 
-    #hero-virus[data-stealth="1"] .virus-stealth-ring,
-    #hero-virus[data-stealth="2"] .virus-stealth-ring,
-    #hero-virus[data-stealth="3"] .virus-stealth-ring,
-    #hero-virus[data-stealth="4"] .virus-stealth-ring {
+    :is(#hero-virus,.ux-skill-virus-preview)[data-stealth="1"] .virus-stealth-ring,
+    :is(#hero-virus,.ux-skill-virus-preview)[data-stealth="2"] .virus-stealth-ring,
+    :is(#hero-virus,.ux-skill-virus-preview)[data-stealth="3"] .virus-stealth-ring,
+    :is(#hero-virus,.ux-skill-virus-preview)[data-stealth="4"] .virus-stealth-ring {
       opacity: 0.55;
       animation: virus-flicker 1.8s steps(1, end) infinite;
     }
 
-    #hero-virus[data-stealth="3"] .virus-stealth-ring,
-    #hero-virus[data-stealth="4"] .virus-stealth-ring {
+    :is(#hero-virus,.ux-skill-virus-preview)[data-stealth="3"] .virus-stealth-ring,
+    :is(#hero-virus,.ux-skill-virus-preview)[data-stealth="4"] .virus-stealth-ring {
       opacity: 0.82;
       animation-duration: 0.9s;
     }
 
-    #hero-virus[data-fortress="1"] .virus-fort-ring-1,
-    #hero-virus[data-fortress="2"] .virus-fort-ring-1,
-    #hero-virus[data-fortress="2"] .virus-fort-ring-2,
-    #hero-virus[data-fortress="3"] .virus-fort-ring-1,
-    #hero-virus[data-fortress="3"] .virus-fort-ring-2,
-    #hero-virus[data-fortress="3"] .virus-fort-ring-3,
-    #hero-virus[data-fortress="4"] .virus-fort-ring-1,
-    #hero-virus[data-fortress="4"] .virus-fort-ring-2,
-    #hero-virus[data-fortress="4"] .virus-fort-ring-3,
-    #hero-virus[data-fortress="4"] .virus-fort-ring-4 {
+    :is(#hero-virus,.ux-skill-virus-preview)[data-fortress="1"] .virus-fort-ring-1,
+    :is(#hero-virus,.ux-skill-virus-preview)[data-fortress="2"] .virus-fort-ring-1,
+    :is(#hero-virus,.ux-skill-virus-preview)[data-fortress="2"] .virus-fort-ring-2,
+    :is(#hero-virus,.ux-skill-virus-preview)[data-fortress="3"] .virus-fort-ring-1,
+    :is(#hero-virus,.ux-skill-virus-preview)[data-fortress="3"] .virus-fort-ring-2,
+    :is(#hero-virus,.ux-skill-virus-preview)[data-fortress="3"] .virus-fort-ring-3,
+    :is(#hero-virus,.ux-skill-virus-preview)[data-fortress="4"] .virus-fort-ring-1,
+    :is(#hero-virus,.ux-skill-virus-preview)[data-fortress="4"] .virus-fort-ring-2,
+    :is(#hero-virus,.ux-skill-virus-preview)[data-fortress="4"] .virus-fort-ring-3,
+    :is(#hero-virus,.ux-skill-virus-preview)[data-fortress="4"] .virus-fort-ring-4 {
       opacity: 0.78;
     }
 
-    #hero-virus[data-mesh="1"] .virus-mesh-sat-1,
-    #hero-virus[data-mesh="2"] .virus-mesh-sat-1,
-    #hero-virus[data-mesh="2"] .virus-mesh-sat-2,
-    #hero-virus[data-mesh="3"] .virus-mesh-sat-1,
-    #hero-virus[data-mesh="3"] .virus-mesh-sat-2,
-    #hero-virus[data-mesh="3"] .virus-mesh-sat-3,
-    #hero-virus[data-mesh="4"] .virus-mesh-sat-1,
-    #hero-virus[data-mesh="4"] .virus-mesh-sat-2,
-    #hero-virus[data-mesh="4"] .virus-mesh-sat-3,
-    #hero-virus[data-mesh="4"] .virus-mesh-sat-4 {
+    :is(#hero-virus,.ux-skill-virus-preview)[data-mesh="1"] .virus-mesh-sat-1,
+    :is(#hero-virus,.ux-skill-virus-preview)[data-mesh="2"] .virus-mesh-sat-1,
+    :is(#hero-virus,.ux-skill-virus-preview)[data-mesh="2"] .virus-mesh-sat-2,
+    :is(#hero-virus,.ux-skill-virus-preview)[data-mesh="3"] .virus-mesh-sat-1,
+    :is(#hero-virus,.ux-skill-virus-preview)[data-mesh="3"] .virus-mesh-sat-2,
+    :is(#hero-virus,.ux-skill-virus-preview)[data-mesh="3"] .virus-mesh-sat-3,
+    :is(#hero-virus,.ux-skill-virus-preview)[data-mesh="4"] .virus-mesh-sat-1,
+    :is(#hero-virus,.ux-skill-virus-preview)[data-mesh="4"] .virus-mesh-sat-2,
+    :is(#hero-virus,.ux-skill-virus-preview)[data-mesh="4"] .virus-mesh-sat-3,
+    :is(#hero-virus,.ux-skill-virus-preview)[data-mesh="4"] .virus-mesh-sat-4 {
       opacity: 1;
     }
 
@@ -4985,6 +4985,178 @@
         opacity: 0 !important;
       }
     }
+      /* PLAYER EXPERIENCE — clear terminal hierarchy, user-adjustable CRT,
+       portrait-first layout. Original tile palette is deliberately untouched. */
+    :root { --ux-amber:#ffbe73; --ux-danger:#ff6262; --ux-ink:#08120e; --ux-crt-opacity:.29; --ux-grain-opacity:.028; --ux-vignette-opacity:.42; }
+    html, body, #app { min-width:0; }
+    [hidden] { display:none !important; }
+    #app { max-width:560px; }
+    .screen,.panel,#panel-skills,#panel-customise { left:50%; right:auto; width:min(100vw,560px); max-width:560px; transform:translateX(-50%); }
+    #hud { left:50%; right:auto; transform:translateX(-50%); width:min(100vw,560px); padding-inline:16px; min-width:0; }
+    #global-nav { left:max(0px,calc((100vw - 560px)/2)); max-width:min(100vw,560px); top:calc(8px + env(safe-area-inset-top,0px)); }
+    #global-breadcrumb { color:var(--accent-text); font-size:11px; opacity:.9; max-width:calc(min(100vw,560px) - 32px); letter-spacing:.07em; }
+    #global-back-btn { color:var(--accent-bright); border-color:var(--accent-mid); background:#07110c; }
+    #overlay-scanlines { opacity:var(--ux-crt-opacity); transition:opacity .3s; }
+    #overlay-grain { opacity:var(--ux-grain-opacity) !important; }
+    #overlay-vignette { opacity:var(--ux-vignette-opacity); }
+    #overlay-bloom { opacity:.45; }
+    :root[data-ux-crt="off"] { --ux-crt-opacity:0; --ux-grain-opacity:0; --ux-vignette-opacity:0; }
+    :root[data-ux-crt="low"] { --ux-crt-opacity:.12; --ux-grain-opacity:.012; --ux-vignette-opacity:.22; }
+    :root[data-ux-crt="high"] { --ux-crt-opacity:.52; --ux-grain-opacity:.04; --ux-vignette-opacity:.6; }
+    :root[data-ux-crt="off"] #overlay-bloom { opacity:0; }
+    #app[data-ux-danger="warn"] #overlay-scanlines { opacity:calc(var(--ux-crt-opacity)*1.22); }
+    #app[data-ux-danger="critical"] #overlay-scanlines { opacity:min(.67,calc(var(--ux-crt-opacity)*1.65)); }
+    #app[data-ux-danger="critical"] .breach-meters { border-color:var(--ux-danger); }
+    #app[data-ux-danger="critical"] #breach-telegraph { color:var(--ux-danger);border-color:var(--ux-danger); }
+    #app #screen-breach, #app.is-duel-active #screen-breach { filter:none!important; animation:none!important; }
+    #app.is-duel-active .breach-crt-wrap { transform:none!important; }
+    .hero-rail-top { top:22%; }
+    .mesh-node.is-recommended .mesh-node-ring-outer { stroke:var(--ux-amber);stroke-dasharray:3 3; }
+    :root[data-ux-motion="reduced"] *, :root[data-ux-motion="reduced"] *::before, :root[data-ux-motion="reduced"] *::after { animation-duration:1ms!important; animation-iteration-count:1!important; transition-duration:1ms!important; scroll-behavior:auto!important; }
+    :root[data-ux-performance="low"] .crt-overlay, :root[data-ux-performance="low"] #hero-virus-contact-shadow { display:none; }
+    :root[data-ux-performance="low"] #hero-virus-drift, :root[data-ux-performance="low"] #hero-virus-rotate, :root[data-ux-performance="low"] #hero-virus-breathe, :root[data-ux-performance="low"] .mesh-edge-dot, :root[data-ux-performance="low"] .mesh-node-svg { animation:none!important;filter:none!important; }
+    :root[data-ux-performance="low"] .mesh-edge-dot { display:none; }
+    #app[data-screen="hero"] #hud { color:var(--accent-bright);font-weight:600; }
+    .hud-label,.hud-value { font-size:13px; color:var(--accent-bright); }
+    .ux-eyebrow { color:var(--accent-text);letter-spacing:.16em;font-size:10px;font-weight:600; }
+    .ux-wordmark,.ux-boot-title { color:var(--accent-bright);font-size:clamp(20px,6vw,30px);font-weight:800;letter-spacing:.08em;line-height:1.1;text-shadow:0 0 12px var(--accent-glow); }
+    .ux-wordmark span,.ux-boot-title span { color:var(--ux-danger); }
+    .ux-boot-title { margin-top:12px;text-align:center; }
+    .ux-boot-sub { font-size:10px;color:var(--accent-text);letter-spacing:.15em; }
+    .ux-hero-identity { position:absolute;top:calc(82px + env(safe-area-inset-top,0px));left:16px;right:16px;text-align:center;z-index:25;display:grid;gap:8px;pointer-events:none; }
+    #ux-hero-progress { color:var(--accent-text);font-size:12px;letter-spacing:.08em; }
+    #hero-virus-wrap { top:46%;width:clamp(154px,56vw,260px);height:clamp(154px,56vw,260px); }
+    #hero-hint { display:none; }
+    .ux-hero-actions { position:absolute;bottom:calc(22px + env(safe-area-inset-bottom,0px));left:16px;right:16px;z-index:31;display:grid;gap:9px; }
+    .ux-action-row,.ux-hero-foot,.ux-mesh-tools,.ux-breach-tools,.ux-result-actions,.ux-vault-controls { display:flex;gap:8px;align-items:center; }
+    .ux-action-row > button { flex:1; }
+    .ux-hero-foot { justify-content:space-between;color:var(--accent-text);font-size:10px;letter-spacing:.05em; }
+    .ux-hero-actions button,.ux-mesh-tools button,.ux-breach-tools button,.ux-result-actions button,.ux-vault-controls button,.ux-settings-link,#ux-settings button {
+      border:1px solid var(--accent-mid);background:#07110c;color:var(--accent-bright);font:600 11px/1.3 var(--font-mono);letter-spacing:.05em;padding:9px 8px;min-height:44px;cursor:pointer;touch-action:manipulation;
+    }
+    .ux-primary,.ux-result-actions button.ux-primary,#ux-settings button.ux-primary { background:rgba(var(--accent-rgb),.13);border:1px solid var(--accent);color:var(--accent-bright);font-weight:800;box-shadow:inset 0 0 18px rgba(var(--accent-rgb),.06); }
+    .ux-hero-actions button.ux-primary { font-size:15px;min-height:54px; }
+    button:disabled { opacity:.72!important;cursor:not-allowed!important; }
+    #app[data-panel] .ux-hero-actions,#app[data-panel="customise"] .ux-hero-identity { display:none; }
+    #app[data-panel="customise"] #hero-virus-wrap { top:15%;transform:translate(-50%,-50%) scale(.70); }
+    .ux-mesh-tools { flex:0 0 auto;padding:0 16px 8px;justify-content:space-between;z-index:19; }
+    .ux-mesh-tools button { flex:1;min-width:44px;padding:6px; }
+    .ux-mesh-tools button:nth-child(n+3) { flex:0 0 44px;font-size:17px; }
+    #meshnet-viewport::after { opacity:.27; }
+    .mesh-edge.is-locked { stroke:rgba(var(--accent-rgb),.27)!important;opacity:.8; }
+    .mesh-node[data-state="locked"] .mesh-node-ring-outer,.mesh-node[data-state="locked"] .mesh-node-ring-inner { stroke:var(--accent-mid);stroke-dasharray:3 2;opacity:.85; }
+    .mesh-node[data-state="locked"] .mesh-node-label { color:var(--accent-text);opacity:.8; }
+    .mesh-node[data-state="open"] .mesh-node-core { fill:var(--accent); }
+    .mesh-node[data-state="open"] .mesh-node-svg { filter:drop-shadow(0 0 4px var(--accent-glow)); }
+    .mesh-node[data-state="captured"] .mesh-node-ring-outer { stroke:var(--accent-bright); }
+    .mesh-node-label { font-size:11px;letter-spacing:.04em; }
+    .ux-node-dot { position:absolute;top:16px;left:50%;transform:translateX(-50%);color:#06110b;font-size:15px;font-weight:900;pointer-events:none; }
+    .mesh-node[data-state="locked"] .ux-node-dot { color:var(--accent-bright);font-size:12px;top:17px; }
+    .mesh-node[data-state="open"] .ux-node-dot { color:#07110c; }
+    .mesh-node[data-state="captured"] .ux-node-dot { color:var(--accent-bright); }
+    .ux-map-legend { display:flex;justify-content:space-around;gap:5px;flex-shrink:0;font:600 9px var(--font-mono);letter-spacing:.03em;color:var(--accent-text);padding:7px 8px; }
+    #meshnet-viewport[data-fit="true"] .mesh-node { width:44px;height:44px; }
+    #meshnet-viewport[data-fit="true"] .mesh-node-svg { width:40px;height:40px; }
+    #meshnet-viewport[data-fit="true"] .mesh-node-label { top:44px; width:78px;font-size:10px; }
+    #meshnet-viewport[data-fit="true"] .ux-node-dot { top:13px;font-size:11px; }
+    .mesh-card-actions { display:flex;flex-wrap:wrap;gap:8px;justify-content:center; }
+    .ux-card-note { font-size:12px;line-height:1.55;letter-spacing:.03em;color:var(--accent-text);text-transform:none; }
+    #screen-node,#screen-result { justify-content:flex-start;padding-top:calc(94px + env(safe-area-inset-top,0px)); }
+    .node-card,.result-card { gap:16px;width:100%;padding:18px 12px;border:1px solid var(--accent-mid);background:linear-gradient(180deg,rgba(var(--accent-dim-rgb),.16),#030806 58%);min-height:0;justify-content:flex-start; }
+    .ux-node-device { margin:auto;width:86px;height:64px;color:var(--accent-bright);filter:drop-shadow(0 0 6px var(--accent-glow)); }
+    .ux-node-device svg { width:100%;height:100%;stroke:currentColor;fill:none;stroke-width:1.4; }
+    .node-card-title { font-size:23px;letter-spacing:.08em; }
+    .ux-node-status { font-size:11px;color:var(--ux-amber);letter-spacing:.08em; }
+    .term-row-label,.term-row-val,.result-stat-label { font-size:12px;letter-spacing:.06em;color:var(--accent-bright); }
+    .node-card-rows .term-row { gap:8px; }
+    .node-card-rows .term-row-val { text-align:right; }
+    .node-card-actions .term-btn { min-height:52px;color:var(--accent-bright);background:rgba(var(--accent-rgb),.13);font-weight:700; }
+    .breach-shell { width:min(100%,420px);gap:7px; }
+    #screen-breach { padding-top:calc(91px + env(safe-area-inset-top,0px));padding-bottom:calc(15px + env(safe-area-inset-bottom,0px)); }
+    .breach-meter-label,.breach-node-label,.breach-meter-val { color:var(--accent-bright);letter-spacing:.05em; }
+    .breach-bar-fill--trace { background:var(--ux-danger); }
+    #breach-telegraph { color:var(--accent-bright);font-size:12px;letter-spacing:.04em;min-height:38px;padding:7px; }
+    .ux-breach-tools { justify-content:space-between;color:var(--accent-text);font-size:11px; }
+    .ux-breach-tools button { min-height:44px;padding:5px 10px; }
+    #ux-breach-guide { border:1px solid var(--accent-mid);background:#07110c;padding:10px;line-height:1.5;font-size:11px;color:var(--accent-bright);letter-spacing:0;text-transform:none; }
+    .ux-tile-key { display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:8px 0; }
+    .ux-tile-key span { padding-left:6px;border-left:3px solid var(--key);color:var(--accent-bright);font-size:10px; }
+    .breach-tile { touch-action:none; }
+    .breach-tile.ux-hint { outline:2px dashed var(--ux-amber);outline-offset:1px;z-index:2; }
+    #ux-combat-log { border:1px solid var(--accent-mid);background:#07110c;padding:9px;font-size:11px;line-height:1.45;color:var(--accent-bright);letter-spacing:.03em;min-height:33px; }
+    .ux-diagnostics summary { cursor:pointer;padding:5px;font-size:10px;color:var(--accent-text); }
+    #breach-debug { margin-top:4px; }
+    #result-title { font-size:clamp(23px,6.8vw,30px);letter-spacing:.08em;margin:4px 0; }
+    .result-card[data-outcome="WIN"] #result-title { color:var(--accent-bright); }
+    .result-card[data-outcome="TRACED"] #result-title,.result-card[data-outcome="BAIL"] #result-title { color:var(--ux-danger);text-shadow:none; }
+    .result-card-rows { gap:8px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:12px 0; }
+    .result-stat-row { padding:8px 2px;gap:5px; }
+    .result-stat-label { font-size:10px;letter-spacing:.03em; }
+    .result-stat-val { color:var(--ux-amber);font-size:24px; }
+    .ux-result-actions { flex-direction:column;align-items:stretch; }
+    #panel-skills .skills-shell { height:100%;overflow-y:auto; }
+    .skills-header { flex-shrink:0; }
+    .skills-title { color:var(--accent-bright); }
+    .skills-meta-bar { min-height:52px;height:auto;gap:8px;padding:4px 12px; }
+    .skills-tree-name { display:none; }
+    .skills-meta-right { width:100%;justify-content:space-between;gap:7px; }
+    .skills-pips { flex:1;gap:5px; }
+    .skills-pip { width:auto;height:44px;flex:1;min-width:0;color:var(--accent-bright);font:700 10px var(--font-mono);letter-spacing:0;border-color:var(--accent-mid);padding:3px; }
+    .skills-pip.is-active { color:#06110b;background:var(--accent);box-shadow:none; }
+    .skills-canvas { min-height:280px; }
+    .skill-node-card { border-color:var(--accent-mid); }
+    .skill-node-card.is-locked { opacity:.82; }
+    .skill-node-name,.skill-node-status,.skill-node-cost { color:var(--accent-bright);font-size:11px;letter-spacing:.02em; }
+    .skill-node-card[data-affordable="false"] .skill-node-status { color:var(--ux-amber); }
+    .skills-detail-title,.skills-detail-desc,.skills-detail-cost { color:var(--accent-bright);letter-spacing:.04em; }
+    .ux-skill-virus-preview { width:26px;height:26px;vertical-align:middle;margin-right:6px;color:var(--accent); }
+    .ux-skill-preview { font-size:10px;color:var(--ux-amber);line-height:1.3;margin-top:4px; }
+    .skills-footer { flex:0 0 auto; }
+    .skills-settings-row { flex-wrap:wrap; }
+    .vault-header { border-color:var(--accent-mid); }
+    .vault-title,.vault-card-title { color:var(--accent-bright);letter-spacing:.06em; }
+    .vault-tabs { gap:4px; }
+    .vault-tab-btn { font-size:10px;min-height:44px;padding-inline:6px;color:var(--accent-bright); }
+    .ux-vault-controls { flex-shrink:0; }
+    .ux-vault-controls input { min-width:0;flex:1;min-height:44px;padding:9px;border:1px solid var(--accent-mid);font:12px var(--font-mono);background:#07110c;color:var(--accent-bright); }
+    .vault-card.is-locked { opacity:.82; }
+    .vault-locked-body { color:var(--accent-text);font-size:11px;letter-spacing:.03em; }
+    .vault-code { color:var(--accent-bright);user-select:text;-webkit-user-select:text;font-size:12px; }
+    #customise-sheet { height:70dvh;max-height:70dvh;gap:8px; }
+    .customise-body { overflow-y:auto;flex:1;min-height:0; }
+    .customise-section-label,.customise-title,.customise-shape-name { color:var(--accent-bright);letter-spacing:.08em; }
+    .customise-swatch { width:64px;height:64px;min-width:64px;min-height:64px;margin-bottom:23px; }
+    .ux-swatch-name { position:absolute;top:calc(100% + 5px);left:50%;transform:translateX(-50%);font:700 10px var(--font-mono);color:var(--accent-bright);white-space:nowrap; }
+    .ux-theme-preview { margin-top:8px;padding:8px;border:1px solid var(--accent-mid);display:grid;gap:5px;color:var(--accent-bright);font-size:11px; }
+    .ux-theme-preview b { font-size:13px;color:var(--accent);letter-spacing:.07em; }
+    .ux-preview-meter { height:5px;background:linear-gradient(to right,var(--accent) 68%,var(--accent-dim) 68%); }
+    .ux-preview-tiles { display:flex;gap:5px; }
+    .ux-preview-tiles i { width:23px;height:18px; }
+    .ux-theme-preview small { color:var(--accent-text);font-size:9px; }
+    #ux-settings { color:var(--accent-bright);background:#08120d;border:1px solid var(--accent);width:min(calc(100vw - 24px),460px);max-height:calc(100dvh - 24px);padding:0;margin:auto;z-index:200;overflow:auto; }
+    #ux-settings::backdrop { background:rgba(0,0,0,.8); }
+    .ux-settings-inner { padding:16px;display:grid;gap:12px; }
+    .ux-settings-inner header { display:flex;justify-content:space-between;align-items:center; }
+    .ux-settings-inner h2 { font-size:17px;letter-spacing:.08em; }
+    .ux-settings-inner label { display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px; }
+    .ux-settings-inner input[type=checkbox] { width:24px;height:24px;accent-color:var(--accent); }
+    .ux-settings-inner select { max-width:60%;background:#030806;color:var(--accent-bright);border:1px solid var(--accent-mid);min-height:44px;font:11px var(--font-mono);padding:5px; }
+    #ux-save-status[data-save="error"] { color:var(--ux-danger); }
+    #session-closed .ux-session-open { margin:14px auto;min-height:44px;border:1px solid var(--accent-mid);background:#07110c;color:var(--accent-bright);padding:9px 16px;font:12px var(--font-mono);cursor:pointer; }
+    @media (max-height:700px) {
+      .ux-hero-identity { top:calc(69px + env(safe-area-inset-top,0px));gap:4px; }
+      #hero-virus-wrap { top:43%;width:clamp(145px,48vw,220px);height:clamp(145px,48vw,220px); }
+      .ux-hero-actions { gap:5px;bottom:calc(10px + env(safe-area-inset-bottom,0px)); }
+      .ux-mesh-tools { padding-bottom:4px; }
+      .skills-canvas { min-height:270px; }
+    }
+    @media (max-width:359px) {
+      .ux-wordmark,.ux-boot-title { font-size:19px; }
+      .ux-action-row button { padding:6px 4px;font-size:10px; }
+      .skills-pip { font-size:9px; }
+      .ux-mesh-tools button { min-width:40px;font-size:10px; }
+    }
+
   </style>
 </head>
 <body>
@@ -5079,6 +5251,17 @@
             />
           </svg>
         </div>
+        <div class="ux-hero-identity">
+          <div class="ux-eyebrow">SITE 7 // RESIDENT PROCESS</div>
+          <div class="ux-wordmark">CODE_RED<span>:</span> TROJAN</div>
+          <div id="ux-hero-progress">LAYER 01 · 0/8 CAPTURED</div>
+        </div>
+        <div class="ux-hero-actions" aria-label="Terminal commands">
+          <button type="button" class="ux-primary" data-hero-command="meshnet" id="ux-meshnet-command">ENTER MESHNET</button>
+          <button type="button" class="ux-primary" data-hero-command="resume" id="ux-resume-command" hidden>RESUME BREACH</button>
+          <div class="ux-action-row"><button data-hero-command="skills">SKILLS</button><button data-hero-command="vault">VAULT</button><button data-hero-command="customise">CUSTOMISE</button></div>
+          <div class="ux-hero-foot"><button data-hero-command="settings" aria-label="Settings">SETTINGS</button><span id="ux-save-status" role="status">LOCAL SAVE READY</span></div>
+        </div>
       </section>
 
       <section id="screen-meshnet" class="screen" data-screen="meshnet" aria-label="Meshnet">
@@ -5096,6 +5279,10 @@
           </div>
         </div>
 
+        <div class="ux-mesh-tools" aria-label="Map controls">
+          <button type="button" id="ux-map-fit">FIT MAP</button><button type="button" id="ux-map-focus">NEXT NODE</button>
+          <button type="button" id="ux-map-minus" aria-label="Zoom out">−</button><button type="button" id="ux-map-plus" aria-label="Zoom in">+</button>
+        </div>
         <div id="meshnet-viewport" aria-label="Layer 01 node map">
           <div id="meshnet-canvas">
             <svg id="meshnet-edges" viewBox="0 0 900 1120" preserveAspectRatio="none" aria-hidden="true"></svg>
@@ -5107,14 +5294,17 @@
             <div class="mesh-card-box">
               <div class="mesh-card-status" id="mesh-card-title">CAPTURED</div>
               <div class="mesh-card-name" id="mesh-card-name"></div>
+              <p class="ux-card-note" id="ux-mesh-card-info"></p>
               <div class="mesh-card-actions">
                 <button type="button" class="mesh-card-btn mesh-card-btn--primary" id="mesh-card-next-layer" hidden>ENTER L02</button>
+                <button type="button" class="mesh-card-btn mesh-card-btn--primary" id="ux-map-replay" hidden>REPLAY</button>
                 <button type="button" class="mesh-card-btn" id="mesh-card-close">CLOSE</button>
               </div>
             </div>
           </div>
         </div>
 
+        <div class="ux-map-legend" aria-label="Node state legend"><span>◇ LOCKED</span><span>● OPEN</span><span>✓ CAPTURED</span><span>⚔ DUEL</span></div>
         <div class="mesh-bar-wrap mesh-bar-wrap--bottom" id="meshnet-bottom-bar">
           <div class="mesh-bar">
             <span class="mesh-bracket mesh-bracket--l" aria-hidden="true"></span>
@@ -5134,7 +5324,9 @@
       <section id="screen-node" class="screen" data-screen="node" aria-label="Node">
         <div class="node-card">
           <div class="node-card-kicker" id="node-kicker">LAYER 01 // NODE</div>
+          <div class="ux-node-device" aria-hidden="true" id="ux-node-device"></div>
           <h1 class="node-card-title" id="node-title">BUNKER PC</h1>
+          <p class="ux-node-status" id="ux-node-status">LINK AVAILABLE</p>
           <div class="node-duel-banner" id="node-duel-banner" aria-live="polite">
             <span class="node-duel-tag">DUEL</span>
             <span class="node-duel-sub">Firewall fights back.</span>
@@ -5153,8 +5345,9 @@
               <span class="term-row-val" id="node-reward">20 DATA · 1 SP · 1 SNIPPET</span>
             </div>
           </div>
+          <p class="ux-card-note" id="ux-node-threat"></p>
           <div class="node-card-actions">
-            <button type="button" class="term-btn term-btn--primary" id="node-breach-btn">BREACH</button>
+            <button type="button" class="term-btn term-btn--primary" id="node-breach-btn">INITIATE BREACH</button>
           </div>
         </div>
       </section>
@@ -5199,6 +5392,8 @@
           </div>
 
           <div id="breach-telegraph" aria-live="polite">NEXT: SCAN</div>
+          <div class="ux-breach-tools"><span id="ux-turn-count">TURN 01</span><button id="ux-breach-hint" type="button">HINT</button><button id="ux-breach-help" type="button" aria-expanded="false">TILE GUIDE</button></div>
+          <div id="ux-breach-guide" hidden><b>LINK THREE</b> · Swap adjacent tiles to create a line of 3+. <div class="ux-tile-key"><span style="--key:#ff3b3b">EXPLOIT · DAMAGE</span><span style="--key:#3b7bff">STEALTH · LOWER TRACE</span><span style="--key:#35d94a">DATA · REWARD</span><span style="--key:#ff8a1f">PAYLOAD · AUTO CHARGE</span><span style="--key:#ff3bd4">ZERO-DAY · WILD / CANCEL</span><span style="--key:#ffd24a" id="ux-gold-key" hidden>GOLD · WILD</span></div><span>Match 4+ to collect shards. Invalid swaps cost no turn.</span></div>
 
           <div class="breach-crt-wrap">
             <svg
@@ -5267,7 +5462,9 @@
             </div>
           </div>
 
-          <div id="breach-debug" aria-live="polite">
+          <div id="ux-combat-log" role="status">LINK ESTABLISHED · MATCH THREE TO ATTACK.</div>
+          <details class="ux-diagnostics"><summary>DIAGNOSTICS</summary>
+          <div id="breach-debug" aria-live="off">
             <div class="breach-debug-row">
               <span class="breach-debug-label">LAST:</span>
               <span class="breach-debug-val" id="dbg-type">NONE</span>
@@ -5291,7 +5488,7 @@
               <span class="breach-debug-label">PAY</span>
               <span class="breach-debug-val" id="dbg-payload">0</span>
             </div>
-          </div>
+          </div></details>
         </div>
       </section>
 
@@ -5315,6 +5512,12 @@
           </div>
           <div class="result-card-convert" id="res-convert"></div>
           <div class="result-card-note" id="res-note"></div>
+          <p class="ux-card-note" id="ux-result-route"></p>
+          <div class="ux-result-actions">
+            <button type="button" class="ux-primary" id="result-return-btn">CONTINUE TO MESHNET</button>
+            <button type="button" id="ux-result-retry">RETRY NODE</button>
+            <button type="button" id="ux-result-vault" hidden>VIEW UNLOCKED SNIPPET</button>
+          </div>
         </div>
       </section>
     </main>
@@ -5333,9 +5536,9 @@
           <div class="skills-meta-right">
             <span class="skills-tree-counter" id="skills-tree-counter">01 / 03</span>
             <div class="skills-pips" id="skills-pips" role="tablist" aria-label="Skill trees">
-              <button type="button" class="skills-pip is-active" data-branch-idx="0" aria-label="Stealth tree"></button>
-              <button type="button" class="skills-pip" data-branch-idx="1" aria-label="Mesh tree"></button>
-              <button type="button" class="skills-pip" data-branch-idx="2" aria-label="Fortress tree"></button>
+              <button type="button" class="skills-pip is-active" data-branch-idx="0" aria-label="Stealth tree">STEALTH</button>
+              <button type="button" class="skills-pip" data-branch-idx="1" aria-label="Mesh tree">MESH</button>
+              <button type="button" class="skills-pip" data-branch-idx="2" aria-label="Fortress tree">FORTRESS</button>
             </div>
           </div>
         </div>
@@ -5354,6 +5557,7 @@
               <div class="skills-detail-cost" id="skills-detail-cost">1 SP</div>
             </div>
             <div class="skills-detail-desc" id="skills-detail-desc">&gt; All trace gains x0.85</div>
+            <div class="ux-skill-preview" id="ux-skill-preview"></div>
           </div>
           <button type="button" class="skills-spend-btn" id="skills-spend-btn">SPEND</button>
         </section>
@@ -5361,7 +5565,7 @@
         <footer class="skills-footer">
           <div class="skills-ngx-row" id="skills-ngx-row"></div>
           <div class="skills-settings-row" id="skills-intro-row">
-            <span class="skills-settings-label">LAUNCH INTRO</span>
+            <span class="skills-settings-label">PREFERENCES</span><button class="ux-settings-link" type="button" id="ux-skill-settings">SETTINGS</button>
             <button type="button" class="skills-replay-intro-btn" id="skills-replay-intro-btn">REPLAY INTRO</button>
           </div>
           <div class="skills-footer-actions">
@@ -5383,6 +5587,10 @@
 
         <nav class="vault-tabs" id="vault-tabs" aria-label="Vault categories"></nav>
 
+        <div class="ux-vault-controls">
+          <input id="ux-vault-search" type="search" placeholder="SEARCH INTERCEPTS" aria-label="Search all Vault snippets" autocomplete="off">
+          <button type="button" id="ux-vault-filter" aria-pressed="false">ALL</button>
+        </div><p id="ux-vault-next" class="ux-card-note"></p>
         <div class="vault-list" id="vault-list" aria-live="polite"></div>
       </div>
     </aside>
@@ -5408,6 +5616,11 @@
           <section class="customise-section" aria-label="Colour">
             <div class="customise-section-label">COLOUR</div>
             <div class="customise-colours" id="customise-colours"></div>
+            <div class="ux-theme-preview" aria-label="Preview interface colours">
+              <span>TERMINAL PREVIEW</span><b>LINK ESTABLISHED</b><div class="ux-preview-meter"></div>
+              <div class="ux-preview-tiles"><i style="background:#ff3b3b"></i><i style="background:#3b7bff"></i><i style="background:#35d94a"></i><i style="background:#ff8a1f"></i><i style="background:#ff3bd4"></i></div>
+              <small>GAMEPLAY TILE COLOURS ARE FIXED.</small>
+            </div>
           </section>
         </div>
 
@@ -5417,6 +5630,21 @@
       </div>
     </aside>
   </div>
+
+  <dialog id="ux-settings" aria-labelledby="ux-settings-title">
+    <div class="ux-settings-inner">
+      <header><h2 id="ux-settings-title">TERMINAL SETTINGS</h2><button type="button" id="ux-settings-close" aria-label="Close settings">×</button></header>
+      <label>SOUND <button type="button" id="ux-sound" aria-pressed="true">ON</button></label>
+      <label>CRT INTENSITY <select id="ux-crt"><option value="low">LOW / CLEAR</option><option value="normal">STANDARD</option><option value="high">HEAVY</option><option value="off">OFF</option></select></label>
+      <label>MOTION <select id="ux-motion"><option value="system">SYSTEM</option><option value="reduced">REDUCED</option></select></label>
+      <label>FULLSCREEN ON BOOT <input id="ux-fullscreen" type="checkbox"></label>
+      <label>LAUNCH INTRO <select id="ux-intro"><option value="first">FIRST LAUNCH ONLY</option><option value="session">EACH SESSION</option><option value="off">OFF</option></select></label>
+      <label>PUZZLE HINTS <input id="ux-hints" type="checkbox"></label>
+      <label>PERFORMANCE <select id="ux-performance"><option value="auto">BALANCED</option><option value="low">LOW EFFECTS</option></select></label>
+      <p class="ux-card-note">VISUAL SETTINGS DO NOT CHANGE GAMEPLAY. PROGRESS IS SAVED ON THIS DEVICE.</p>
+      <button class="ux-primary" type="button" id="ux-settings-done">DONE</button>
+    </div>
+  </dialog>
 
   <!-- Gesture feedback toast -->
   <div id="toast" role="status" aria-live="polite"></div>
@@ -5444,7 +5672,8 @@
       <rect x="27" y="9" width="6" height="6" fill="var(--accent)" />
       <rect x="45" y="9" width="6" height="6" fill="var(--accent)" />
     </svg>
-    <div id="boot-gate-label">TAP TO BOOT</div>
+    <div class="ux-boot-title">CODE_RED<span>:</span> TROJAN</div>
+    <div id="boot-gate-label">TAP TO BOOT</div><p class="ux-boot-sub">SITE 7 // TERMINAL ACCESS</p>
   </div>
 
   <!-- Session closed fallback screen -->
@@ -6362,26 +6591,23 @@
         }
         try {
           window.localStorage.setItem(CONFIG.SAVE_KEY, JSON.stringify(currentState));
+          uxSaveStatus(true);
         } catch (_err) {
-          /* Storage unavailable or full — keep in-memory state working */
+          uxSaveStatus(false);
         }
         HUD.update(currentState);
-        if (typeof renderMeshnet === "function") {
-          renderMeshnet();
-        }
+        if (activeScreen === "meshnet") renderMeshnet();
         if (typeof updateHeroVirusVisuals === "function") {
           updateHeroVirusVisuals(currentState);
         }
-        if (typeof renderSkillsPanel === "function") {
-          renderSkillsPanel();
-        }
-        if (typeof renderVaultPanel === "function") {
-          renderVaultPanel();
-        }
+        if (activePanel === "skills") renderSkillsPanel();
+        if (activePanel === "vault") renderVaultPanel();
+        uxUpdateHero();
         return currentState;
       }
 
       function reset() {
+        uxClearCheckpoint();
         currentState = freshState();
         lastFreeShape = CONFIG.VIRUS.defaultShape;
         ngxState.enabled = false;
@@ -6837,6 +7063,7 @@
       let lastFocusBeforePanel = null;
 
       function prefersReducedMotion() {
+        if (uxPrefs.motion==="reduced"||uxPrefs.performance==="low") return true;
         try {
           return Boolean(
             window.matchMedia &&
@@ -7070,13 +7297,14 @@
           /* Ignore sessionStorage errors */
         }
         if (name !== "breach" && typeof clearDuelDecayEffects === "function") {
-          clearDuelDecayEffects();
+          clearDuelDecayEffects();uxClearHint();delete appEl.dataset.uxDanger;
         }
+        if (name==="hero") uxUpdateHero();
         if (name === "meshnet" && typeof onShowMeshnet === "function") {
           onShowMeshnet();
         }
         if (name === "breach" && typeof onShowBreachBoard === "function") {
-          onShowBreachBoard();
+          onShowBreachBoard();uxSetDanger();uxResetHint();
         }
         const changed = prevScreen !== name || prevPanel !== null;
         if (changed) {
@@ -7234,6 +7462,7 @@
         }
 
         heroStage.addEventListener("pointerdown", function (e) {
+          if(e.target && e.target.closest && e.target.closest("[data-hero-command]"))return;
           if (e.pointerType === "mouse" && e.button !== 0) return;
           if (activePointerId !== null) return;
 
@@ -7329,6 +7558,15 @@
       let panX = 0;
       let panY = 0;
       let meshPanInitialized = false;
+      let meshZoom=1;
+      const uxLayerViews={};
+      function uxRememberMap() { uxLayerViews[activeLayerId]={zoom:meshZoom,x:panX,y:panY}; }
+      function uxSetZoom(value) {
+        const prev=getMeshFieldMetrics(),cx=(prev.vw/2-panX)/prev.fieldWidth,cy=(prev.vh/2-panY)/prev.fieldHeight;
+        meshZoom=Math.max(1,Math.min(2.4,value));renderMeshnet();
+        const m=getMeshFieldMetrics();applyMeshPan(m.vw/2-cx*m.fieldWidth,m.vh/2-cy*m.fieldHeight);
+        uxRememberMap();
+      }
 
       function getActiveLayerConfig() {
         return getLayerConfig(activeLayerId);
@@ -7356,8 +7594,8 @@
       function getMeshFieldMetrics() {
         const vw = meshViewport && meshViewport.clientWidth ? meshViewport.clientWidth : (window.innerWidth || 390);
         const vh = meshViewport && meshViewport.clientHeight ? meshViewport.clientHeight : Math.max(480, (window.innerHeight || 844) - 160);
-        const fieldWidth = Math.round(vw * 1.7);
-        const fieldHeight = Math.round(vh * 1.7);
+        const fieldWidth = Math.round(vw * meshZoom);
+        const fieldHeight = Math.round(vh * meshZoom);
         return {
           vw: vw,
           vh: vh,
@@ -7371,7 +7609,7 @@
       function getNodeDisplayPos(node, metrics) {
         const m = metrics || getMeshFieldMetrics();
         return {
-          x: Math.round(node.x * m.scaleX),
+          x: Math.round(Math.max(meshZoom===1?44:54,Math.min(m.fieldWidth-(meshZoom===1?44:54),node.x * m.scaleX))),
           y: Math.round(node.y * m.scaleY)
         };
       }
@@ -7402,11 +7640,17 @@
 
       function showCapturedCard(node) {
         if (!meshCapturedCard) return;
+        uxCapturedNode=node;
+        const status=getLayerStateMap(node.layerId,currentState)[node.id];
+        uxEl("mesh-card-title").textContent=status==="captured"?"CAPTURED":"ROUTE LOCKED";
+        uxEl("ux-mesh-card-info").textContent=status==="captured"?"Replay for Data and shards. First-clear SP and snippet already awarded.":uxNodeLockedReason(node);
+        uxEl("ux-map-replay").hidden=status!=="captured";
+        uxEl("ux-map-replay").classList.toggle("is-visible",status==="captured");
         if (meshCardNameEl) {
           meshCardNameEl.textContent = node.index + " " + node.name.toUpperCase();
         }
         if (meshCardNextLayerBtn) {
-          const showEnterL02 = node.id === "b8" && isLayer02Unlocked();
+          const showEnterL02 = status==="captured" && node.id === "b8" && isLayer02Unlocked();
           meshCardNextLayerBtn.hidden = !showEnterL02;
           meshCardNextLayerBtn.classList.toggle("is-visible", showEnterL02);
         }
@@ -7464,6 +7708,10 @@
             ? baseData + " DATA · SHARDS ONLY"
             : baseData + " DATA · " + spReward + " SP · 1 SNIPPET";
         }
+        uxEl("ux-node-device").innerHTML=uxNodeGraphic(node);
+        uxEl("ux-node-status").textContent=(alreadyCaptured?"REPLAY // ":"FIRST CLEAR // ")+(node.exit?"EXIT GATE":node.duel?"DUEL":"STANDARD LINK");
+        uxEl("ux-node-threat").textContent=uxMoveText(firstMoveId,node.duel)+(node.exit?" · Capturing this gate advances the layer.":"");
+        nodeBreachBtn.textContent=alreadyCaptured?"REPLAY BREACH":"INITIATE BREACH";
       }
 
       function openNodeScreen(nodeId) {
@@ -7580,6 +7828,7 @@
         if (meshViewport) {
           meshViewport.setAttribute("aria-label", layerCfg.headerTitle + " node map");
           meshViewport.setAttribute("data-layer", layerCfg.id);
+          meshViewport.dataset.fit=meshZoom===1?"true":"false";
         }
         if (meshEntryGateBtn) {
           const showEntry = Boolean(layerCfg.prevLayerId);
@@ -7668,6 +7917,7 @@
         });
 
         meshNodesLayer.innerHTML = "";
+        const recommended=layerCfg.nodes.find(n=>stateMap[n.id]==="open");
         layerCfg.nodes.forEach(function (node) {
           const pos = getNodeDisplayPos(node, metrics);
           const nodeState = stateMap[node.id] || "locked";
@@ -7688,7 +7938,8 @@
           }
           btn.setAttribute("data-node-id", node.id);
           btn.setAttribute("data-state", nodeState);
-          btn.setAttribute("aria-label", node.name + " (" + nodeState + ")");
+          if(recommended===node)btn.classList.add("is-recommended");
+          btn.setAttribute("aria-label", node.name + " (" + nodeState + (recommended===node?", recommended":"") + ")");
           btn.style.left = pos.x + "px";
           btn.style.top = pos.y + "px";
 
@@ -7725,6 +7976,8 @@
           label.textContent = node.index + " " + node.name.toUpperCase();
 
           btn.appendChild(svg);
+          const statusGlyph=document.createElement("span");statusGlyph.className="ux-node-dot";
+          statusGlyph.textContent=nodeState==="captured"?"✓":nodeState==="locked"?"◇":"●";statusGlyph.setAttribute("aria-hidden","true");btn.appendChild(statusGlyph);
           if (node.duel) {
             const swords = document.createElementNS(svgNS, "svg");
             swords.setAttribute("viewBox", "0 0 12 12");
@@ -7754,7 +8007,8 @@
         if (targetLayerId === "02" && !isLayer02Unlocked()) {
           return false;
         }
-        activeLayerId = targetLayerId;
+        uxRememberMap();activeLayerId = targetLayerId;
+        meshZoom=uxLayerViews[targetLayerId]?.zoom||1;
         highlightedRouteNodes = new Set();
         highlightedRouteEdges = new Set();
         recentCaptureFx = null;
@@ -7763,12 +8017,13 @@
         renderMeshnet();
         const layerCfg = getActiveLayerConfig();
         const entryNode = getNodeById(layerCfg.entryNodeId) || layerCfg.nodes[0];
-        if (entryNode) {
+        if (uxLayerViews[targetLayerId]) {applyMeshPan(uxLayerViews[targetLayerId].x,uxLayerViews[targetLayerId].y);meshPanInitialized=true;}
+        else if (entryNode) {
           centerMeshOnNode(entryNode);
           meshPanInitialized = true;
         }
         if (activeScreen === "meshnet") {
-          HUD.setBreadcrumb(getActiveBreadcrumb());
+          updateGlobalNav();
         }
         return true;
       }
@@ -7900,15 +8155,10 @@
             if (!node) return;
             const nodeMap = getLayerStateMap(node.layerId || activeLayerId, currentState);
             const nodeState = nodeMap[node.id] || "locked";
-            if (nodeState === "open") {
-              openNodeScreen(node.id);
-            } else if (nodeState === "captured") {
-              triggerRouteHighlight(node.id);
-              showCapturedCard(node);
-            }
+            uxNodeSelect(node);
           }
 
-          downNodeId = null;
+          downNodeId = null;uxRememberMap();
         }
 
         meshViewport.addEventListener("pointerup", finishPointer);
@@ -8408,6 +8658,7 @@
         if (dbgStealthEl) dbgStealthEl.textContent = String(totalHookScores.stealth);
         if (dbgDataEl) dbgDataEl.textContent = String(totalHookScores.data);
         if (dbgPayloadEl) dbgPayloadEl.textContent = String(totalHookScores.payload);
+        if(lastMatchSummary.size>0)uxLog("MATCH ×"+lastMatchSummary.size+" · "+String(lastMatchSummary.type).toUpperCase()+(lastMatchSummary.shards?" · +"+lastMatchSummary.shards+" SHARD":""));
       }
 
       let boardCursor = { r: 0, c: 0 };
@@ -8423,6 +8674,7 @@
 
       function renderBoard(matchedKeys, dropOffsets) {
         if (!breachBoardEl) return;
+        const uxRestoreBoardFocus=breachBoardEl.contains(document.activeElement)&&document.activeElement.matches(".breach-tile");
         breachBoardEl.innerHTML = "";
 
         for (let r = 0; r < BOARD_SIZE; r += 1) {
@@ -8485,6 +8737,7 @@
             breachBoardEl.appendChild(btn);
           }
         }
+        if(uxRestoreBoardFocus&&!boardBusy){const cell=breachBoardEl.querySelector('[data-r="'+boardCursor.r+'"][data-c="'+boardCursor.c+'"]');if(cell)cell.focus({preventScroll:true});}
       }
 
       function dropAndRefill(grid) {
@@ -9615,7 +9868,7 @@
 
             const name = document.createElement("span");
             name.className = "customise-shape-name";
-            name.textContent = item.label;
+            name.textContent = item.label+(activeShape===item.id?" ✓":"");
 
             btn.appendChild(svg);
             btn.appendChild(name);
@@ -9664,6 +9917,7 @@
             btn.setAttribute("aria-label", pal.name + " palette");
             btn.setAttribute("aria-pressed", isSelected ? "true" : "false");
             btn.style.background = pal.accent;
+            const swatchName=document.createElement("span");swatchName.className="ux-swatch-name";swatchName.textContent=pal.name+(isSelected?" ✓":"");btn.appendChild(swatchName);
             btn.addEventListener("click", function () {
               if (!isNgx && savedFreeColour === pal.id) return;
               currentState.virus = {
@@ -10166,7 +10420,13 @@
             }
           }
         }
-        renderPayloadPips();
+        renderPayloadPips();uxSetDanger();
+        if(!powerupTelegraphText && breachTelegraphEl && !breachTelegraphEl.classList.contains("is-cancelled")){
+          const raw=breachState.telegraphedMove;
+          const move=CONFIG.FIREWALL.moves[breachState.citadelNoHarden&&raw==="harden"?"scan":raw];
+          if(breachState.isDuel)breachTelegraphEl.textContent="NEXT: FIREWALL SWAP · RAISES DECAY";
+          else if(move){breachTelegraphEl.textContent="NEXT: "+move.label+(move.trace?" · +"+Math.round(move.trace*breachState.traceGainMult)+" TRACE":move.shield?" · SHIELD":"");}
+        }
       }
 
       function applyDamageToFirewall(amount, piercesShield) {
@@ -10243,6 +10503,7 @@
           if (breachState.payloadCharge >= breachState.payloadRequired) {
             applyDamageToFirewall(breachState.payloadDamage, CONFIG.PAYLOAD.piercesShield);
             breachState.payloadCharge = 0;
+            uxLog("PAYLOAD FIRED · SHIELD PIERCING DAMAGE.");
             payloadFiredNow = true;
             showToast("PAYLOAD FIRED · -" + breachState.payloadDamage + " HP");
           }
@@ -10386,7 +10647,7 @@
           if (res.outcome === "WIN") {
             resultHeadingEl.textContent = "BREACH COMPLETE";
           } else if (res.outcome === "TRACED") {
-            resultHeadingEl.textContent = "TRACE COMPLETE";
+            resultHeadingEl.textContent = "TRACE DETECTED";
           } else {
             resultHeadingEl.textContent = "DISCONNECTED";
           }
@@ -10412,6 +10673,11 @@
             resConvertEl.classList.remove("is-visible");
           }
         }
+        screenEls.result.querySelector(".result-card").dataset.outcome=res.outcome;
+        uxEl("ux-result-retry").hidden=res.outcome==="WIN"&&!res.replay;
+        uxEl("ux-result-vault").hidden=res.snippets<=0;
+        const opened=res.outcome==="WIN"&&recentCaptureFx?(recentCaptureFx.newlyOpenedIds||[]).map(id=>getNodeById(id)?.name.toUpperCase()).filter(Boolean):[];
+        uxEl("ux-result-route").textContent=opened.length?"NEW ROUTES: "+opened.join(" · "):res.outcome==="WIN"&&node?.exit&&layerCfg.id==="01"?"LAYER 02 // SUBURB UNLOCKED":res.outcome==="WIN"?"LINK CAPTURED. RETURN TO THE NETWORK.":res.outcome==="TRACED"?"LINK LOST. RETAINED DATA IS BANKED.":"LOCAL PROGRESS IS SAVED; THIS BREACH WAS ABANDONED.";
         if (resNoteEl) {
           if (res.outcome === "WIN") {
             resNoteEl.textContent = res.replay
@@ -10428,6 +10694,7 @@
       function endBreach(outcome) {
         if (!breachState || breachState.ended) return null;
         breachState.ended = true;
+        uxClearCheckpoint();uxClearHint();
         boardBusy = true;
 
         const node = getNodeById(breachState.nodeId) || CONFIG.LAYERS["01"].nodes[0];
@@ -11274,7 +11541,7 @@
         const dist = Math.abs(a.r - b.r) + Math.abs(a.c - b.c);
         if (dist !== 1) return false;
 
-        boardBusy = true;
+        uxClearHint();boardBusy = true;
         selectedCell = null;
         const activeSession = breachSessionId;
 
@@ -11292,6 +11559,7 @@
             if (activeSession !== breachSessionId) return;
             renderBoard();
             boardBusy = false;
+            uxLog("NO LINK · SWAP REVERTED, NO TURN LOST.");uxResetHint();
             if (typeof onComplete === "function") onComplete(false);
           });
           return false;
@@ -11306,6 +11574,7 @@
           resolveCascades(function (turnResult) {
             if (activeSession !== breachSessionId) return;
             lastSwapDest = null;
+            if(breachState&&!breachState.ended&&!boardBusy){uxStoreCheckpoint();uxSetDanger();uxResetHint();}
             if (typeof onComplete === "function") onComplete(true, turnResult);
           }, activeSession, armedCells);
         });
@@ -11313,6 +11582,8 @@
       }
 
       function startBreach() {
+        uxClearCheckpoint();uxClearHint();uxGuideOpen=false;
+        uxEl("ux-breach-guide").hidden=true;uxEl("ux-breach-help").setAttribute("aria-expanded","false");
         breachSessionId += 1;
         boardInitialized = true;
         selectedCell = null;
@@ -11343,7 +11614,7 @@
         }
         renderBreachHUD();
         updateBreachDebugUI();
-        renderBoard();
+        renderBoard();uxLog("LINK ESTABLISHED · SWAP ADJACENT TILES TO MATCH THREE.");uxStoreCheckpoint();
       }
 
       function onShowBreachBoard() {
@@ -11393,6 +11664,7 @@
           const c = Number(tileBtn.getAttribute("data-c"));
           if (!Number.isFinite(r) || !Number.isFinite(c)) return;
 
+          uxClearHint();boardCursor={r,c};
           if (!selectedCell) {
             selectedCell = { r: r, c: c };
             SFX.tap();
@@ -11691,6 +11963,14 @@
             skillsDetailDescEl.textContent = "> " + def.desc;
           }
         }
+        const preview=uxEl("ux-skill-preview");
+        const inv=getSkillInvestment(currentState);
+        preview.textContent="VIRUS "+branch.toUpperCase()+" "+inv[branch]+(status==="available"?" → "+(inv[branch]+1)+" ON INVESTMENT":" · "+status.toUpperCase());
+        if(status==="available"){
+          const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("viewBox","0 0 200 200");svg.setAttribute("aria-hidden","true");svg.setAttribute("class","ux-skill-virus-preview");
+          svg.setAttribute("data-shape",getEffectiveVirusShape(currentState.virus.shape));svg.setAttribute("data-stealth",String(inv.stealth+(branch==="stealth"?1:0)));svg.setAttribute("data-mesh",String(inv.mesh+(branch==="mesh"?1:0)));svg.setAttribute("data-fortress",String(inv.fortress+(branch==="fortress"?1:0)));
+          svg.innerHTML=buildVirusShapeSvg(getEffectiveVirusShape(currentState.virus.shape),false,"skill-preview",currentState.virus.colour);preview.prepend(svg);
+        }
         if (skillsSpendBtnEl) {
           skillsSpendBtnEl.classList.remove("is-equipped");
           if (status === "equipped") {
@@ -11707,7 +11987,7 @@
             skillsSpendBtnEl.disabled = true;
             skillsSpendBtnEl.setAttribute("data-action", "none");
           } else {
-            skillsSpendBtnEl.textContent = "SPEND";
+            skillsSpendBtnEl.textContent = status==="locked"?"LOCKED":currentState.sp<def.cost?"NEED "+(def.cost-currentState.sp)+" SP":"SPEND";
             skillsSpendBtnEl.disabled = !(status === "available" && currentState.sp >= def.cost);
             skillsSpendBtnEl.setAttribute("data-action", "spend");
           }
@@ -11803,6 +12083,7 @@
             card.setAttribute("data-index", String(idx));
             card.setAttribute("data-skill-id", def.id);
             card.setAttribute("data-status", status);
+            card.dataset.affordable=String(currentState.sp>=def.cost);
             card.style.left = pos.x + "%";
             card.style.top = pos.y + "%";
             if (animateEntry && card.style) {
@@ -11836,7 +12117,7 @@
 
             const statusEl = document.createElement("span");
             statusEl.className = "skill-node-status";
-            statusEl.textContent = status.toUpperCase();
+            statusEl.textContent = status==="available"&&currentState.sp<def.cost?"NEED "+(def.cost-currentState.sp)+" SP":status.toUpperCase();
             card.appendChild(statusEl);
 
             skillsNodesLayerEl.appendChild(card);
@@ -12143,9 +12424,10 @@
       function triggerCopyButton(btn, snippet) {
         if (!btn || !snippet) return;
         const snippetId = snippet.id;
-        copySnippetText(snippet.code).then(function () {
-          btn.textContent = "COPIED";
-          btn.classList.add("is-copied");
+        copySnippetText(snippet.code).then(function (ok) {
+          btn.textContent = ok?"COPIED":"COPY FAILED";
+          btn.classList.toggle("is-copied",Boolean(ok));
+          if(!ok)showToast("COPY FAILED · SELECT THE CODE TO COPY MANUALLY");
           if (vaultCopyTimers.has(snippetId)) {
             window.clearTimeout(vaultCopyTimers.get(snippetId));
           }
@@ -12172,7 +12454,8 @@
             btn.className = "vault-tab-btn" + (tabName === activeVaultTab ? " is-active" : "");
             btn.setAttribute("data-tab", tabName);
             btn.setAttribute("aria-pressed", tabName === activeVaultTab ? "true" : "false");
-            btn.textContent = tabName.toUpperCase();
+            const cat=CONFIG.VAULT.snippets.filter(s=>s.tab===tabName);
+            btn.textContent = tabName.toUpperCase()+" "+cat.filter(s=>isSnippetUnlocked(s.id,currentState)).length+"/"+cat.length;
             vaultTabsEl.appendChild(btn);
           });
         }
@@ -12180,9 +12463,12 @@
         if (!vaultListEl) return;
         vaultListEl.innerHTML = "";
 
+        const next=CONFIG.VAULT.snippets.find(s=>!isSnippetUnlocked(s.id,currentState));
+        uxEl("ux-vault-next").textContent=next?"NEXT INTERCEPT: "+next.title.toUpperCase()+" · "+currentState.shards+"/"+CONFIG.MATCH.shardsPerSnippet+" SHARDS. CLEAR A NEW NODE OR COMPLETE THE SHARD SET.":"ARCHIVE COMPLETE.";
         const items = CONFIG.VAULT.snippets.filter(function (s) {
-          return s.tab === activeVaultTab;
+          return (uxVaultQuery ? (s.title+" "+s.lang+" "+s.tab).toLowerCase().includes(uxVaultQuery) : s.tab===activeVaultTab)&&(!uxVaultUnlockedOnly||isSnippetUnlocked(s.id,currentState));
         });
+        if(!items.length){const empty=document.createElement("p");empty.className="ux-card-note";empty.textContent="NO MATCHING INTERCEPTS. TRY ANOTHER CATEGORY OR CLEAR FILTERS.";vaultListEl.appendChild(empty);}
 
         items.forEach(function (snippet) {
           const unlocked = isSnippetUnlocked(snippet.id, currentState);
@@ -12237,7 +12523,7 @@
           } else {
             const lockedBox = document.createElement("div");
             lockedBox.className = "vault-locked-body";
-            lockedBox.textContent = "LOCKED";
+            lockedBox.textContent = "LOCKED · Capture a new node or convert "+CONFIG.MATCH.shardsPerSnippet+" shards. Unlocks follow archive order.";
             card.appendChild(lockedBox);
           }
 
@@ -12498,6 +12784,8 @@
 
       function hasSeenIntroThisSession() {
         try {
+          if(uxPrefs.intro==="off")return true;
+          if(uxPrefs.intro==="first")return localStorage.getItem("codered_intro_seen_v2")==="1";
           return Boolean(window.sessionStorage && window.sessionStorage.getItem(INTRO_SESSION_KEY) === "1");
         } catch (_err) {
           return false;
@@ -12507,6 +12795,7 @@
       function markIntroSeen() {
         try {
           if (window.sessionStorage) window.sessionStorage.setItem(INTRO_SESSION_KEY, "1");
+          localStorage.setItem("codered_intro_seen_v2","1");
         } catch (_err) {}
       }
 
@@ -12651,17 +12940,17 @@
         bootDismissed = true;
 
         /* Order per Patch A: fullscreen -> orientation lock -> AudioContext -> fade 240ms -> (Patch M intro once/session) -> HERO */
-        requestBootFullscreen();
-        lockPortraitOrientation();
+        if(uxPrefs.fullscreen){requestBootFullscreen();lockPortraitOrientation();}
         initAudioContext();
 
-        const targetScreen = reloadMidBreach ? "meshnet" : "hero";
+        const targetScreen = "hero";
         const completeHandoff = function () {
           showScreen(targetScreen, { fromHistory: true });
           bootComplete = true;
           ensureHistoryState(targetScreen, null, true);
           /* Push one sentinel entry so first back press on hero fires popstate -> confirm */
           ensureHistoryState(targetScreen, null, false);
+          if(reloadMidBreach)showToast(uxReadCheckpoint()?"LINK SAVED · RESUME BREACH":"PREVIOUS LINK LOST · PROGRESS SAVED");
         };
 
         if (bootGateEl) {
@@ -12700,6 +12989,7 @@
           return;
         }
 
+        try { if(document.fullscreenElement)document.exitFullscreen?.().catch(()=>{});window.screen?.orientation?.unlock?.(); }catch(_err){}
         try {
           if (typeof window.close === "function") {
             window.close();
@@ -12732,7 +13022,7 @@
           return;
         }
         if (activeScreen === "breach") {
-          openConfirmDialog("DISCONNECT? Progress is lost.", "breach");
+          openConfirmDialog("DISCONNECT? This breach and its unbanked rewards will be lost.", "breach");
           return;
         }
         if (activeScreen === "node") {
@@ -12806,7 +13096,7 @@
         window.addEventListener("popstate", handlePopState);
 
         window.addEventListener("beforeunload", function (e) {
-          if (activeScreen === "breach" && breachState && !breachState.ended) {
+          if (activeScreen === "breach" && breachState && !breachState.ended && !uxReadCheckpoint()) {
             if (e && typeof e.preventDefault === "function") {
               e.preventDefault();
             }
@@ -12823,18 +13113,19 @@
               if (p && typeof p.catch === "function") p.catch(function () {});
             }
             if (appEl) appEl.classList.add("paused");
-            save(currentState);
+            uxStoreCheckpoint();uxClearHint();save(currentState);
           } else {
             if (bootDismissed && audioCtx && audioCtx.state === "suspended" && typeof audioCtx.resume === "function") {
               const p = audioCtx.resume();
               if (p && typeof p.catch === "function") p.catch(function () {});
             }
             if (appEl) appEl.classList.remove("paused");
+            if(activeScreen==="breach")uxResetHint();
           }
         });
 
         window.addEventListener("pagehide", function () {
-          save(currentState);
+          uxStoreCheckpoint();save(currentState);
         });
 
         document.addEventListener("fullscreenchange", function () {
@@ -13099,9 +13390,232 @@
       window.VFX = VFX;
 
       /* ============================================================
+         PLAYER EXPERIENCE — presentation and local convenience only.
+         All rewards, tiles, opponent queues, skill prices and balance remain
+         owned by the original game systems.
+         ============================================================ */
+      const UX_PREFS_KEY = "codered_ux_v1";
+      const UX_CHECKPOINT_KEY = "codered_breach_checkpoint_v1";
+      const uxEl = id => document.getElementById(id);
+      let uxHintTimer = null, uxHintPair = null, uxGuideOpen = false;
+      let uxVaultQuery = "", uxVaultUnlockedOnly = false;
+      let uxCapturedNode = null;
+      let uxSwipeSuppressUntil = 0;
+      let uxPrefs = uxReadPrefs();
+
+      function uxReadPrefs() {
+        const defaults = {crt:"normal",motion:"system",fullscreen:true,intro:"first",hints:true,performance:"auto"};
+        try {
+          const x = JSON.parse(localStorage.getItem("codered_ux_v1") || "{}");
+          return {
+            crt:["low","normal","high","off"].includes(x.crt)?x.crt:defaults.crt,
+            motion:x.motion==="reduced"?"reduced":"system",
+            fullscreen:typeof x.fullscreen==="boolean"?x.fullscreen:true,
+            intro:["first","session","off"].includes(x.intro)?x.intro:"first",
+            hints:typeof x.hints==="boolean"?x.hints:true,
+            performance:x.performance==="low"?"low":"auto"
+          };
+        } catch (_err) { return defaults; }
+      }
+      function uxApplyPrefs() {
+        const root = document.documentElement;
+        root.dataset.uxCrt=uxPrefs.crt;root.dataset.uxMotion=uxPrefs.motion;root.dataset.uxPerformance=uxPrefs.performance;
+        if (uxPrefs.performance==="low") {
+          const svg=uxEl("meshnet-edges");
+          if(svg && typeof svg.pauseAnimations==="function") svg.pauseAnimations();
+        } else {
+          const svg=uxEl("meshnet-edges");
+          if(svg && typeof svg.unpauseAnimations==="function") svg.unpauseAnimations();
+        }
+      }
+      function uxWritePrefs() { try{localStorage.setItem(UX_PREFS_KEY,JSON.stringify(uxPrefs));}catch(_err){} uxApplyPrefs(); }
+      function uxSaveStatus(ok) {
+        const el=uxEl("ux-save-status");
+        if(el){el.dataset.save=ok?"ok":"error";el.textContent=ok?"PROGRESS SAVED":"SAVE UNAVAILABLE";}
+      }
+      function uxOpenSettings() {
+        const d=uxEl("ux-settings"); if(!d)return;
+        uxEl("ux-crt").value=uxPrefs.crt;uxEl("ux-motion").value=uxPrefs.motion;
+        uxEl("ux-fullscreen").checked=uxPrefs.fullscreen;uxEl("ux-intro").value=uxPrefs.intro;
+        uxEl("ux-hints").checked=uxPrefs.hints;uxEl("ux-performance").value=uxPrefs.performance;
+        uxEl("ux-sound").textContent=currentState.audio?"ON":"OFF";
+        uxEl("ux-sound").setAttribute("aria-pressed",String(currentState.audio));
+        if(typeof d.showModal==="function"&&!d.open)d.showModal(); else d.setAttribute("open","");
+      }
+      function uxCloseSettings() {
+        const d=uxEl("ux-settings"); if(!d)return;
+        if(typeof d.close==="function"&&d.open)d.close();else d.removeAttribute("open");
+      }
+      function uxProfileKey() {
+        return JSON.stringify({data:currentState.data,sp:currentState.sp,shards:currentState.shards,layer:currentState.layer,nodes:currentState.nodes,layers:currentState.layers,skills:currentState.skills,master:currentState.master,snippets:currentState.snippets,ngx:ngxActive()});
+      }
+      // A checkpoint is session-local, never a reward settlement. Write only after
+      // a stable turn; clear BEFORE banking completion, and validate profile hash
+      // so a stale tab cannot replay a completed payout.
+      function uxReadCheckpoint() {
+        try {
+          const cp=JSON.parse(sessionStorage.getItem(UX_CHECKPOINT_KEY)||"null");
+          if(!cp||cp.v!==1||cp.profile!==uxProfileKey()||!cp.breach||cp.breach.ended)return null;
+          const n=getNodeById(cp.breach.nodeId);
+          if(!n||n.layerId!==cp.breach.layerId||getLayerStateMap(n.layerId,currentState)[n.id]==="locked")return null;
+          if(!Array.isArray(cp.grid)||cp.grid.length!==BOARD_SIZE||cp.grid.some(row=>!Array.isArray(row)||row.length!==BOARD_SIZE||row.some(type=>!Object.prototype.hasOwnProperty.call(CONFIG.TILES,type))))return null;
+          if(!Number.isFinite(cp.breach.fwHp)||cp.breach.fwHp<=0||cp.breach.fwHp>n.hp||!Number.isFinite(cp.breach.turnNumber))return null;
+          if(!cp.scores||!cp.match||!Number.isFinite(cp.shards))return null;
+          return cp;
+        }catch(_err){ return null; }
+      }
+      function uxClearCheckpoint() { try{sessionStorage.removeItem(UX_CHECKPOINT_KEY);}catch(_err){} }
+      function uxStoreCheckpoint() {
+        if(!breachState||breachState.ended||boardBusy||!Array.isArray(board)||board.some(row=>row.some(t=>!t)))return;
+        try {
+          sessionStorage.setItem(UX_CHECKPOINT_KEY,JSON.stringify({v:1,profile:uxProfileKey(),breach:breachState,grid:board.map(row=>row.map(t=>t.type)),scores:totalHookScores,match:lastMatchSummary,shards:totalShardsEarned}));
+        }catch(_err){}
+        uxUpdateHero();
+      }
+      function uxResumeCheckpoint() {
+        const cp=uxReadCheckpoint();
+        if(!cp){showToast("NO SAVED LINK");uxUpdateHero();return false;}
+        breachSessionId+=1;activeLayerId=cp.breach.layerId;selectedNodeId=cp.breach.nodeId;window.selectedNodeId=selectedNodeId;
+        breachState=cp.breach;board=cp.grid.map(row=>row.map(makeTile));totalHookScores=cp.scores;
+        totalShardsEarned=cp.shards;lastMatchSummary=cp.match;
+        boardInitialized=true;boardBusy=false;selectedCell=null;cascadeCount=0;lastSwapDest=null;lastPowerupSummary=null;
+        dataAnimActive=false;powerupTelegraphText=null;hpDisplayVal=breachState.fwHp;
+        clearDuelDecayEffects();if(breachState.isDuel)applyDuelDecayVisuals(breachState.decay);
+        renderBreachHUD();renderBoard();updateBreachDebugUI();
+        showScreen("breach");uxLog("LINK RESTORED · LAST COMPLETED TURN.");uxResetHint();return true;
+      }
+      function uxUpdateHero() {
+        const el=uxEl("ux-hero-progress");if(!el)return;
+        const lid=isLayer02Unlocked()?"02":"01";
+        const cfg=getLayerConfig(lid), inv=getSkillInvestment(currentState), done=countCapturedInLayer(currentState,lid);
+        el.textContent="LAYER "+lid+" · "+done+"/"+cfg.totalNodes+" CAPTURED · VIRUS LV "+(1+inv.stealth+inv.mesh+inv.fortress);
+        uxEl("ux-meshnet-command").textContent=done||lid==="02"?"CONTINUE MESHNET":"ENTER MESHNET";
+        const cp=uxReadCheckpoint();
+        uxEl("ux-resume-command").hidden=!cp;
+        uxEl("ux-resume-command").textContent=cp?"RESUME "+getNodeById(cp.breach.nodeId).name.toUpperCase():"RESUME BREACH";
+      }
+      function uxLog(text) { const el=uxEl("ux-combat-log"); if(el)el.textContent=text; }
+      function uxSetDanger() {
+        if(!breachState||activeScreen!=="breach") {if(appEl)delete appEl.dataset.uxDanger;return;}
+        const ratio=breachState.isDuel?breachState.decay/CONFIG.DUEL.decayMax:breachState.trace/breachState.traceCapacity;
+        appEl.dataset.uxDanger=ratio>=.75?"critical":ratio>=.45?"warn":"calm";
+        uxEl("ux-turn-count").textContent="TURN "+String(breachState.turnNumber).padStart(2,"0");
+        uxEl("ux-gold-key").hidden=!ngxActive();
+      }
+      function uxMoveText(id, duel) {
+        if(duel)return "FIREWALL SWAP · opponent matches raise decay.";
+        const def=CONFIG.FIREWALL.moves[id]; if(!def)return "Firewall is waiting.";
+        if(def.trace)return def.label+" · raises trace by "+def.trace+" before modifiers.";
+        if(def.shield)return def.label+" · adds up to "+def.shield+" shield.";
+        return def.label;
+      }
+      function uxFindHint() {
+        if(!board||boardBusy||!breachState||breachState.ended)return null;
+        const grid=board.map(row=>row.slice());
+        for(let r=0;r<BOARD_SIZE;r++)for(let c=0;c<BOARD_SIZE;c++) {
+          for(const [dr,dc] of [[0,1],[1,0]]) {
+            const nr=r+dr,nc=c+dc;if(nr>=BOARD_SIZE||nc>=BOARD_SIZE)continue;
+            const tmp=grid[r][c];grid[r][c]=grid[nr][nc];grid[nr][nc]=tmp;
+            const valid=findMatches(grid,new Set([r+","+c,nr+","+nc])).length>0;
+            grid[nr][nc]=grid[r][c];grid[r][c]=tmp;
+            if(valid)return [{r,c},{r:nr,c:nc}];
+          }
+        }
+        return null;
+      }
+      function uxClearHint() {
+        if(uxHintTimer!==null)clearTimeout(uxHintTimer);
+        uxHintTimer=null;uxHintPair=null;
+        if(breachBoardEl)breachBoardEl.querySelectorAll(".ux-hint").forEach(el=>el.classList.remove("ux-hint"));
+      }
+      function uxShowHint() {
+        if(activeScreen!=="breach"||boardBusy)return;
+        const pair=uxFindHint();if(!pair){uxLog("NO MATCH FOUND · CHECK THE BOARD.");return;}
+        uxHintPair=pair;pair.forEach(q=>{const el=breachBoardEl.querySelector('[data-r="'+q.r+'"][data-c="'+q.c+'"]');if(el)el.classList.add("ux-hint");});
+        uxLog("SUGGESTED LINK · SWAP THE TWO AMBER OUTLINES.");
+      }
+      function uxResetHint() {
+        uxClearHint();if(!uxPrefs.hints||activeScreen!=="breach"||!breachState||breachState.ended)return;
+        uxHintTimer=setTimeout(()=>{uxHintTimer=null;if(boardBusy){uxResetHint();return;}if(activeScreen==="breach")uxShowHint();},breachState.turnNumber===1?2600:6500);
+      }
+      function uxNodeLockedReason(node) {
+        const cfg=getLayerConfig(node.layerId);
+        const parents=cfg.edges.filter(p=>p[1]===node.id).map(p=>getNodeById(p[0])).filter(Boolean).map(n=>n.name.toUpperCase());
+        if(node.id===cfg.entryNodeId&&cfg.unlockRequiresNode)return "CAPTURE THE PREVIOUS LAYER'S EXIT GATE.";
+        return parents.length?"CAPTURE "+parents.join(" OR ")+" TO UNLOCK THIS LINK.":"ROUTE NOT YET AVAILABLE.";
+      }
+      function uxNodeSelect(node) {
+        if(!node)return;
+        const status=getLayerStateMap(node.layerId,currentState)[node.id]||"locked";
+        if(status==="open")openNodeScreen(node.id);
+        else if(status==="captured"){triggerRouteHighlight(node.id);showCapturedCard(node);}
+        else showCapturedCard(node);
+      }
+      function uxNodeGraphic(node) {
+        // Fictional device silhouette, no external asset or gameplay code.
+        const paths={
+          "Bunker PC":'<rect x="7" y="7" width="62" height="37" rx="2"/><path d="M18 20h7l4 6m9 0h18M38 44v9m-17 2h34"/>',
+          "Printer":'<path d="M20 5h36v15H20zM12 20h52v25H12zM22 35h32v20H22zM25 41h26m-26 5h26"/>',
+          "Camera":'<path d="M8 12h45v29H8zM53 18l17-8v33l-17-8M20 42l-6 11h34l-6-11"/><circle cx="30" cy="26" r="9"/>',
+          "Old Terminal":'<rect x="8" y="7" width="60" height="44" rx="4"/><rect x="15" y="13" width="46" height="29"/><path d="M22 21l6 5-6 5m14 0h14"/>',
+          "Blast Door":'<rect x="10" y="4" width="56" height="53"/><path d="M38 5v52M11 13h54M11 49h54"/><circle cx="38" cy="30" r="10"/><path d="M28 30h20"/>',
+          "Intercom":'<rect x="19" y="5" width="38" height="52" rx="3"/><path d="M27 13h22m-22 6h22m-22 6h22m-22 6h22"/><circle cx="38" cy="44" r="6"/>',
+          "Radio Desk":'<rect x="7" y="17" width="62" height="33" rx="2"/><path d="M18 17L43 5M16 24h28v12H16zM18 42h19"/><circle cx="56" cy="34" r="8"/>',
+          "Radar":'<circle cx="38" cy="29" r="23"/><circle cx="38" cy="29" r="15"/><circle cx="38" cy="29" r="7"/><path d="M15 29h46M38 6v46m0-23L54 13M24 57h28"/>',
+          "Smart Fridge":'<rect x="20" y="3" width="36" height="55" rx="3"/><path d="M20 24h36M25 29v12M25 10v9M39 8h11v12H39z"/>',
+          "Game Console":'<path d="M18 15h40l12 28-7 7-19-12H32L13 50l-7-7zM19 26h14m-7-7v14"/><circle cx="50" cy="23" r="2"/><circle cx="59" cy="30" r="2"/>',
+          "Garage Door":'<path d="M5 56V23L38 3l33 20v33H5zM15 56V26h46v30M15 34h46m-46 8h46m-46 8h46"/>',
+          "Family PC":'<rect x="4" y="8" width="47" height="34" rx="3"/><path d="M14 48h27m-14-6v6M55 7h16v42H55zm4 9h8m-8 6h8"/><circle cx="63" cy="42" r="2"/>',
+          "Doorbell":'<rect x="26" y="4" width="24" height="54" rx="8"/><circle cx="38" cy="17" r="5"/><circle cx="38" cy="43" r="8"/><path d="M33 29h10"/>',
+          "Cable Box":'<rect x="6" y="21" width="64" height="28" rx="2"/><rect x="13" y="28" width="30" height="12"/><path d="M17 34h5m4 0h5m4 0h5M48 28h16M48 42h16"/><circle cx="58" cy="35" r="3"/>',
+          "Router":'<path d="M12 29h52v18H12zM20 29V8M56 29V8M23 39h4m6 0h4m6 0h4"/>',
+          "Payphone":'<rect x="23" y="3" width="30" height="54"/><path d="M30 9h16v15H30zM31 31h14m-14 6h14m-14 6h14M53 13c14 7 12 22 0 30"/>'
+        };
+        return '<svg viewBox="0 0 76 62" aria-hidden="true">'+(paths[node.name]||'<rect x="9" y="8" width="58" height="44" rx="2"/><path d="M15 16h46M15 43h46M28 29h20M38 19v20"/><circle cx="55" cy="39" r="2"/>')+'</svg>';
+      }
+      function uxInit() {
+        uxApplyPrefs();
+        document.querySelectorAll("[data-hero-command]").forEach(b=>b.addEventListener("click",e=>{
+          e.stopPropagation();const cmd=b.dataset.heroCommand;SFX.tap();
+          if(cmd==="settings")uxOpenSettings();
+          else if(cmd==="meshnet"){showScreen("meshnet");}
+          else if(cmd==="resume")uxResumeCheckpoint();
+          else showPanel(cmd);
+        }));
+        document.addEventListener("keydown",e=>{if(uxEl("ux-settings").open){e.stopImmediatePropagation();if(e.key==="Escape"){e.preventDefault();uxCloseSettings();}}},true);
+        const v=uxEl("hero-virus-wrap");v.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();e.stopPropagation();showPanel("customise");}});
+        uxEl("ux-settings-close").addEventListener("click",uxCloseSettings);
+        uxEl("ux-settings-done").addEventListener("click",uxCloseSettings);
+        uxEl("ux-skill-settings").addEventListener("click",uxOpenSettings);
+        uxEl("ux-sound").addEventListener("click",()=>{SFX.toggleMute();uxEl("ux-sound").textContent=currentState.audio?"ON":"OFF";uxEl("ux-sound").setAttribute("aria-pressed",String(currentState.audio));});
+        ["crt","motion","fullscreen","intro","hints","performance"].forEach(key=>uxEl("ux-"+key).addEventListener("change",e=>{uxPrefs[key]=e.target.type==="checkbox"?e.target.checked:e.target.value;uxWritePrefs();uxResetHint();}));
+        uxEl("ux-map-fit").addEventListener("click",()=>uxSetZoom(1));
+        uxEl("ux-map-plus").addEventListener("click",()=>uxSetZoom(meshZoom+.3));
+        uxEl("ux-map-minus").addEventListener("click",()=>uxSetZoom(meshZoom-.3));
+        uxEl("ux-map-focus").addEventListener("click",()=>{const cfg=getActiveLayerConfig();const next=cfg.nodes.find(n=>getLayerStateMap(cfg.id,currentState)[n.id]==="open")||cfg.nodes.find(n=>n.exit);if(next){uxSetZoom(1.7);centerMeshOnNode(next);showToast("TARGET · "+next.name.toUpperCase());}});
+        uxEl("ux-map-replay").addEventListener("click",()=>{if(uxCapturedNode&&getLayerStateMap(uxCapturedNode.layerId,currentState)[uxCapturedNode.id]==="captured"){hideCapturedCard();openNodeScreen(uxCapturedNode.id);}});
+        uxEl("ux-breach-help").addEventListener("click",()=>{uxGuideOpen=!uxGuideOpen;uxEl("ux-breach-guide").hidden=!uxGuideOpen;uxEl("ux-breach-help").setAttribute("aria-expanded",String(uxGuideOpen));});
+        uxEl("ux-breach-hint").addEventListener("click",uxShowHint);
+        uxEl("ux-result-retry").addEventListener("click",()=>{if(!lastBreachResult)return;openNodeScreen(lastBreachResult.nodeId);});
+        uxEl("ux-result-vault").addEventListener("click",()=>{const id=currentState.snippets[currentState.snippets.length-1];const snippet=CONFIG.VAULT.snippets.find(s=>s.id===id);if(snippet){activeVaultTab=snippet.tab;uxVaultQuery="";uxEl("ux-vault-search").value="";uxVaultUnlockedOnly=false;uxEl("ux-vault-filter").textContent="ALL";uxEl("ux-vault-filter").setAttribute("aria-pressed","false");}showPanel("vault");});
+        uxEl("ux-vault-search").addEventListener("input",e=>{uxVaultQuery=e.target.value.trim().toLowerCase();renderVaultPanel();});
+        uxEl("ux-vault-filter").addEventListener("click",()=>{uxVaultUnlockedOnly=!uxVaultUnlockedOnly;uxEl("ux-vault-filter").textContent=uxVaultUnlockedOnly?"UNLOCKED":"ALL";uxEl("ux-vault-filter").setAttribute("aria-pressed",String(uxVaultUnlockedOnly));renderVaultPanel();});
+        const closed=uxEl("session-closed");const reopen=document.createElement("button");reopen.type="button";reopen.className="ux-session-open";reopen.textContent="RECONNECT";reopen.addEventListener("click",()=>{closed.classList.remove("is-open");showScreen("hero");});closed.appendChild(reopen);
+        // Keyboard accessibility: native button activation for map targets.
+        meshViewport.addEventListener("click",e=>{const el=e.target.closest?.(".mesh-node");if(el&&e.detail===0)uxNodeSelect(getNodeById(el.dataset.nodeId));});
+        let gesture=null;
+        breachBoardEl.addEventListener("pointerdown",e=>{const t=e.target.closest?.(".breach-tile");if(t&&activeScreen==="breach"&&!boardBusy){gesture={id:e.pointerId,r:+t.dataset.r,c:+t.dataset.c,x:e.clientX,y:e.clientY};uxClearHint();}});
+        breachBoardEl.addEventListener("pointerup",e=>{if(!gesture||gesture.id!==e.pointerId)return;const g=gesture;gesture=null;const dx=e.clientX-g.x,dy=e.clientY-g.y;if(Math.hypot(dx,dy)<22){uxResetHint();return;}const dr=Math.abs(dy)>Math.abs(dx)?Math.sign(dy):0,dc=dr?0:Math.sign(dx);const r=g.r+dr,c=g.c+dc;if(r>=0&&r<BOARD_SIZE&&c>=0&&c<BOARD_SIZE){uxSwipeSuppressUntil=performance.now()+450;attemptSwap({r:g.r,c:g.c},{r,c});}});
+        breachBoardEl.addEventListener("pointercancel",()=>{gesture=null;uxResetHint();});
+        breachBoardEl.addEventListener("click",e=>{if(performance.now()<uxSwipeSuppressUntil){e.preventDefault();e.stopImmediatePropagation();}},true);
+        uxUpdateHero();
+      }
+
+      /* ============================================================
          BOOT
          ============================================================ */
       load();
+      if(isLayer02Unlocked())activeLayerId="02";
       applyNgxOwnershipAnswer(resolveNgxOwnership());
       ngxLastActive = ngxActive();
       applyAccentPalette(currentState.virus.colour);
@@ -13127,6 +13641,8 @@
       }
       initLifecycleAndBootGate();
       initHeroGestures();
+      uxInit();
+      try { if(localStorage.getItem(CONFIG.SAVE_KEY))uxSaveStatus(true);else uxEl("ux-save-status").textContent="LOCAL SAVE READY"; }catch(_err){uxSaveStatus(false);}
     })();
   </script>
 </body>
