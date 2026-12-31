@@ -5183,6 +5183,220 @@
       .ux-mesh-tools button { min-width:40px;font-size:10px; }
     }
 
+    /* ============================================================
+       TROJAN RASTER / original terminal identity restoration
+       Visual overrides only. Routing, controls, hit targets, board colors,
+       saves, layers and mastery systems retain their current behavior.
+       ============================================================ */
+    @font-face {font-family:"Trojan Raster";src:url("data:font/woff;base64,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") format("woff");font-weight:400;font-style:normal;font-display:swap;}
+    :root {
+      --console-display:"Trojan Raster",var(--font-mono);
+      --console-black:#000;
+      --console-panel:rgba(var(--accent-dim-rgb),.065);
+      --console-border:var(--accent-mid);
+      --console-inset:rgba(var(--accent-rgb),.12);
+      --console-bright:var(--accent);
+      --console-bloom:0 0 7px rgba(var(--accent-rgb),.24);
+      --ux-crt-opacity:.54;
+      --ux-grain-opacity:.040;
+      --ux-vignette-opacity:.53;
+    }
+    :root[data-ux-crt="low"] { --ux-crt-opacity:.15;--ux-grain-opacity:.015;--ux-vignette-opacity:.23; }
+    :root[data-ux-crt="high"] { --ux-crt-opacity:.86;--ux-grain-opacity:.060;--ux-vignette-opacity:.72; }
+    :root[data-ux-crt="off"] { --ux-crt-opacity:0;--ux-grain-opacity:0;--ux-vignette-opacity:0; }
+    #overlay-bloom {opacity:.78;}
+    :root[data-ux-crt="low"] #overlay-bloom {opacity:.40}
+    :root[data-ux-crt="off"] #overlay-bloom {opacity:0}
+    /* Keep original strong raster texture but do not return to unreadable
+       washed-out labels or re-enable full-screen shake/flicker. */
+    #overlay-scanlines {
+      background:repeating-linear-gradient(to bottom,rgba(var(--accent-rgb),.060) 0px,rgba(var(--accent-rgb),.060) 1px,rgba(0,0,0,.32) 1px,rgba(0,0,0,.32) 3px);
+    }
+    #app[data-ux-danger="critical"] #overlay-scanlines {opacity:min(.90,calc(var(--ux-crt-opacity)*1.45))}
+    :root[data-ux-crt="off"] #app #overlay-scanlines {opacity:0!important}
+    #app[data-screen="hero"],#screen-hero {background:#000;}
+    #hero-virus-wrap {top:48%;width:clamp(175px,60vw,285px);height:clamp(175px,60vw,285px);}
+    #hero-virus {filter:drop-shadow(0 0 12px rgba(var(--accent-rgb),.36)) drop-shadow(0 14px 20px rgba(var(--accent-rgb),.27)) drop-shadow(0 3px 0 #000);}
+    /* Original H-shaped targeting field and horizontally glowing rails. */
+    .hero-rail-h {height:2px;background:linear-gradient(to right,transparent 0%,var(--accent-dim) 7%,var(--accent) 18%,var(--accent-mid) 50%,var(--accent) 82%,var(--accent-dim) 93%,transparent);box-shadow:0 0 8px rgba(var(--accent-rgb),.38);}
+    .hero-h-vert {width:2px;background:linear-gradient(to bottom,transparent,var(--accent-mid) 18%,var(--accent-mid) 82%,transparent);box-shadow:0 0 10px rgba(var(--accent-rgb),.30);}
+    .hero-h-cross {height:2px;background:var(--accent-mid);box-shadow:0 0 7px rgba(var(--accent-rgb),.35);}
+    .hero-rail-top {top:22%;}
+    .hero-rail-bottom {top:auto;bottom:calc(158px + env(safe-area-inset-bottom,0px));}
+    #app[data-screen="hero"]:not([data-panel]) .hero-rail-bottom {display:none}
+    .ux-hero-actions::before {content:"";position:absolute;left:5%;right:5%;top:-13px;height:2px;pointer-events:none;background:linear-gradient(to right,transparent,var(--accent-mid) 10%,var(--phosphor) 22%,var(--accent-mid) 50%,var(--phosphor) 78%,var(--accent-mid) 90%,transparent);box-shadow:0 0 7px rgba(var(--accent-rgb),.40);}
+    .ux-hero-identity {gap:6px}
+    .ux-wordmark,.ux-boot-title,.intro-title-main,.intro-title-sub,.node-card-title,#result-title,.skills-title,.vault-title,.customise-title,.ux-settings-inner h2 {
+      font-family:var(--console-display);font-weight:400;text-transform:uppercase;letter-spacing:.045em;color:var(--phosphor);text-shadow:0 0 7px rgba(var(--accent-rgb),.42);
+    }
+    .ux-wordmark,.ux-boot-title {font-size:clamp(24px,6.7vw,36px);line-height:1.12;}
+    .ux-wordmark span,.ux-boot-title span {color:var(--ux-danger);text-shadow:0 0 7px rgba(255,59,59,.43);}
+    .ux-eyebrow,.ux-boot-sub,#ux-hero-progress {font-family:var(--console-display);font-weight:400;color:var(--accent-text);letter-spacing:.08em;font-size:12px;text-shadow:var(--console-bloom)}
+    #ux-hero-progress {font-size:13px;letter-spacing:.025em;}
+    #hud-left,.hud-label,.hud-value {font-family:var(--console-display);font-weight:400;color:var(--phosphor);text-shadow:var(--console-bloom);letter-spacing:.025em}
+    .hud-label,#hud-left {font-size:12px}.hud-value {font-size:16px}
+    .hud-readout {gap:.30em}
+    #global-breadcrumb {font-family:var(--console-display);font-weight:400;font-size:12px;letter-spacing:.035em;text-shadow:var(--console-bloom);opacity:1}
+    /* The original double-line Meshnet bracket extends throughout the console:
+       thick square corner contacts, inner raster rail, near-black interiors. */
+    #global-back-btn,.ux-hero-actions button,.ux-mesh-tools button,.ux-breach-tools button,.ux-result-actions button,.ux-vault-controls button,.ux-settings-link,#ux-settings button,.term-btn,.mesh-card-btn,.mesh-gate-btn,.skills-spend-btn,.skills-reset-btn,.skills-audio-btn,.skills-replay-intro-btn,.skills-ngx-btn,.vault-copy-btn,.mastery-record-filter button,#customise-close-btn,#customise-done-btn,#session-closed .ux-session-open,#confirm-exit-btn,#confirm-stay-btn {
+      background-color:#020603;
+      background-image:linear-gradient(var(--accent-mid),var(--accent-mid)),linear-gradient(var(--accent-mid),var(--accent-mid)),linear-gradient(var(--accent-mid),var(--accent-mid)),linear-gradient(var(--accent-mid),var(--accent-mid));
+      background-size:4px 4px;background-position:0 0,100% 0,0 100%,100% 100%;background-repeat:no-repeat;
+      border:1px solid var(--accent-mid);border-radius:0;
+      box-shadow:inset 0 0 0 2px #000,inset 0 0 0 3px rgba(var(--accent-rgb),.13),0 0 6px rgba(var(--accent-mid-rgb),.23);
+      color:var(--phosphor);text-shadow:var(--console-bloom);
+      font-family:var(--console-display);font-weight:400;font-size:14px;letter-spacing:.025em;line-height:1.15;
+    }
+    #global-back-btn {padding-inline:12px;}
+    .ux-hero-actions button.ux-primary,.ux-result-actions button.ux-primary,.term-btn--primary,.node-card-actions .term-btn--primary,#ux-settings button.ux-primary {
+      color:var(--phosphor);border-color:var(--phosphor);
+      background-color:rgba(var(--accent-dim-rgb),.24);
+      background-image:linear-gradient(var(--accent),var(--accent)),linear-gradient(var(--accent),var(--accent)),linear-gradient(var(--accent),var(--accent)),linear-gradient(var(--accent),var(--accent)),repeating-linear-gradient(0deg,transparent 0 4px,rgba(var(--accent-rgb),.04) 4px 5px);
+      background-size:6px 6px,6px 6px,6px 6px,6px 6px,100% 100%;
+      background-position:0 0,100% 0,0 100%,100% 100%,0 0;background-repeat:no-repeat;
+      box-shadow:inset 0 0 0 2px #000,inset 0 0 0 3px var(--accent-mid),0 0 11px rgba(var(--accent-rgb),.28);
+      text-shadow:0 0 8px rgba(var(--accent-rgb),.45);font-weight:400
+    }
+    .ux-hero-actions button.ux-primary {font-size:19px}
+    .ux-action-row button {font-size:15px;}
+    .ux-hero-actions button:not(:disabled):active,.ux-mesh-tools button:not(:disabled):active,.ux-result-actions button:not(:disabled):active,.term-btn:not(:disabled):active,#global-back-btn:active {
+      color:#000;background-color:var(--accent);text-shadow:none;
+    }
+    #ux-settings button:focus-visible,.ux-hero-actions button:focus-visible,.ux-mesh-tools button:focus-visible,.ux-result-actions button:focus-visible,.term-btn:focus-visible,.skill-node-card:focus-visible,.customise-shape-card:focus-visible,.vault-tab-btn:focus-visible,.vault-copy-btn:focus-visible,.mastery-record-filter button:focus-visible {
+      outline:2px dashed var(--ux-amber);outline-offset:2px;
+    }
+    .ux-hero-foot button {font-size:12px;}
+    #ux-save-status {font-family:var(--console-display);font-size:12px;letter-spacing:.03em;}
+    .mesh-bar {border-color:var(--phosphor);box-shadow:0 0 10px rgba(var(--accent-rgb),.24),inset 0 0 12px rgba(var(--accent-rgb),.08)}
+    .mesh-bar-text,.mesh-bar-text .mesh-bar-label {font-family:var(--console-display);font-weight:400;font-size:14px;letter-spacing:.08em;color:var(--phosphor)}
+    .mesh-gate-btn {font-size:12px;}
+    .mesh-node-label {font-family:var(--console-display);font-size:12px;font-weight:400;letter-spacing:.018em;text-shadow:var(--console-bloom)}
+    #meshnet-viewport[data-fit="true"] .mesh-node-label {font-size:11px;line-height:1.12;}
+    .mesh-node-ring-outer,.mesh-node-ring-inner {stroke-width:1.6;}
+    .mesh-node[data-state="open"] .mesh-node-core {fill:var(--phosphor)}
+    .mesh-node[data-state="locked"] .mesh-node-label {color:var(--accent-text);opacity:.87}
+    .mesh-edge.is-locked {stroke:rgba(var(--accent-rgb),.18)!important;opacity:.9}
+    #app[data-campaign-layer="03"] #meshnet-viewport {background-color:#010505;}
+    #app[data-campaign-layer="03"] .mesh-edge.is-open {stroke:var(--accent-text);}
+    #meshnet-viewport::after {opacity:.42}
+    .ux-map-legend {font-family:var(--console-display);font-weight:400;font-size:11px;letter-spacing:0;white-space:nowrap}
+    .mesh-card-btn,.mesh-card-btn--primary {font-size:13px;}
+    .mesh-card,.node-card,.result-card,.breach-meters,.skills-header,.skills-detail,.vault-header,.vault-card,.mastery-record-card,.ux-theme-preview,#ux-settings,.confirm-card {
+      background-color:#000;background-image:linear-gradient(var(--accent-mid),var(--accent-mid)),linear-gradient(var(--accent-mid),var(--accent-mid)),linear-gradient(var(--accent-mid),var(--accent-mid)),linear-gradient(var(--accent-mid),var(--accent-mid));
+      background-size:5px 5px;background-repeat:no-repeat;background-position:0 0,100% 0,0 100%,100% 100%;
+      border:1px solid var(--accent-mid);border-radius:0;
+      box-shadow:inset 0 0 0 3px #000,inset 0 0 0 4px rgba(var(--accent-rgb),.13),0 0 11px rgba(var(--accent-mid-rgb),.22);
+    }
+    #app[data-campaign-layer="03"] .node-card {background-color:#000;background-image:linear-gradient(var(--accent-mid),var(--accent-mid)),linear-gradient(var(--accent-mid),var(--accent-mid)),linear-gradient(var(--accent-mid),var(--accent-mid)),linear-gradient(var(--accent-mid),var(--accent-mid));background-size:5px 5px;background-repeat:no-repeat;background-position:0 0,100% 0,0 100%,100% 100%;}
+    .node-card-title {font-size:clamp(24px,6.5vw,29px);letter-spacing:.025em;line-height:1.1}
+    #result-title {font-size:clamp(26px,7vw,32px);line-height:1.12;letter-spacing:.035em}
+    .node-card-kicker,.result-card-kicker,.ux-node-status,.term-row-label,.result-stat-label {font-family:var(--console-display);font-weight:400;font-size:13px;letter-spacing:.04em;color:var(--accent-text)}
+    .ux-node-status {color:var(--ux-amber);font-size:12px}
+    .term-row-val {font-family:var(--console-display);font-weight:400;font-size:15px;letter-spacing:0;color:var(--phosphor)}
+    .ux-node-device {color:var(--phosphor);filter:drop-shadow(0 0 5px rgba(var(--accent-rgb),.40));}
+    #app[data-campaign-layer="03"] .ux-node-device {color:var(--phosphor);}
+    .ux-node-device svg {stroke-width:1.8;shape-rendering:crispEdges;}
+    .node-card-rows .term-row,.result-stat-row {border-bottom:1px dotted rgba(var(--accent-rgb),.18)}
+    .node-card-rows .term-row:last-child,.result-stat-row:last-child {border-bottom:0}
+    .result-stat-val {font-family:var(--console-display);font-weight:400;font-size:28px;text-shadow:0 0 7px rgba(255,190,115,.23)}
+    .ux-card-note,.result-card-note,.l3-dossier,.mastery-box span,.mastery-record-stats {color:var(--accent-text);text-shadow:0 0 3px rgba(var(--accent-rgb),.12);}
+    .l3-dossier,.l3-archive-fragment {border-left:3px solid var(--accent-mid);background:#010503;color:var(--accent-text);}
+    .breach-node-label,.breach-meter-label,.breach-meter-val,#breach-telegraph,#ux-turn-count,.payload-label,.payload-charge-text {font-family:var(--console-display);font-weight:400;letter-spacing:.025em;text-shadow:var(--console-bloom)}
+    .breach-node-label {font-size:14px}
+    .breach-meter-label {font-size:13px;}
+    .breach-meter-val {font-size:18px;color:var(--phosphor);}
+    #breach-telegraph {font-size:14px;background:#000;border-color:var(--accent-mid);box-shadow:inset 0 0 0 2px #000,inset 0 0 0 3px rgba(var(--accent-rgb),.1);color:var(--phosphor);}
+    #ux-turn-count {font-size:13px;}
+    .breach-bar-track {border-color:var(--accent-mid);background:#000;}
+    .breach-bar-fill {background-image:repeating-linear-gradient(to right,transparent 0px,transparent 7px,rgba(0,0,0,.62) 7px,rgba(0,0,0,.62) 9px);background-color:var(--accent);box-shadow:0 0 7px rgba(var(--accent-rgb),.3);}
+    .breach-bar-fill--trace {background-color:var(--ux-danger);}
+    /* Preserve original curved raster outline and hard-edged tile artwork */
+    .breach-crt-frame {filter:drop-shadow(0 0 5px rgba(var(--accent-rgb),.42)) drop-shadow(0 0 10px rgba(var(--accent-mid-rgb),.25))}
+    #ux-combat-log,#ux-breach-guide,#l3-modifier-status,.mastery-box {
+      border:1px solid var(--accent-mid);border-left:3px solid var(--accent-mid);border-radius:0;background:#000;color:var(--accent-text);box-shadow:inset 0 0 0 2px #000,inset 0 0 0 3px rgba(var(--accent-rgb),.08)
+    }
+    #ux-combat-log {font-size:11px;letter-spacing:.04em;text-shadow:var(--console-bloom)}
+    #l3-modifier-status {font-family:var(--console-display);font-size:12px;line-height:1.28;color:var(--accent-text);}
+    #l3-modifier-status[data-phase="3"] {border-color:var(--ux-danger)}
+    .mastery-box b {font-family:var(--console-display);font-weight:400;font-size:13px;color:var(--ux-amber)}
+    .l3-cell-badge {font-family:var(--console-display);font-weight:400;font-size:10px;color:#ffce78;background:#000;}
+    .l3-cell-badge,.breach-tile[data-l3-quarantine="true"] .l3-cell-badge {border:1px solid currentColor}
+    .skills-shell,.vault-shell {background:#000}
+    .skills-header,.vault-header {border-color:var(--accent-mid);}
+    .skills-title,.vault-title,.customise-title {font-size:19px;letter-spacing:.08em;}
+    .skills-pip {font-family:var(--console-display);font-weight:400;font-size:13px;letter-spacing:.02em;border:1px solid var(--accent-mid);border-radius:0;background:#000;color:var(--phosphor);box-shadow:inset 0 0 0 2px #000,inset 0 0 0 3px rgba(var(--accent-rgb),.13)}
+    .skills-pip.is-active,.mastery-record-filter button[aria-pressed="true"] {color:#000;background:var(--accent);text-shadow:none;box-shadow:inset 0 0 0 2px var(--accent-mid);}
+    .skill-node-card {border:1px solid var(--accent-mid);border-radius:0;background:#000;box-shadow:inset 0 0 0 2px #000,inset 0 0 0 3px rgba(var(--accent-rgb),.11)}
+    .skill-node-card.is-available,.skill-node-card.is-owned,.skill-node-card.is-equipped {box-shadow:inset 0 0 0 2px #000,inset 0 0 0 3px var(--accent-mid),0 0 8px rgba(var(--accent-rgb),.22)}
+    .skill-node-card.is-selected {outline:2px solid var(--accent);outline-offset:2px}
+    .skill-node-card.is-locked {opacity:.85}
+    .skill-node-name,.skill-node-status,.skill-node-cost,.skills-detail-title,.skills-detail-cost {font-family:var(--console-display);font-weight:400;font-size:12px;letter-spacing:.015em;line-height:1.1;color:var(--accent-text);text-shadow:var(--console-bloom)}
+    .skill-node-name {font-size:13px;color:var(--phosphor)}
+    .skill-node-card[data-affordable="false"] .skill-node-status {color:var(--ux-amber)}
+    .skills-detail-title {font-size:15px;color:var(--phosphor)}
+    .skills-detail-desc {color:var(--accent-text);}
+    .skills-spend-btn {font-size:13px;text-align:center;}
+    .vault-tab-btn {font-family:var(--console-display);font-size:12px;font-weight:400;letter-spacing:.02em;border-radius:0;color:var(--accent-text)}
+    .vault-tab-btn.is-active {color:var(--phosphor);background-color:rgba(var(--accent-dim-rgb),.15);border-bottom:2px solid var(--phosphor)}
+    #vault-records-shortcut {font-size:13px}
+    .vault-card-title,.mastery-record-card h3 {font-family:var(--console-display);font-weight:400;font-size:15px;color:var(--phosphor);letter-spacing:.035em;}
+    .vault-state-tag,.vault-lang-tag,.mastery-record-meta {font-family:var(--console-display);font-size:12px;letter-spacing:.03em}
+    .vault-code {background:#000;border:1px solid var(--accent-dim);border-radius:0}
+    .ux-vault-controls input,#ux-settings select {background:#000;border-radius:0;border-color:var(--accent-mid);box-shadow:inset 0 0 0 2px #000,inset 0 0 0 3px rgba(var(--accent-rgb),.12)}
+    .customise-shape-card {border-radius:0;background:#000;box-shadow:inset 0 0 0 2px #000,inset 0 0 0 3px rgba(var(--accent-rgb),.13)}
+    .customise-shape-card.is-selected {border:2px solid var(--phosphor);box-shadow:inset 0 0 0 2px #000,inset 0 0 0 3px var(--accent-mid),0 0 9px rgba(var(--accent-rgb),.25)}
+    .customise-shape-name,.customise-section-label,.ux-swatch-name,.ux-theme-preview b {font-family:var(--console-display);font-size:13px;letter-spacing:.025em;color:var(--phosphor);font-weight:400}
+    .customise-swatch {border-radius:0;box-shadow:inset 0 0 0 3px #000,inset 0 0 0 5px rgba(0,0,0,.45)}
+    .customise-swatch.is-selected {outline:2px solid var(--phosphor);outline-offset:3px}
+    #customise-sheet {border-top:2px solid var(--phosphor);background:#000;box-shadow:0 -5px 18px rgba(var(--accent-mid-rgb),.24)}
+    .ux-settings-inner label {font-family:var(--console-display);font-weight:400;font-size:13px;color:var(--accent-text);}
+    #ux-settings button,#customise-done-btn {font-size:15px}
+    #toast {border-radius:0;border:1px solid var(--phosphor);background:#000;color:var(--phosphor);font-family:var(--console-display);font-weight:400;font-size:12px;box-shadow:inset 0 0 0 2px #000,inset 0 0 0 3px var(--accent-mid),0 0 6px rgba(var(--accent-rgb),.22)}
+    /* Preserve the responsive geometry and don't crowd short/compact screens. */
+    @media(max-height:700px){
+      #hero-virus-wrap {top:43%;width:clamp(145px,48vw,220px);height:clamp(145px,48vw,220px);}
+      .hero-rail-bottom {bottom:calc(145px + env(safe-area-inset-bottom,0px));}
+    }
+    @media(max-width:359px) {
+      .ux-wordmark,.ux-boot-title {font-size:22px}
+      .ux-action-row button {font-size:13px;padding-inline:4px}
+      .ux-mesh-tools button {font-size:13px}
+      .ux-mesh-tools button:nth-child(n+3) {font-size:19px}
+      .skill-node-name,.skill-node-status,.skill-node-cost {font-size:11px}
+      .skills-pip {font-size:11px}
+      .mesh-bar-text,.mesh-bar-text .mesh-bar-label {font-size:12px;letter-spacing:.025em}
+      #meshnet-viewport[data-fit="true"] .mesh-node-label,.ux-map-legend {font-size:10px}
+      .breach-meter-label {font-size:12px}
+      .breach-meter-val {font-size:16px}
+      .result-stat-label {font-size:11px}
+    }
+    /* Original terminal typography for dense microcopy. A display raster
+       remains on large controls, bars, titles and numeric readouts. */
+    #hud-left,.hud-label,.ux-eyebrow,.ux-boot-sub,#ux-hero-progress,#global-breadcrumb,#ux-save-status,.mesh-node-label,.ux-map-legend,.node-card-kicker,.result-card-kicker,.term-row-label,.result-stat-label,.breach-node-label,.breach-meter-label,#ux-turn-count,.payload-label,.skill-node-status,.skill-node-cost,.skills-detail-cost,.vault-state-tag,.vault-lang-tag,.mastery-record-meta,.ux-settings-inner label,.ux-swatch-name {
+      font-family:var(--font-mono);font-weight:600;text-shadow:0 0 3px rgba(var(--accent-rgb),.15);
+    }
+    #hud-left,.hud-label {font-size:12px;letter-spacing:.045em;color:var(--accent-text)}
+    .ux-eyebrow,.ux-boot-sub,#ux-save-status {font-size:10px;letter-spacing:.1em;color:var(--accent-text)}
+    #ux-hero-progress {font-size:12px;letter-spacing:.03em}
+    #global-breadcrumb {font-size:11px;letter-spacing:.035em;color:var(--accent-text)}
+    .mesh-node-label {font-size:11px;letter-spacing:.03em}
+    #meshnet-viewport[data-fit="true"] .mesh-node-label {font-size:10px;font-weight:500;}
+    .ux-map-legend {font-size:9px}
+    .node-card-kicker,.result-card-kicker,.term-row-label {font-size:11px;letter-spacing:.1em;}
+    .result-stat-label {font-size:10px;letter-spacing:.015em;white-space:normal;}
+    .breach-node-label {font-size:12px;letter-spacing:.09em;}
+    .breach-meter-label {font-size:12px;letter-spacing:.03em;}
+    #ux-turn-count,.skill-node-status,.skill-node-cost,.skills-detail-cost,.mastery-record-meta {font-size:11px;}
+    .ux-swatch-name {font-size:10px;letter-spacing:.02em;}
+    .skills-spend-btn:disabled {color:var(--accent-text);opacity:.68!important;text-shadow:none;}
+    .ux-settings-inner label {font-size:12px;}
+    .mastery-box b,#l3-modifier-status {font-family:var(--font-mono);font-size:11px;font-weight:700;}
+    @media(max-width:359px){#hud-left,.hud-label,.breach-meter-label,.term-row-label{font-size:10px}.ux-map-legend{font-size:8px}.result-stat-label{font-size:9px}}
+        /* The original material should remain available for sensitive users and
+       low-powered devices: the existing CRT/reduced-motion/low FX toggles win. */
+    :root[data-ux-performance="low"] #hero-virus,:root[data-ux-performance="low"] .breach-crt-frame {filter:none}
+
   </style>
 </head>
 <body>
