@@ -1,5 +1,7 @@
 // The match engine and the level maker. No screen code in here, so it can be tested on its own.
-export const W = 7, H = 9, N = W * H, ROOT = 5, LAST_LEVEL = 0xffff;
+export const W = 7, H = 9, N = W * H, ROOT = 5, GOLD = 6, LAST_LEVEL = 0xffff;
+// Gold levels (NGX) sit beside the main path, one for every eight levels. Their numbers start after the last normal level.
+export const GOLD_BASE = 0x10000, GOLD_EVERY = 8, LAST_GOLD = (LAST_LEVEL + 1) / GOLD_EVERY - 1;
 export const SP = { NONE: 0, ROW: 1, COL: 2, BOMB: 3 };
 
 // Small seeded random numbers: the same seed always gives the same run.
@@ -33,6 +35,11 @@ export class Game {
     for (const i of level.locks) if (this.cells[i]) this.cells[i].lock = 1;
   }
   tile(c, sp = 0) { return { id: this.nextId++, c, sp, lock: 0 }; }
+  // Gold tiles only turn up in gold levels: a 5% chance per new tile, two on the board at most, as in the original game.
+  newColour() {
+    if (this.level.gold && this.rand() < 0.05 && this.cells.filter(t => t && t.c === GOLD).length < 2) return GOLD;
+    return this.randomColour();
+  }
   randomColour() { return (this.rand() * this.level.colours) | 0; }
   get won() { return this.goals.every(g => g.left <= 0); }
 
@@ -45,6 +52,7 @@ export class Game {
         do { c = this.randomColour(); } while (guard++ < 20 && this.wouldMatch(i, c));
         this.cells[i] = this.tile(c);
       }
+      if (this.level.gold) { let i; do { i = (this.rand() * N) | 0; } while (!this.mask[i] || this.level.locks.includes(i)); this.cells[i] = this.tile(GOLD); }
       if (!this.groups().length && this.anyMove()) return;
     }
   }
@@ -54,19 +62,27 @@ export class Game {
   }
 
   // Every run of three or more, joined up where runs cross.
-  groups() {
+  // moved: the two cells just swapped. A gold tile is wild only there, and needs two real tiles of the colour with it.
+  groups(moved = []) {
     const runs = [], cells = this.cells;
+    const wild = moved.filter(i => cells[i]?.c === GOLD);
     const scan = (start, step, len, dir) => {
       let from = 0;
       for (let k = 1; k <= len; k++) {
         const a = cells[start + from * step], b = k < len ? cells[start + k * step] : null;
-        if (a && b && a.c === b.c && a.c !== ROOT) continue;
-        if (a && a.c !== ROOT && k - from >= 3) runs.push({ dir, c: a.c, at: Array.from({ length: k - from }, (_, q) => start + (from + q) * step) });
+        if (a && b && a.c === b.c && a.c < ROOT) continue;
+        if (a && a.c < ROOT && k - from >= 3) runs.push({ dir, c: a.c, at: Array.from({ length: k - from }, (_, q) => start + (from + q) * step) });
         from = k;
       }
     };
     for (let r = 0; r < H; r++) scan(r * W, 1, W, "h");
     for (let c = 0; c < W; c++) scan(c, W, H, "v");
+    for (const i of wild) for (let c = 0; c < ROOT; c++) for (const dir of ["h", "v"]) {
+      const at = this.span(i, c, dir, wild);
+      if (!this.counts(at, c)) continue;
+      for (let k = runs.length - 1; k >= 0; k--) if (runs[k].dir === dir && runs[k].at.every(q => at.includes(q))) runs.splice(k, 1);
+      if (!runs.some(q => q.dir === dir && q.c === c && at.every(x => q.at.includes(x)))) runs.push({ dir, c, at });
+    }
     const out = [];
     for (const run of runs) {
       const hits = out.filter(g => g.c === run.c && run.at.some(i => g.at.has(i)));
@@ -77,10 +93,26 @@ export class Game {
     return out;
   }
 
+  // The unbroken line of colour c through cell i. Cells listed in wild count as any colour.
+  span(i, c, dir, wild) {
+    const step = dir === "h" ? 1 : W, back = dir === "h" ? col(i) : row(i), on = (dir === "h" ? W : H) - 1 - back, at = [i];
+    const fits = j => this.cells[j] && (this.cells[j].c === c || wild.includes(j));
+    for (let k = 1; k <= back && fits(i - k * step); k++) at.unshift(i - k * step);
+    for (let k = 1; k <= on && fits(i + k * step); k++) at.push(i + k * step);
+    return at;
+  }
+  counts(at, c) { return at.length >= 3 && at.filter(j => this.cells[j].c === c).length >= 2; }
+  // The matches a swap involving gold would make, as [cells, colour].
+  goldLines(a, b) {
+    const wild = [a, b].filter(i => this.cells[i].c === GOLD), out = [];
+    for (const i of wild) for (let c = 0; c < ROOT; c++) for (const dir of ["h", "v"]) { const at = this.span(i, c, dir, wild); if (this.counts(at, c)) out.push([at, c]); }
+    return out;
+  }
+
   // Does either end of this swap line up three? Only looks at the lines through the two cells.
   lineAt(i) {
     const t = this.cells[i];
-    if (!t || t.c === ROOT) return 0;
+    if (!t || t.c >= ROOT) return 0;
     const count = (step, ok) => { let n = 0; for (let j = i + step, k = 1; ok(k) && this.cells[j] && this.cells[j].c === t.c; j += step, k++) n++; return n; };
     const h = 1 + count(-1, k => col(i) - k >= 0) + count(1, k => col(i) + k < W);
     const v = 1 + count(-W, k => row(i) - k >= 0) + count(W, k => row(i) + k < H);
@@ -96,7 +128,8 @@ export class Game {
     if (!this.canSwap(a, b)) return false;
     if (this.isCombo(this.cells[a], this.cells[b])) return true;
     this.flip(a, b);
-    const ok = this.lineAt(a) || this.lineAt(b);
+    const gold = this.cells[a].c === GOLD || this.cells[b].c === GOLD;
+    const ok = this.lineAt(a) || this.lineAt(b) || (gold && this.goldLines(a, b).length);
     this.flip(a, b);
     return Boolean(ok);
   }
@@ -135,6 +168,10 @@ export class Game {
         }
       }
     }
+    if (A.c === GOLD || B.c === GOLD) for (const [at, c] of this.goldLines(a, b)) {
+      v += at.length * 3 + 4 + (wants(c) ? at.length * 3 : 0);
+      for (const j of at) { if (this.cells[j].sp) v += 10; if (this.enc[j] && needs("decrypt")) v += 6; if (this.cells[j].lock && needs("unlock")) v += 7; }
+    }
     this.flip(a, b);
     return v;
   }
@@ -164,10 +201,13 @@ export class Game {
     const all = f => { for (let i = 0; i < N; i++) if (this.cells[i] && f(this.cells[i], i)) hit.add(i); };
     if (A.c === ROOT && B.c === ROOT) { all(() => true); blasts.push({ kind: "wipe", i: b }); }
     else if (A.c === ROOT || B.c === ROOT) {
-      const other = A.c === ROOT ? B : A, at = A.c === ROOT ? b : a;
+      const other = A.c === ROOT ? B : A, at = A.c === ROOT ? b : a; let colour = other.c;
       if (other.sp) all((t, i) => { if (t.c !== other.c) return false; if (!t.sp) t.sp = other.sp === SP.BOMB ? SP.BOMB : (i % 2 ? SP.ROW : SP.COL); return true; });
-      else all(t => t.c === other.c);
-      blasts.push({ kind: "root", i: at, c: other.c });
+      else {
+        if (other.c === GOLD) { const n = [0, 0, 0, 0, 0]; for (const t of this.cells) if (t && t.c < ROOT) n[t.c]++; colour = n.indexOf(Math.max(...n)); }
+        all(t => t.c === colour);
+      }
+      blasts.push({ kind: "root", i: at, c: colour });
       A.spent = A.c === ROOT; B.spent = B.c === ROOT;
     } else {
       const bombs = (A.sp === SP.BOMB) + (B.sp === SP.BOMB), r = row(b), c = col(b);
@@ -189,12 +229,14 @@ export class Game {
     const steps = [];
     let chain = 0;
     for (;;) {
-      const groups = first ? [] : this.groups();
+      const groups = first ? [] : this.groups(swapped);
       if (!first && !groups.length) break;
       chain++;
-      const hit = first ? first.hit : new Set(), blasts = first ? first.blasts : [], made = [];
+      const hit = first ? first.hit : new Set(), blasts = first ? first.blasts : [], made = [], gold = [], as = new Map();
       for (const g of groups) {
         g.at.forEach(i => hit.add(i));
+        const wild = [...g.at].filter(i => this.cells[i].c === GOLD);
+        if (wild.length) { gold.push(...g.at); wild.forEach(i => as.set(i, g.c)); } // gold counts as the colour it matched
         const longest = Math.max(...g.runs.map(r => r.at.length)), long = g.runs.find(r => r.at.length === longest);
         const crossed = g.runs.some(r => r.dir === "h") && g.runs.some(r => r.dir === "v");
         if (longest < 4 && !crossed) continue;
@@ -203,7 +245,7 @@ export class Game {
         if (at === undefined) continue;
         made.push({ i: at, tile: longest >= 5 ? this.tile(ROOT) : this.tile(g.c, crossed ? SP.BOMB : long.dir === "h" ? SP.ROW : SP.COL) });
       }
-      steps.push(this.clear(hit, blasts, made, chain));
+      steps.push(this.clear(hit, blasts, made, chain, as, gold));
       first = null; swapped = [];
     }
     if (!this.won && !this.anyMove()) steps.push(this.shuffle());
@@ -211,23 +253,23 @@ export class Game {
   }
 
   // Remove tiles, setting off any specials they hold, then drop and refill.
-  clear(hit, blasts, made, chain) {
-    const queue = [...hit], seen = new Set(hit), cleared = [], unlocked = [], decrypted = [];
+  clear(hit, blasts, made, chain, as, gold) {
+    const queue = [...hit], seen = new Set(hit), cleared = [], unlocked = [], decrypted = [], counted = [0, 0, 0, 0, 0];
     const add = i => { if (this.cells[i] && !seen.has(i)) { seen.add(i); queue.push(i); } };
     for (let q = 0; q < queue.length; q++) {
       const i = queue[q], t = this.cells[i], r = row(i), c = col(i);
       if (!t) continue;
       if (this.enc[i]) { this.enc[i]--; decrypted.push(i); this.count("decrypt", 1); }
       if (t.lock) { t.lock = 0; unlocked.push(i); this.count("unlock", 1); continue; }
-      cleared.push({ i, tile: t });
-      this.count("collect", 1, t.c);
+      cleared.push({ i, tile: t }); const is = as.get(i) ?? t.c; if (is < ROOT) counted[is]++;
+      this.count("collect", 1, as.get(i) ?? t.c);
       if (t.spent) continue;
       if (t.sp === SP.ROW) { blasts.push({ kind: "row", i }); for (let k = 0; k < W; k++) add(r * W + k); }
       else if (t.sp === SP.COL) { blasts.push({ kind: "col", i }); for (let k = 0; k < H; k++) add(k * W + c); }
       else if (t.sp === SP.BOMB) { blasts.push({ kind: "bomb", i, size: 1 }); for (let y = Math.max(0, r - 1); y <= Math.min(H - 1, r + 1); y++) for (let x = Math.max(0, c - 1); x <= Math.min(W - 1, c + 1); x++) add(y * W + x); }
       else if (t.c === ROOT && !blasts.some(b => b.kind === "wipe")) {
         const n = new Array(5).fill(0);
-        this.cells.forEach((x, j) => { if (x && x.c !== ROOT && !seen.has(j)) n[x.c]++; });
+        this.cells.forEach((x, j) => { if (x && x.c < ROOT && !seen.has(j)) n[x.c]++; });
         const pick = n.indexOf(Math.max(...n));
         blasts.push({ kind: "root", i, c: pick });
         this.cells.forEach((x, j) => { if (x && x.c === pick) add(j); });
@@ -237,7 +279,8 @@ export class Game {
     for (const m of made) if (!this.cells[m.i]) this.cells[m.i] = m.tile; else m.failed = true;
     const points = cleared.length * 16 * chain + blasts.length * 64 + made.length * 32;
     this.score += points;
-    return { chain, cleared, unlocked, decrypted, blasts, made: made.filter(m => !m.failed), points, ...this.fall() };
+    for (const g of this.goals) if (g.type === "score") g.left = Math.max(0, g.n - this.score);
+    return { gold: [...new Set(gold)], counted, chain, cleared, unlocked, decrypted, blasts, made: made.filter(m => !m.failed), points, ...this.fall() };
   }
   count(type, n, c) { for (const g of this.goals) if (g.type === type && (type !== "collect" || g.c === c)) g.left = Math.max(0, g.left - n); }
   fall() {
@@ -247,7 +290,7 @@ export class Game {
       for (let r = H - 1; r >= 0; r--) if (this.mask[r * W + c]) open.push(r * W + c);
       let put = 0;
       for (const i of open) { const t = this.cells[i]; if (!t) continue; if (open[put] !== i) { this.cells[open[put]] = t; this.cells[i] = null; falls.push({ id: t.id, to: open[put] }); } put++; }
-      for (let up = 1; put < open.length; put++, up++) { const t = this.tile(this.randomColour()); this.cells[open[put]] = t; spawns.push({ tile: t, to: open[put], up }); }
+      for (let up = 1; put < open.length; put++, up++) { const t = this.tile(this.newColour()); this.cells[open[put]] = t; spawns.push({ tile: t, to: open[put], up }); }
     }
     return { falls, spawns };
   }
@@ -257,14 +300,14 @@ export class Game {
     for (let tries = 0; tries < 300; tries++) {
       for (let k = at.length - 1; k > 0; k--) this.flip(at[k], at[(this.rand() * (k + 1)) | 0]);
       if (!this.groups().length && this.anyMove()) break;
-      if (tries > 150) for (const i of at) this.cells[i].c = this.randomColour();
+      if (tries > 150) for (const i of at) if (this.cells[i].c !== GOLD) this.cells[i].c = this.randomColour();
     }
     return { shuffle: true, cells: this.cells.slice() };
   }
   // The level is won: every spare move becomes a line blaster, then they all go off.
   flush() {
     const armed = [], ids = [], plain = [];
-    this.cells.forEach((t, i) => { if (t && !t.lock && !t.sp && t.c !== ROOT) plain.push(i); });
+    this.cells.forEach((t, i) => { if (t && !t.lock && !t.sp && t.c < ROOT) plain.push(i); });
     while (this.moves > 0 && plain.length && armed.length < 18) {
       const i = plain.splice((this.rand() * plain.length) | 0, 1)[0];
       this.cells[i].sp = this.rand() < 0.2 ? SP.BOMB : this.rand() < 0.5 ? SP.ROW : SP.COL;
@@ -304,12 +347,39 @@ export function makeLevel(n) {
   // Keep levels short. If the bot needs too long, ask for less and try again.
   // If it would be over in a blink, ask for more.
   const least = n < 3 ? 6 : 9;
-  let level = draft(n, 1);
+  let level = n >= GOLD_BASE ? goldLevel(n) : draft(n, 1);
+  if (level.gold) { made.set(n, level); if (made.size > 40) made.delete(made.keys().next().value); return level; }
   for (let ask = 1.35; level.par < least && ask < 6; ask *= 1.35) level = draft(n, ask);
   for (let ask = 0.75; level.par > 30 && ask > 0.2; ask *= 0.75) level = draft(n, ask);
   made.set(n, level);
   if (made.size > 40) made.delete(made.keys().next().value);
   return level;
+}
+// A gold level: reach a score in few moves, often with a second job as well.
+// The bot plays it, and the score it usually gets in that many moves becomes the target.
+function goldLevel(n) {
+  const k = n - GOLD_BASE, r = rng(Math.imul(n + 1, 0x85ebca6b) ^ 0x601d), pick = q => (r() * q) | 0;
+  const kind = k === 0 ? 0 : pick(4), shape = k < 2 ? SHAPES[0] : SHAPES[pick(SHAPES.length)], colours = 5, a = pick(colours), pat = PATTERNS[pick(PATTERNS.length)], order = r() * 1e9;
+  const mask = Array.from({ length: N }, (_, i) => shape(row(i), col(i)) ? 0 : 1), want = 10 + pick(5);
+  for (let ask = 1; ; ask *= 0.8) {
+    const q = rng(order), enc = new Array(N).fill(0), locks = [], goals = [];
+    if (kind === 1) goals.push({ type: "collect", c: a, n: Math.round(24 * ask) });
+    if (kind === 2) { for (let i = 0; i < N; i++) if (mask[i] && pat(row(i), col(i)) && q() < ask) enc[i] = 1; if (enc.some(Boolean)) goals.push({ type: "decrypt", n: enc.filter(Boolean).length }); }
+    if (kind === 3) { const spots = []; for (let i = W * 2; i < N; i++) if (mask[i]) spots.push(i); while (locks.length < Math.round(9 * ask)) locks.push(spots.splice((q() * spots.length) | 0, 1)[0]); goals.push({ type: "unlock", n: locks.length }); }
+    const level = { n, gold: true, hard: true, colours, mask, enc, locks, goals: [{ type: "score", n: Infinity }, ...goals], moves: 99 }, runs = [];
+    for (let t = 0; t < 21; t++) {
+      const g = new Game(level, Math.imul(n + 7, 7919) + t * 104729), scores = [0]; let met = 99;
+      for (let used = 1; used <= 16; used++) { const m = g.best(6); if (!m) break; g.play(...m); scores[used] = g.score; if (met === 99 && g.goals.slice(1).every(x => !x.left)) met = used; }
+      runs.push({ scores, met: goals.length ? met : 0 });
+    }
+    const mid = f => runs.map(f).sort((x, y) => x - y), jobs = mid(x => x.met)[12];
+    if (jobs > 16 && ask > 0.25) continue;
+    level.moves = Math.min(16, Math.max(want, jobs)); level.par = level.moves;
+    level.goals[0].n = Math.max(1024, Math.round(mid(x => x.scores[level.moves] ?? 0)[goals.length ? 8 : 10] / 256) * 256);
+    // You cannot skip a rung, so none may be a wall: ease the score until the bot has won at least eight of its 21.
+    while (level.goals[0].n > 1024 && runs.filter(x => x.met <= level.moves && (x.scores[level.moves] ?? 0) >= level.goals[0].n).length < 8) level.goals[0].n -= 256;
+    return level;
+  }
 }
 function draft(n, ask) {
   const r = rng(Math.imul(n + 1, 0x9e3779b1) ^ 0x5c0de), pick = k => (r() * k) | 0;

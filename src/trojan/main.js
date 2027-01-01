@@ -1,17 +1,20 @@
-import { Game, makeLevel, W, H, N, ROOT, SP, LAST_LEVEL } from "./engine.js";
-import { codeBlocks, hexLevel } from "./codegen.js";
+import { Game, makeLevel, W, H, N, ROOT, GOLD, SP, LAST_LEVEL, GOLD_BASE, GOLD_EVERY, LAST_GOLD } from "./engine.js";
+import { codeBlocks, codeLine, hexLevel as hex4 } from "./codegen.js";
 import { GLYPHS, COLOURS, NAMES } from "./tiles.js";
 import { Tube, curve } from "./crt.js";
 import { SFX, unlock, setSound } from "./sfx.js";
+import { ngx, watchNgx, checkNgx, PORTRAIT } from "./ngx.js";
 
 // ---------- Saved progress. Its own slot: the original game's save is never read or written. ----------
 const KEY = "codered_terminal_v1";
-const save = { v: 1, top: 0, stars: {}, score: 0, sound: true, motion: true };
+const save = { v: 1, top: 0, stars: {}, score: 0, sound: true, motion: true, ngx: true, gold: 0, goldStars: {} };
 try {
   const s = JSON.parse(localStorage.getItem(KEY));
   if (s?.v === 1) {
     if (Number.isInteger(s.top)) save.top = Math.max(0, Math.min(LAST_LEVEL, s.top));
-    if (s.stars && typeof s.stars === "object") for (const [k, v] of Object.entries(s.stars)) if (v >= 1 && v <= 3) save.stars[k] = v | 0;
+    if (Number.isInteger(s.gold)) save.gold = Math.max(0, Math.min(LAST_GOLD + 1, s.gold));
+    for (const slot of ["stars", "goldStars"]) if (s[slot] && typeof s[slot] === "object") for (const [k, v] of Object.entries(s[slot])) if (v >= 1 && v <= 3) save[slot][k] = v | 0;
+    save.ngx = s.ngx !== false;
     if (s.score >= 0) save.score = s.score; save.sound = s.sound !== false; save.motion = s.motion !== false;
   }
 } catch { /* first run, or storage is off */ }
@@ -19,6 +22,14 @@ const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } ca
 setSound(save.sound);
 const calmQuery = matchMedia("(prefers-reduced-motion: reduce)");
 const calm = () => !save.motion || calmQuery.matches;
+
+// ---------- The gold ladder (NGX) ----------
+const goldOn = () => ngx.owned && save.ngx;
+const isGold = n => n >= GOLD_BASE;
+const hexLevel = n => (isGold(n) ? "NGX:" + hex4(n - GOLD_BASE) : hex4(n));
+const gate = k => k * GOLD_EVERY + GOLD_EVERY - 1; // the main level you must beat to reach rung k
+const passed = n => Boolean(save.stars[n]);
+const goldOpen = k => goldOn() && k <= LAST_GOLD && k <= save.gold && passed(gate(k));
 
 // ---------- Screen ----------
 const $ = id => document.getElementById(id);
@@ -28,7 +39,7 @@ const tube = new Tube(glass, flat);
 if (!tube.ok) { flat.id = "plain"; glass.replaceWith(flat); }
 const face = () => (tube.gl ? glass : flat);
 const CODE = "ui-monospace, Menlo, Consolas, monospace", BIG = '"Trojan Raster", ' + CODE;
-const GREEN = "#3dff9a", BONE = "#c2dccf", DIM = "#7b9488", FAINT = "#4b5d54", AMBER = "#ffb257";
+const GREEN = "#3dff9a", BONE = "#c2dccf", DIM = "#7b9488", FAINT = "#4b5d54", AMBER = "#ffb257", GILT = "#ffd24a", GILT2 = "#a87a1e", GILT3 = "#5c4210";
 let vw = 390, vh = 844, dpr = 1, now = 0, sprites = [];
 const fx = { time: 0, split: 0.0012, wobble: 0, glow: 0, power: calm() ? 1 : 0, lines: 1 };
 const art = GLYPHS.map(svg => { const i = new Image(); i.src = "data:image/svg+xml;utf8," + encodeURIComponent(svg.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" ')); return i; });
@@ -42,13 +53,19 @@ function fit() {
   bd.z = Math.max(1, Math.min(1.35, (vh - bd.s * H - 8) / 214)); // the readout grows if the phone is tall
   const top = 136 * bd.z, foot = 78 * bd.z;
   bd.x = Math.round((vw - bd.s * W) / 2); bd.y = Math.round(top + Math.max(0, (vh - top - foot - bd.s * H) / 2));
-  cut(); if (ui.blocks) placeBlocks(); if (scene === "dump") dump(ui.page);
+  cut(); if (ui.blocks) placeBlocks(); if (scene === "map") map(ui.scroll); rain.stale = true;
 }
 // Tiles are drawn once per size. The art is the original; the shine is laid over the top.
 function cut() {
   const px = Math.max(8, Math.round(bd.s * dpr));
-  sprites = art.map((img, c) => {
+  const order = [0, 1, 2, 3, 4, "root", 5]; // the gold art belongs to gold tiles, so ROOT is a terminal # instead
+  sprites = order.map((pic, c) => {
     const k = document.createElement("canvas"); k.width = k.height = px; const q = k.getContext("2d");
+    if (pic === "root") {
+      q.fillStyle = "#04120b"; q.fillRect(0, 0, px, px); q.strokeStyle = "#eafff4"; q.lineWidth = px * 0.06; q.strokeRect(px * 0.06, px * 0.06, px * 0.88, px * 0.88);
+      q.fillStyle = "#eafff4"; q.textAlign = "center"; q.font = px * 0.74 + "px " + BIG; q.fillText("#", px * 0.53, px * 0.76); return k;
+    }
+    const img = art[pic];
     if (!img.complete || !img.naturalWidth) { q.fillStyle = COLOURS[c]; q.fillRect(0, 0, px, px); return k; }
     q.drawImage(img, 0, 0, px, px);
     const shine = q.createLinearGradient(0, 0, px * 0.35, px); shine.addColorStop(0, "rgba(255,255,255,.34)"); shine.addColorStop(0.42, "rgba(255,255,255,.07)"); shine.addColorStop(0.43, "rgba(255,255,255,0)"); shine.addColorStop(1, "rgba(0,0,0,.28)");
@@ -74,12 +91,12 @@ function button(label, x, y, w, h, act) {
   Object.assign(b.style, { left: x + "px", top: y + "px", width: w + "px", height: h + "px" });
   b.addEventListener("click", () => { unlock(); act(); }); taps.append(b); return b;
 }
-function menu(head, items) {
-  scene = "menu"; taps.textContent = ""; run++;
-  const weights = [...items.keys()].map(i => (i === 0 ? 1.35 : 0.8 + Math.random() * 0.45));
-  Object.assign(ui, { head, items, weights, chosen: -1, born: now, blocks: null, lean: items.map(() => Math.random()), side: Math.random() < 0.5 });
+function menu(head, items, tint = GREEN, tag = "") {
+  dress(tint === GILT);   scene = "menu"; taps.textContent = ""; run++;
+  const weights = [...items.keys()].map(i => (items.length > 3 ? 1 : i === 0 ? 1.35 : 0.8 + Math.random() * 0.45));
+  Object.assign(ui, { tint, about: tag === "about", sys: tag === "sys", head, items, weights, chosen: -1, born: now, blocks: null, lean: items.map(() => Math.random()), side: Math.random() < 0.5 });
   const room = vh - 46 - head.length * 20 - 40, total = weights.reduce((a, b) => a + b, 0);
-  ui.blocks = codeBlocks(items.map(i => i.word), weights.map(w => Math.max(5, Math.floor((room * w / total - 42) / 15))), items.map(i => i.note));
+  ui.blocks = codeBlocks(items.map(i => i.word), weights.map(w => Math.max(items.length > 3 ? 4 : 5, Math.floor((room * w / total - 42) / 15))), items.map(i => i.note));
   placeBlocks(); say(head.map(h => h[0]).join(". "));
 }
 function placeBlocks() {
@@ -125,7 +142,7 @@ function drawMenu() {
           let size = i === 0 ? 25 : 21; g.font = size + "px " + BIG;
           const over = g.measureText(s).width + x + 30 - vw; if (over > 0) { size *= 1 - over / g.measureText(s).width; g.font = size + "px " + BIG; }
           const w = g.measureText(part).width, hot = ui.chosen === i || (!calm() && Math.sin(now / 260 + i * 2) > 0.94);
-          g.fillStyle = hot ? "#d8ffea" : GREEN; g.fillRect(x - 4, y - size * 0.82, w + 8, size + 3);
+          g.fillStyle = hot ? "#ffffff" : ui.items[i].gold ? GILT : ui.tint; g.fillRect(x - 4, y - size * 0.82, w + 8, size + 3);
           text(part, x, y, size, "#001a0c", BIG); x += w + 10;
         } else x += text(part, x, y, kind === "i" ? Math.min(12, (vw - x - 14) / (s.length * 0.61)) : 12, { c: FAINT, n: "#a8c0b4", i: AMBER }[kind] || DIM);
       }
@@ -138,12 +155,12 @@ function drawMenu() {
 }
 
 // ---------- Which menu ----------
-const goalText = L => L.goals.map(q => (q.type === "collect" ? q.n + " " + NAMES[q.c] : q.type === "decrypt" ? q.n + " CELLS" : q.n + " LOCKS")).join(" + ");
+const goalText = L => L.goals.map(q => (q.type === "score" ? "score 0x" + q.n.toString(16).toUpperCase() : q.type === "collect" ? q.n + " " + NAMES[q.c] : q.type === "decrypt" ? q.n + " CELLS" : q.n + " LOCKS")).join(" + ");
 function home() {
   const old = save.top > 0 || save.stars[0];
   menu([["CODE_RED: TROJAN", GREEN, 20], [old ? hexLevel(save.top) + " of 0xFFFF  score " + save.score : "65536 levels. one of you."]], [
     { word: old ? "CONTINUE" : "NEW GAME", note: old ? hexLevel(save.top) + ": " + goalText(makeLevel(save.top)) : "", act: () => level(save.top) },
-    { word: "LEVELS", act: () => dump(save.top >> 5) },
+    { word: "LEVELS", act: () => map() },
     { word: "SYSTEM", act: system },
   ]);
 }
@@ -151,34 +168,104 @@ function system() {
   menu([["SYSTEM", GREEN, 20]], [
     { word: save.sound ? "SOUND: ON" : "SOUND: OFF", act: () => { save.sound = !save.sound; setSound(save.sound); keep(); SFX.pick(); system(); } },
     { word: save.motion ? "SHAKE: ON" : "SHAKE: OFF", act: () => { save.motion = !save.motion; keep(); system(); } },
+    ...(ngx.owned ? [{ word: save.ngx ? "NGX: ON" : "NGX: OFF", gold: true, act: () => { save.ngx = !save.ngx; keep(); system(); } }] : []),
     { word: "BACK", act: home },
-  ]);
+  ], GREEN, "sys");
 }
-// Level list, as a memory dump. 32 to a page.
-function dump(page) {
-  page = Math.max(0, Math.min(save.top >> 5, page)); scene = "dump"; run++; taps.textContent = ""; Object.assign(ui, { blocks: null, page, born: scene === "dump" && ui.page === page ? ui.born : now });
-  const rowH = Math.min(58, (vh - 190) / 8), cw = (vw - 76) / 4;
-  ui.cells = [];
-  for (let k = 0; k < 32; k++) {
-    const n = page * 32 + k, c = { n, x: 64 + (k % 4) * cw, y: 92 + (k >> 2) * rowH, w: cw, h: rowH, open: n <= save.top && n <= LAST_LEVEL };
-    ui.cells.push(c); if (c.open) button("Level " + n + (save.stars[n] ? ", " + save.stars[n] + " of 3" : ""), c.x, c.y, cw - 2, rowH - 2, () => { SFX.run(); level(n); });
+// What a player without NGX sees when they tap the ladder. Nothing here is in the way of the free game.
+function aboutNgx() {
+  const go = { word: ngx.status === "signed-out" ? "SIGN IN" : "GET NGX", note: ngx.status === "signed-out" ? "already own it? sign in to Portrait" : "$5 once, on your Portrait account", act: () => location.assign(PORTRAIT) };
+  const again = { word: "CHECK AGAIN", act: () => { ngx.status = "checking"; checkNgx(); aboutNgx(); } }, back = { word: "BACK", act: () => map() };
+  const state = { checking: "asking Portrait who you are ..", error: "could not reach Portrait.", "signed-out": "you are not signed in.", "not-owned": "not on this account." }[ngx.status];
+  if (ngx.owned) { map(); return; }
+  menu([["NGX // GOLD LADDER", GILT, 19], ["harder levels. fewer moves. gold tiles.", BONE], [state]], ngx.status === "checking" ? [back] : ngx.status === "error" ? [again, back] : [go, again, back], GILT, "about");
+}
+// The map: one long path of levels climbing for ever, with the gold ladder bolted to its right side.
+const STEP = 56, TOP = 78, FOOT = 74, BEND = [1, 0.66, 0.33, 0, 0, 0.33, 0.66, 1]; // the path swings right to meet the ladder
+const pathX = n => 46 + BEND[n % GOLD_EVERY] * (vw - 218), railX = () => vw - 46, mapY = n => vh * 0.62 - n * STEP + ui.scroll;
+function map(scroll = save.top * STEP) {
+  dress(false); scene = "map"; run++; taps.textContent = ""; Object.assign(ui, { blocks: null, scroll, fling: 0, dragged: false, note: "", born: now, nodes: new Map() });
+  const key = (label, x, act) => button(label, x, vh - 66, 90, 54, () => { SFX.pick(); act(); });
+  key("EXIT", 12, home); key("JUMP TO CURRENT", vw - 102, () => { ui.fling = 0; ui.goal = save.top * STEP; });
+  ui.goal = null; say("Level map. You are at level " + save.top + (goldOn() ? ". Gold rungs climbed: " + save.gold : ""));
+}
+const tell = t => { ui.note = t; ui.noteAt = now; say(t); SFX.nope(); };
+function tapRung(k) {
+  if (!goldOn()) { SFX.run(); aboutNgx(); }
+  else if (goldOpen(k)) { SFX.run(); level(GOLD_BASE + k); }
+  else if (!passed(gate(k))) tell("beat " + hex4(gate(k)) + " to reach this rung");
+  else tell("climb NGX:" + hex4(save.gold) + " first");
+}
+const ladderShown = () => !ngx.owned || save.ngx; // an owner who switches NGX off does not want to look at it
+// Real buttons follow the nodes that are on screen, so taps, keys and screen readers all work.
+function placeNodes() {
+  const low = Math.max(0, Math.floor((ui.scroll - vh * 0.38) / STEP)), high = Math.min(LAST_LEVEL, Math.ceil((ui.scroll + vh * 0.62) / STEP)), want = new Map();
+  const shown = y => y > TOP + 8 && y < vh - FOOT - 14;
+  for (let n = low; n <= high; n++) {
+    if (!shown(mapY(n))) continue;
+    if (n <= save.top) want.set("m" + n, [pathX(n) - 6, mapY(n) - 25, 84, 50, "Level " + n + (save.stars[n] ? ", " + save.stars[n] + " of 3" : ""), () => { SFX.run(); level(n); }]);
+    if (n % GOLD_EVERY === GOLD_EVERY - 1 && ladderShown()) { const k = (n - GOLD_EVERY + 1) / GOLD_EVERY; want.set("g" + k, [railX() - 30, mapY(n) - 27, 62, 54, "Gold level " + k + (goldOpen(k) ? (save.goldStars[k] ? ", " + save.goldStars[k] + " of 3" : "") : ", locked"), () => tapRung(k)]); }
   }
-  ui.keys = [["<< PREV", 12, () => dump(page - 1), page > 0], ["EXIT", vw / 2 - 45, home, true], ["NEXT >>", vw - 102, () => dump(page + 1), page < save.top >> 5]];
-  for (const [label, x, act, ok] of ui.keys) if (ok) button(label.replace(/[<> ]/g, ""), x, vh - 78, 90, 48, () => { SFX.pick(); act(); });
-  say("Level list");
+  for (const [id, b] of ui.nodes) if (!want.has(id)) { b.remove(); ui.nodes.delete(id); }
+  for (const [id, [x, y, w, h, label, act]] of want) {
+    let b = ui.nodes.get(id); if (!b) { b = button(label, x, 0, w, h, () => { if (!ui.dragged) act(); }); ui.nodes.set(id, b); }
+    b.style.top = y + "px";
+  }
 }
-function drawDump() {
-  text("$ hexdump -C progress.bin", 18, 40, 13, BONE); text("page " + ui.page + " of " + (LAST_LEVEL >> 5), 18, 60, 11, DIM);
-  const shown = (now - ui.born) / 9;
-  ui.cells.forEach((c, k) => {
-    if (k > shown && !calm()) return;
-    const mid = c.y + c.h / 2 + 4; if (k % 4 === 0) text(hexLevel(c.n), 12, mid, 11, DIM);
-    const at = c.n === save.top, stars = save.stars[c.n] || 0;
-    if (at) { g.fillStyle = GREEN; g.fillRect(c.x - 2, c.y + 4, c.w - 8, c.h - 12); }
-    text((c.n & 255).toString(16).toUpperCase().padStart(2, "0"), c.x + 6, mid, 19, at ? "#001a0c" : c.open ? GREEN : FAINT, BIG);
-    text(c.open ? (at && !stars ? "<<<" : "+".repeat(stars).padEnd(3, ".")) : "??", c.x + 34, mid, 12, at ? "#001a0c" : stars === 3 ? AMBER : DIM);
-  });
-  for (const [label, x, , ok] of ui.keys) text(label, x + 45, vh - 48, 17, ok ? GREEN : FAINT, BIG, "center");
+function drawMap(dt) {
+  if (ui.goal !== null) { const d = ui.goal - ui.scroll; ui.scroll += calm() ? d : d * Math.min(1, dt / 90); if (Math.abs(d) < 1) { ui.scroll = ui.goal; ui.goal = null; } }
+  else if (!ui.hold) { ui.scroll += ui.fling * dt; ui.fling *= Math.exp(-dt / 420); if (Math.abs(ui.fling) < 0.01) ui.fling = 0; }
+  const most = LAST_LEVEL * STEP; if (ui.scroll < 0 || ui.scroll > most) { ui.scroll = Math.max(0, Math.min(most, ui.scroll)); ui.fling = 0; }
+  placeNodes();
+  const low = Math.max(0, Math.floor((ui.scroll - vh * 0.4) / STEP)), high = Math.min(LAST_LEVEL, Math.ceil((ui.scroll + vh * 0.66) / STEP)), rx = railX(), own = goldOn();
+  const line = (pts, colour, wide) => { g.strokeStyle = colour; g.lineWidth = wide; g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke(); };
+  g.save(); g.beginPath(); g.rect(0, TOP, vw, vh - TOP - FOOT); g.clip();
+  for (let n = low; n <= high; n++) { // path first, nodes over the top
+    const x = pathX(n) + 36, y = mapY(n); if (n === LAST_LEVEL) continue;
+    const nx = pathX(n + 1) + 36, done = n < save.top;
+    line([[x, y], [x, y - STEP / 2], [nx, y - STEP / 2], [nx, y - STEP]], done ? "#1f8a55" : "#26362e", done ? 4 : 2);
+  }
+  if (ladderShown()) for (let n = low - 8; n <= high; n++) {
+    if (n < gate(0)) continue; const y = mapY(n), climbed = own && n < gate(save.gold), colour = climbed ? GILT : own ? GILT3 : "#3b2c0e";
+    line([[rx - 17, y], [rx - 17, y - STEP]], colour, 3); line([[rx + 17, y], [rx + 17, y - STEP]], colour, 3);
+    for (const q of [0.25, 0.5, 0.75]) line([[rx - 17, y - STEP * q], [rx + 17, y - STEP * q]], colour, 2);
+  }
+  for (let n = low; n <= high; n++) {
+    const x = pathX(n), y = mapY(n), at = n === save.top, open = n <= save.top, stars = save.stars[n] || 0;
+    if (at && !calm()) { const k = (now / 900) % 1; g.globalAlpha = 1 - k; g.strokeStyle = GREEN; g.lineWidth = 2; g.strokeRect(x - k * 12, y - 17 - k * 12, 72 + k * 24, 34 + k * 24); g.globalAlpha = 1; }
+    g.fillStyle = at ? GREEN : open ? "#06301c" : "#070c09"; g.fillRect(x, y - 17, 72, 34); g.strokeStyle = at ? "#d8ffea" : open ? "#1f8a55" : "#26362e"; g.lineWidth = 1.5; g.strokeRect(x, y - 17, 72, 34);
+    text(hex4(n).slice(2), x + 36, y + (stars ? 2 : 6), 17, at ? "#001a0c" : open ? GREEN : FAINT, BIG, "center"); if (stars) text("+".repeat(stars).padEnd(3, "."), x + 36, y + 13, 11, at ? "#001a0c" : stars === 3 ? AMBER : BONE, CODE, "center");
+    if (n % GOLD_EVERY !== GOLD_EVERY - 1 || !ladderShown()) continue;
+    const k = (n - GOLD_EVERY + 1) / GOLD_EVERY, ready = goldOpen(k), got = own && save.goldStars[k], reached = own && passed(n);
+    g.setLineDash(reached ? [] : [4, 5]); line([[x + 73, y], [rx - 27, y]], reached ? GILT : GILT3, reached ? 3 : 2); g.setLineDash([]);
+    g.save(); g.translate(rx, y); g.rotate(Math.PI / 4); if (ready && !got && !calm()) { const q = 1 + 0.12 * Math.sin(now / 160); g.scale(q, q); }
+    g.fillStyle = ready && !got ? GILT : got ? "#4a3408" : "#0d0902"; g.fillRect(-19, -19, 38, 38); g.strokeStyle = ready ? "#fff0b8" : own ? GILT2 : GILT3; g.lineWidth = 2; g.strokeRect(-19, -19, 38, 38); g.restore();
+    text(k < 4096 ? k.toString(16).toUpperCase().padStart(2, "0") : hex4(k).slice(2), rx, y + (got ? 2 : 6), k < 256 ? 18 : 13, ready && !got ? "#241800" : ready ? GILT : own ? GILT2 : "#7a5a1c", BIG, "center"); if (got) text("+".repeat(got).padEnd(3, "."), rx, y + 13, 10, GILT, CODE, "center");
+  }
+  g.restore();
+  text("$ cat /dev/levels", 20, 36, 13, BONE); text(hex4(save.top) + " of 0xFFFF", 20, 56, 12, DIM);
+  if (ladderShown()) { text("NGX", vw - 20, 40, 18, own ? GILT : GILT2, BIG, "right"); text(own ? "rung " + save.gold : "locked", vw - 20, 56, 11, own ? GILT2 : GILT3, CODE, "right"); }
+  text("EXIT", 57, vh - 32, 18, GREEN, BIG, "center"); if (Math.abs(ui.scroll - save.top * STEP) > vh * 0.45) text("JUMP", vw - 57, vh - 32, 18, GREEN, BIG, "center");
+  if (ui.note && now - ui.noteAt < 2600) { g.font = "12px " + CODE; const w = Math.min(vw - 30, g.measureText(ui.note).width + 24); g.fillStyle = GILT; g.fillRect((vw - w) / 2, vh - FOOT - 36, w, 28); text(ui.note, vw / 2, vh - FOOT - 18, 12, "#241800", CODE, "center"); }
+}
+// Gold levels dress the whole monitor: the case, the glass edge, and code running behind the board.
+const dress = gold => $("case").classList.toggle("gold", gold);
+const rain = { lines: [], at: 0, heat: 0, stale: true, pic: document.createElement("canvas") };
+function drawRain(dt) {
+  const gap = 15, rows = Math.ceil(vh / gap) + 2; rain.heat *= Math.exp(-dt / 420);
+  while (rain.lines.length < rows) { rain.lines.push([codeLine(), Math.random() < 0.16, Math.random()]); rain.stale = true; }
+  if (!calm()) rain.at += dt / (rain.heat > 0.15 ? 45 : 150);
+  while (rain.at >= 1) { rain.at--; rain.lines.shift(); rain.lines.push([codeLine(), Math.random() < 0.16, Math.random()]); rain.stale = true; }
+  if (rain.stale) { // drawn once per new line, not once per frame
+    rain.stale = false; rain.pic.width = vw * dpr; rain.pic.height = rows * gap * dpr; const q = rain.pic.getContext("2d"); q.scale(dpr, dpr); q.font = "12px " + CODE;
+    rain.lines.forEach(([s, lit, lean], i) => { q.fillStyle = lit ? GILT : GILT2; q.globalAlpha = lit ? 1 : 0.72; const x = 8 + lean * vw * 0.3; q.fillText(s, x, (i + 1) * gap); if (lean < 0.55) q.fillText(rain.lines[(i * 7 + 3) % rain.lines.length][0], x + s.length * 7.3 + 24, (i + 1) * gap); });
+  }
+  g.globalAlpha = Math.min(1, 0.72 + rain.heat * 0.28); g.drawImage(rain.pic, 0, -rain.at * gap, vw, rows * gap);
+  g.globalAlpha = 1;
+  // Keep the readouts easy to read.
+  const shade = (y, h, up) => { const f = g.createLinearGradient(0, y, 0, y + h); f.addColorStop(up ? 1 : 0, "rgba(6,4,0,.93)"); f.addColorStop(up ? 0.2 : 0.8, "rgba(6,4,0,.86)"); f.addColorStop(up ? 0 : 1, "rgba(6,4,0,0)"); g.fillStyle = f; g.fillRect(0, y, vw, h); };
+  shade(0, 128 * bd.z, false); shade(bd.y + bd.s * H, vh - bd.y - bd.s * H, true);
+  g.strokeStyle = GILT; g.lineWidth = 3 + rain.heat * 5; g.strokeRect(5, 4, vw - 10, vh - 8);
 }
 
 // ---------- Playing ----------
@@ -189,11 +276,11 @@ const put = s => { log.push(s); if (log.length > 3) log.shift(); };
 const fresh = (t, i, y = Y(i)) => { const v = { t, c: t.c, sp: t.sp, lock: t.lock, x: X(i), y, tx: X(i), ty: Y(i), v: 0, squash: 0, pop: 0, size: 1 }; view.set(t.id, v); return v; };
 
 function level(n) {
-  const L = makeLevel(n); run++;
+  const L = makeLevel(n); run++; dress(Boolean(L.gold));
   game = new Game(L, (Math.random() * 2 ** 32) >>> 0); scene = "play"; taps.textContent = "";
   view.clear(); parts.length = pops.length = beams.length = 0; enc = game.enc.slice(); pick = cursor = -1; queued = null; hint = null; cheated = false;
   hud = { n, moves: game.moves, score: 0, shown: 0, bump: 0, goals: game.goals.map(q => ({ ...q, bump: 0 })) };
-  log = []; put("> connect " + hexLevel(n) + (L.hard ? " // HARD" : "") + " .. OK"); put(n === 0 ? "> swipe a tile. line up three." : n === 3 ? "> match on the lit cells to decrypt them." : n === 6 ? "> chained tiles will not move. match them." : "> par " + L.par + ". you get " + L.moves + ".");
+  log = []; put("> connect " + hexLevel(n) + (L.gold ? " // GOLD" : L.hard ? " // HARD" : "") + " .. OK"); put(n === 0 ? "> swipe a tile. line up three." : n === 3 ? "> match on the lit cells to decrypt them." : n === 6 ? "> chained tiles will not move. match them." : L.gold ? "> gold is wild. swipe it into a pair." : "> par " + L.par + ". you get " + L.moves + ".");
   button("Quit to menu", vw - 76, 4, 72, 56, () => { SFX.pick(); home(); });
   game.cells.forEach((t, i) => { if (t) { const v = fresh(t, i, Y(i) - H - 1 - X(i) * 0.35 - Math.random() * 0.5); v.ty = Y(i); } });
   say("Level " + n + ". " + goalText(L) + " in " + game.moves + " moves");
@@ -225,6 +312,7 @@ async function swap(a, b) {
   if (queued) { const q = queued; queued = null; if (game.legal(...q)) swap(...q); }
 }
 
+const at = i => { for (const v of view.values()) if (v.tx === X(i) && v.ty === Y(i) && !v.dieAt) return v; return null; };
 // Act out what the engine did, one link of the chain at a time.
 async function act(steps, mine) {
   for (const s of steps) {
@@ -233,6 +321,11 @@ async function act(steps, mine) {
       put("> no moves. shuffle()"); SFX.root();
       s.cells.forEach((t, i) => { if (!t) return; const v = view.get(t.id) || fresh(t, i); v.c = t.c; v.tx = X(i); v.ty = Y(i); v.slide = true; });
       await wait(260); continue;
+    }
+    if (s.gold?.length) { // the whole match turns to gold, holds, then shatters
+      const from = s.gold.find(i => at(i)?.c === GOLD) ?? s.gold[0]; SFX.gold(s.gold.length); put("> gold(" + s.gold.length + ") // wild"); rain.heat = 1;
+      for (const i of s.gold) { const v = at(i); if (v) v.gildAt = now + (Math.abs(X(i) - X(from)) + Math.abs(Y(i) - Y(from))) * 55; }
+      await wait(780); if (mine !== run) return; SFX.goldBreak(); grow(0.9); shake(4);
     }
     let longest = 0; const centre = s.cleared[0]?.i ?? 24;
     for (const b of s.blasts) { beams.push({ ...b, at: now, colour: b.kind === "root" ? COLOURS[b.c] : GREEN }); SFX[b.kind === "row" || b.kind === "col" ? "line" : b.kind === "bomb" ? "bomb" : "root"](); }
@@ -246,7 +339,7 @@ async function act(steps, mine) {
     for (const i of s.decrypted) { enc[i]--; burst(i, "#bfffe0", 5); SFX.decrypt(); }
     SFX.match(s.chain, s.cleared.length);
     for (const q of hud.goals) {
-      const n = q.type === "collect" ? s.cleared.filter(c => c.tile.c === q.c).length : q.type === "decrypt" ? s.decrypted.length : s.unlocked.length;
+      const n = q.type === "score" ? s.points : q.type === "collect" ? s.counted[q.c] : q.type === "decrypt" ? s.decrypted.length : s.unlocked.length;
       if (n && q.left > 0) { q.left = Math.max(0, q.left - n); q.bump = 1; if (!q.left) { put("> goal met: " + (q.type === "collect" ? NAMES[q.c] : q.type)); SFX.made(); } }
     }
     hud.score += s.points; hud.bump = 1;
@@ -275,57 +368,71 @@ async function win(mine) {
   for (let k = 0; k < f.armed.length; k++) { const v = view.get(f.ids[k]); if (v) { v.sp = v.t.sp; v.pop = 0.6; } SFX.arm(k); hud.moves = Math.max(0, hud.moves - 1); hud.score += 128; await wait(38); if (mine !== run) return; }
   hud.moves = 0; await act(f.steps, mine); if (mine !== run) return;
   const stars = spare >= L.moves * 0.3 ? 3 : spare >= L.moves * 0.12 ? 2 : 1, last = n >= LAST_LEVEL;
-  save.stars[n] = Math.max(save.stars[n] || 0, stars); save.top = Math.max(save.top, Math.min(LAST_LEVEL, n + 1)); save.score += game.score; keep();
+  const k = n - GOLD_BASE, was = goldOpen(save.gold);
+  if (L.gold) { save.goldStars[k] = Math.max(save.goldStars[k] || 0, stars); save.gold = Math.max(save.gold, k + 1); }
+  else { save.stars[n] = Math.max(save.stars[n] || 0, stars); save.top = Math.max(save.top, Math.min(LAST_LEVEL, n + 1)); }
+  save.score += game.score; keep();
+  const rung = goldOpen(save.gold) ? { word: "GOLD LEVEL", gold: true, note: hexLevel(GOLD_BASE + save.gold) + ": " + goalText(makeLevel(GOLD_BASE + save.gold)), act: () => level(GOLD_BASE + save.gold) } : null;
   losses = { n: -1, count: 0 }; SFX.win(); grow(1.2); shake(6); await wait(260); if (mine !== run) return;
+  const rating = ["rating " + "+".repeat(stars).padEnd(3, ".") + "   score " + game.score + "   spare moves " + spare, BONE];
+  if (L.gold) {
+    const main = { word: "NEXT LEVEL", note: hexLevel(save.top) + ": " + goalText(makeLevel(save.top)), act: () => level(save.top) };
+    menu([[hexLevel(n) + " OWNED", GILT, 20], rating, rung || save.gold > LAST_GOLD ? ["", DIM] : ["next rung: beat " + hex4(gate(save.gold)), GILT]], [rung || main, { word: "MAP", act: () => map() }, rung ? main : { word: "REPLAY", act: () => level(n) }], GILT);
+    return;
+  }
   menu([[hexLevel(n) + " OWNED", GREEN, 22], ["rating " + "+".repeat(stars).padEnd(3, ".") + "   score " + game.score + "   spare moves " + spare, BONE]], [
     last ? { word: "THE END", act: home } : { word: "NEXT LEVEL", note: hexLevel(n + 1) + ": " + goalText(makeLevel(n + 1)), act: () => level(n + 1) },
-    { word: "REPLAY", act: () => level(n) }, { word: "EXIT", act: home },
+    rung && !was ? rung : { word: "REPLAY", act: () => level(n) }, { word: "EXIT", act: home },
   ]);
 }
 async function lose(mine) {
-  const n = hud.n, short = game.goals.filter(q => q.left > 0).map(q => q.left + " " + (q.type === "collect" ? NAMES[q.c] : q.type === "decrypt" ? "CELLS" : "LOCKS")).join(" + ");
+  const n = hud.n, short = game.goals.filter(q => q.left > 0).map(q => q.left + " " + (q.type === "collect" ? NAMES[q.c] : q.type === "score" ? "POINTS" : q.type === "decrypt" ? "CELLS" : "LOCKS")).join(" + ");
   losses = { n, count: losses.n === n ? losses.count + 1 : 1 }; SFX.lose(); put("> segfault"); fx.split = calm() ? fx.split : 0.009; await wait(620); if (mine !== run) return;
   const help = losses.count >= 2 && !cheated;
   menu([["SEGFAULT", "#ff6262", 22], ["short by " + short, BONE]], [
     { word: "RETRY", note: hexLevel(n) + ": " + goalText(game.level), act: () => level(n) },
-    help ? { word: "INJECT +5", note: "same board. once.", act: inject } : { word: "LEVELS", act: () => dump(save.top >> 5) },
+    help ? { word: "INJECT +5", note: "same board. once.", act: inject } : { word: "LEVELS", act: () => map() },
     { word: "EXIT", act: home },
-  ]);
+  ], game.level.gold ? GILT : GREEN);
 }
 function inject() {
-  cheated = true; run++; scene = "play"; taps.textContent = ""; game.moves = hud.moves = 5; put("> moves += 5"); busy = false; idle = now; SFX.degauss();
+  dress(Boolean(game.level.gold));   cheated = true; run++; scene = "play"; taps.textContent = ""; game.moves = hud.moves = 5; put("> moves += 5"); busy = false; idle = now; SFX.degauss();
   button("Quit to menu", vw - 76, 4, 72, 56, () => { SFX.pick(); home(); });
 }
 
 // ---------- Drawing the level ----------
 function drawHud() {
   const z = bd.z, wide = vw / z; g.save(); g.scale(z, z);
-  let x = 16 + text("level(", 16, 32, 13, DIM); x += text(hexLevel(hud.n), x, 32, 16, game.level.hard ? AMBER : GREEN, BIG); text(") {", x + 2, 32, 13, DIM);
+  const LIT = game.level.gold ? GILT : GREEN; let x = 16 + text("level(", 16, 32, 13, DIM); x += text(hexLevel(hud.n), x, 32, 16, game.level.hard && !game.level.gold ? AMBER : LIT, BIG); text(") {", x + 2, 32, 13, DIM);
   text("^C", wide - 20, 34, 17, BONE, BIG, "right");
   x = 32 + text("while (moves > ", 32, 58, 13, DIM); const low = hud.moves <= 5;
-  text(String(hud.moves), x, 61, low ? 27 : 24, low ? (Math.sin(now / 130) > 0 || calm() ? "#ff6262" : "#8f3434") : GREEN, BIG);
+  text(String(hud.moves), x, 61, low ? 27 : 24, low ? (Math.sin(now / 130) > 0 || calm() ? "#ff6262" : "#8f3434") : LIT, BIG);
   hud.goals.forEach((q, i) => {
     const y = 82 + i * 18, done = q.left <= 0; q.bump = Math.max(0, q.bump - 0.07); let px = 48;
+    if (q.type === "score") {
+      px += text("score(", px, y, 12, done ? FAINT : DIM); px += text("0x" + q.n.toString(16).toUpperCase(), px, y + 1, 15 + q.bump * 5, done ? FAINT : "#ffffff", BIG); px += text(");", px + 1, y, 12, done ? FAINT : DIM) + 8;
+      if (done) text("// done", px, y, 12, GREEN); else text("// " + Math.floor((1 - q.left / q.n) * 100) + "%", px, y, 12, GILT); return;
+    }
     if (q.type === "collect") { px += text("purge(", px, y, 12, done ? FAINT : DIM); g.globalAlpha = done ? 0.35 : 1; g.drawImage(sprites[q.c], px, y - 12, 15, 15); g.globalAlpha = 1; px += 20; px += text(NAMES[q.c] + ", ", px, y, 12, done ? FAINT : COLOURS[q.c]); }
     else px += text(q.type + "(" + (q.type === "decrypt" ? "cells" : "chains") + ", ", px, y, 12, done ? FAINT : q.type === "unlock" ? AMBER : "#bfffe0");
     px += text(done ? "0" : String(q.left), px, y + 1, 15 + q.bump * 7, done ? FAINT : "#ffffff", BIG); px += text(");", px + 1, y, 12, done ? FAINT : DIM); if (done) text("// done", px + 8, y, 12, GREEN);
   });
   hud.shown += (hud.score - hud.shown) * 0.16; hud.bump = Math.max(0, hud.bump - 0.06); const by = (bd.y + bd.s * H) / z;
-  text("0x" + Math.round(hud.shown).toString(16).toUpperCase().padStart(6, "0"), wide - 16, by + 26, 16 + hud.bump * 5, GREEN, BIG, "right");
-  log.forEach((s, i) => text(s.slice(0, Math.floor((wide - 120) / 6.7)), 16, by + 24 + i * 15, 11, i === log.length - 1 ? BONE : DIM));
+  text("0x" + Math.round(hud.shown).toString(16).toUpperCase().padStart(6, "0"), wide - 16, by + 26, 16 + hud.bump * 5, LIT, BIG, "right");
+  log.forEach((s, i) => text(s.slice(0, Math.floor((wide - (i ? 24 : 120)) / 6.7)), 16, by + 24 + i * 15, 11, i === log.length - 1 ? BONE : DIM));
   g.restore();
 }
 function drawBoard(dt) {
   const s = bd.s; g.save(); g.translate(bd.x + (Math.random() - 0.5) * kick, bd.y + (Math.random() - 0.5) * kick);
   for (let i = 0; i < N; i++) {
     if (!game.mask[i]) continue; const x = X(i) * s, y = Y(i) * s;
-    g.fillStyle = (X(i) + Y(i)) % 2 ? "#050d09" : "#08130d"; g.fillRect(x, y, s, s);
+    g.fillStyle = game.level.gold ? ((X(i) + Y(i)) % 2 ? "rgba(18,12,2,.8)" : "rgba(28,19,4,.8)") : (X(i) + Y(i)) % 2 ? "#050d09" : "#08130d"; g.fillRect(x, y, s, s);
     if (enc[i]) { g.fillStyle = enc[i] > 1 ? "#9dffd6" : "#35b982"; g.fillRect(x + 1, y + 1, s - 2, s - 2); g.fillStyle = "#03110a"; for (let k = 2; k < s; k += 4) g.fillRect(x + 1, y + k, s - 2, 1); }
   }
   g.beginPath(); g.rect(-3, 0, s * W + 6, s * H + 3); g.save(); g.clip();
   const sheen = (now / 14) % (s * 34);
   for (const [id, v] of view) {
-    if (v.dieAt && now >= v.dieAt) { burst(Math.round(v.ty) * W + Math.round(v.tx), COLOURS[v.c], v.sp ? 12 : 7); view.delete(id); continue; }
+    if (v.dieAt && now >= v.dieAt) { burst(Math.round(v.ty) * W + Math.round(v.tx), v.gildAt ? GILT : COLOURS[v.c], v.gildAt ? 20 : v.sp ? 12 : 7); view.delete(id); continue; }
     if (v.slide) { const k = Math.min(1, dt / 34); v.x += (v.tx - v.x) * k; v.y += (v.ty - v.y) * k; if (Math.abs(v.x - v.tx) + Math.abs(v.y - v.ty) < 0.02) { v.x = v.tx; v.y = v.ty; v.slide = false; } }
     else if (v.y < v.ty) { v.v += dt * 0.00013; v.y += v.v * dt; if (v.y >= v.ty) { v.y = v.ty; v.squash = Math.min(1, v.v * 32); if (v.v > 0.008) SFX.land(v.ty); v.v = 0; } }
     else { v.y = v.ty; v.v = 0; }
@@ -335,11 +442,15 @@ function drawBoard(dt) {
     let w = s * inset * (1 + v.squash * 0.16 + v.pop * 0.4 + (picked ? 0.08 : 0)), h = s * inset * (1 - v.squash * 0.2 + v.pop * 0.4 + (picked ? 0.08 : 0)), x = (v.x + 0.5) * s, y = (v.y + 0.5) * s + v.squash * s * 0.08;
     if (v.nudgeAt) { const k = (now - v.nudgeAt) / 130; if (k >= 1) v.nudgeAt = 0; else { x += v.nudge[0] * s * Math.sin(k * 3.14); y += v.nudge[1] * s * Math.sin(k * 3.14); } }
     if (hint && hint.includes(i)) { const k = Math.sin(now / 110) * 0.07; x += (hint[0] === i ? X(hint[1]) - X(i) : X(hint[0]) - X(i)) * s * k; y += (hint[0] === i ? Y(hint[1]) - Y(i) : Y(hint[0]) - Y(i)) * s * k; }
-    x -= w / 2; y -= h / 2; g.drawImage(sprites[v.c], x, y, w, h);
+    const gilt = v.gildAt && now >= v.gildAt ? Math.min(1, (now - v.gildAt) / 140) : 0;
+    if (gilt) { const q = 1 + 0.16 * Math.sin(gilt * Math.PI) + 0.025 * Math.sin(now / 45) * (calm() ? 0 : 1); w *= q; h *= q; }
+    x -= w / 2; y -= h / 2; g.drawImage(sprites[gilt >= 0.5 ? GOLD : v.c], x, y, w, h);
+    if (gilt) { g.globalAlpha = gilt < 1 ? 0.9 * Math.sin(gilt * Math.PI) : 0.12 + 0.1 * Math.sin(now / 60 + i); g.fillStyle = "#fff6d0"; g.fillRect(x, y, w, h); g.globalAlpha = 1; }
+    if (v.c === GOLD && !calm()) for (const [dx, dy, late] of [[0.8, 0.2, 200], [0.2, 0.78, 1300]]) if ((now + late + i * 90) % 2400 < 260) { g.fillStyle = "#fffbe6"; g.fillRect(x + w * dx - 1, y + h * dy - 5, 3, 11); g.fillRect(x + w * dx - 5, y + h * dy - 1, 11, 3); }
     const band = sheen - (v.x + v.y) * s * 1.1; // one sweep of light across the whole board now and then
     if (!calm() && band > 0 && band < s * 1.6) { g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.globalAlpha = 0.3; g.fillStyle = "#fff"; g.beginPath(); const q = x + band - s * 0.5; g.moveTo(q, y); g.lineTo(q + s * 0.22, y); g.lineTo(q - s * 0.18, y + h); g.lineTo(q - s * 0.4, y + h); g.fill(); g.restore(); }
     if (v.sp) special(v.sp, x, y, w, h);
-    if (v.c === ROOT) { g.strokeStyle = "#fff6d0"; g.lineWidth = 1 + 1.5 * (0.5 + 0.5 * Math.sin(now / 120)); g.strokeRect(x + 2, y + 2, w - 4, h - 4); }
+    if (v.c === ROOT) { g.strokeStyle = "#ffffff"; g.lineWidth = 1 + 1.5 * (0.5 + 0.5 * Math.sin(now / 120)); g.strokeRect(x + 2, y + 2, w - 4, h - 4); }
     if (v.lock) { g.strokeStyle = "#160c02"; g.lineWidth = 6; chain(x, y, w, h); g.strokeStyle = AMBER; g.lineWidth = 3; g.setLineDash([6, 3]); chain(x, y, w, h); g.setLineDash([]); }
     if (dying) { g.globalAlpha = 0.75; g.fillStyle = "#fff"; g.fillRect(x, y, w, h); g.globalAlpha = 1; }
     if (picked) { g.strokeStyle = "#fff"; g.lineWidth = 2.5; g.strokeRect(x, y, w, h); }
@@ -382,7 +493,14 @@ const cellAt = e => {
   const r = face().getBoundingClientRect(), [u, v] = tube.ok ? curve((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height) : [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height];
   const x = Math.floor((u * vw - bd.x) / bd.s), y = Math.floor((v * vh - bd.y) / bd.s), i = y * W + x; return x >= 0 && x < W && y >= 0 && y < H && game?.mask[i] ? i : -1;
 };
-let down = null;
+let down = null, drag = null;
+$("tube").addEventListener("pointerdown", e => { if (scene !== "map") return; unlock(); drag = { y: e.clientY, from: ui.scroll, last: e.clientY, at: performance.now() }; ui.hold = true; ui.dragged = false; ui.fling = 0; ui.goal = null; });
+addEventListener("pointermove", e => {
+  if (!drag || scene !== "map") return; const d = e.clientY - drag.y, t = performance.now(); if (!ui.dragged && Math.abs(d) < 9) return;
+  ui.dragged = true; ui.scroll = drag.from + d; const v = (e.clientY - drag.last) / Math.max(8, t - drag.at); ui.fling = ui.fling * 0.5 + v * 0.5; drag.last = e.clientY; drag.at = t;
+});
+const letGo = () => { if (!drag) return; if (performance.now() - drag.at > 90 || calm()) ui.fling = 0; drag = null; ui.hold = false; }; addEventListener("pointerup", letGo); addEventListener("pointercancel", letGo);
+addEventListener("wheel", e => { if (scene === "map") { ui.goal = null; ui.scroll -= e.deltaY; } }, { passive: true });
 $("tube").addEventListener("pointerdown", e => {
   unlock(); if (scene !== "play" || e.target.closest("button")) return; const i = cellAt(e); cursor = -1; if (i < 0) { pick = -1; return; }
   if (pick >= 0 && pick !== i && (Math.abs(X(pick) - X(i)) + Math.abs(Y(pick) - Y(i)) === 1)) { swap(pick, i); return; }
@@ -395,7 +513,9 @@ addEventListener("pointermove", e => {
 });
 const up = () => { if (down?.was) pick = -1; down = null; }; addEventListener("pointerup", up); addEventListener("pointercancel", up);
 addEventListener("keydown", e => {
-  unlock(); if (scene !== "play") return; if (e.key === "Escape" || (e.ctrlKey && e.key === "c")) { home(); return; }
+  unlock();
+  if (scene === "map") { const d = { ArrowUp: 1, ArrowDown: -1, PageUp: 7, PageDown: -7 }[e.key]; if (e.key === "Escape") home(); else if (d) { e.preventDefault(); ui.goal = Math.max(0, Math.min(LAST_LEVEL * STEP, (ui.goal ?? ui.scroll) + d * STEP)); } return; }
+  ui.dragged = false; if (scene !== "play") return; if (e.key === "Escape" || (e.ctrlKey && e.key === "c")) { home(); return; }
   const d = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -W, ArrowDown: W }[e.key]; if (!d && e.key !== "Enter" && e.key !== " ") return; if (e.target.closest?.("button") && !d) return; e.preventDefault();
   if (cursor < 0) { cursor = 24; while (!game.mask[cursor]) cursor++; return; } if (!d) { pick = pick === cursor ? -1 : cursor; SFX.pick(); return; }
   const to = cursor + d; if (to < 0 || to >= N || (Math.abs(d) === 1 && Y(to) !== Y(cursor)) || !game.mask[to]) return; if (pick >= 0) swap(pick, to); cursor = to;
@@ -410,10 +530,13 @@ function frame(t) {
   now += dt; for (let k = 0; k < jobs.length; k++) if (now >= jobs[k].at) { jobs.splice(k--, 1)[0].done(); }
   kick *= Math.exp(-dt / 75); if (kick < 0.2) kick = 0; fx.split += (0.0012 - fx.split) * Math.min(1, dt / 130); fx.glow *= Math.exp(-dt / 190); fx.wobble *= Math.exp(-dt / 130); fx.power = Math.min(1, fx.power + dt / 260);
   g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = "#010403"; g.fillRect(0, 0, vw, vh); g.textBaseline = "alphabetic";
-  if (scene === "play") { if (!busy && !hint && now - idle > (hud.n === 0 ? 2200 : 6500)) hint = game.best(); drawHud(); drawBoard(dt); } else if (scene === "dump") drawDump(); else if (ui.blocks) drawMenu();
+  if (scene === "play") { if (!busy && !hint && now - idle > (hud.n === 0 ? 2200 : 6500)) hint = game.best(); if (game.level.gold) drawRain(dt); drawHud(); drawBoard(dt); } else if (scene === "map") drawMap(dt); else if (ui.blocks) drawMenu();
   tube.show(fx, vh);
 }
 addEventListener("resize", fit);
-document.fonts.load('20px "Trojan Raster"').catch(() => {}).then(() => { fit(); home(); requestAnimationFrame(frame); });
+document.fonts.load('20px "Trojan Raster"').catch(() => {}).then(() => {
+  fit(); home(); requestAnimationFrame(frame);
+  watchNgx(() => { if (scene === "map") map(ui.scroll); else if (scene === "menu" && ui.about && ui.chosen < 0) aboutNgx(); else if (scene === "menu" && ui.sys && ui.chosen < 0) system(); });
+});
 // For tests and tinkering from the browser console.
-window.TROJAN = { save, home, level, swap, get scene() { return scene; }, get game() { return game; }, get busy() { return busy; }, get hud() { return hud; }, get view() { return view; }, get board() { return bd; }, get blocks() { return ui.blocks; }, makeLevel };
+window.TROJAN = { save, home, level, map, ui, GOLD_BASE, goldOpen, swap, get scene() { return scene; }, get game() { return game; }, get busy() { return busy; }, get hud() { return hud; }, get view() { return view; }, get board() { return bd; }, get blocks() { return ui.blocks; }, makeLevel };

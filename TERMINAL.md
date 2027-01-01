@@ -1,7 +1,7 @@
 # The terminal version: handover
 
 A fresh start on CODE_RED: TROJAN, at `/terminal.html`. Endless match-3 inside a CRT, with menus made of generated code.
-Branch `terminal-1`, built from `main`. Nothing is merged and the live game is unchanged.
+Branch `terminal-2-gold`, built on `terminal-1`. Nothing is merged and the live game is unchanged.
 
 ## Built and tested
 - **Menus.** Three blocks of made-up code in three languages, new every time. The word in green is the button, and the whole block is tappable.
@@ -16,7 +16,19 @@ Branch `terminal-1`, built from `main`. Nothing is merged and the live game is u
 
 Run `node tests/trojan_engine.mjs` (rules, and 262 levels from across the range) and `python3 tests/trojan_smoke.py` (plays in a browser after `npm run build`).
 
+## The map and the gold ladder (NGX), built and tested
+- **Map.** LEVELS is one long path you drag or fling. It climbs from 0x0000 at the bottom.
+- **Ladder.** A gold ladder runs up the right side with a level every eight main levels, 8,192 in all. A rung opens when you beat the main level beside it and the rung below. Main levels you have already beaten count.
+- **Gold levels.** A score to reach in 10 to 16 moves, and about three in four have a second job too. Gold monitor case, gold screen edge, gold code running behind the board.
+- **Gold tiles.** Same rules as the original: wild only in the swap that moves it, beside two real tiles of one colour, two on the board at most, 5% of new tiles. Each level also starts with one. The matched tiles turn gold, hold for most of a second, then shatter.
+- **Who gets in.** Portrait decides, as in the original. No other way in. Without NGX the ladder shows dimmed and locked, and tapping it explains NGX. Owners can switch it off in SYSTEM, which hides it.
+- **The free game** is level for level the same as before. Gold tiles never appear in it.
+- Five in a row still makes ROOT, but ROOT is now a white `#` tile, because it had been borrowing the gold tile's art.
+
+Run `python3 tests/trojan_gold.py` for this part. It uses a fake Portrait.
+
 ## Not tested
+The real Portrait answering this page. That needs the page on thefineline.io or one of its subdomains.
 A real phone: speed, touch feel, heat, vibration. The sounds by ear. How hard it feels to a person. Only 262 levels were played by the bot, not all 65,536.
 
 ## The files, in `src/trojan/`
@@ -26,8 +38,10 @@ A real phone: speed, touch feel, heat, vibration. The sounds by ear. How hard it
 - No skills and no code library (Hamish, 1 January 2027).
 - The tilt maze is a later idea, not now (Hamish, 1 January 2027).
 
+- NGX owners get the gold ladder, and rungs wait on main levels (Hamish, 1 January 2027). This is an exception to "everything in NGX unlocks at purchase".
+
 ## Open questions for Hamish
-- NGX: people may have bought it for the original game. What do they get here? Decide before this replaces anything.
+- NGX wording on thefineline.io may need to mention that rungs open as you play.
 - Does old progress count for anything in the new version?
 - Should the original stay playable somewhere after a swap?
 - The seven older branches and the parked `mainframe-phase-9` are not part of this. Keep or drop?

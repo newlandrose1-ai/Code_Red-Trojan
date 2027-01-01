@@ -74,3 +74,8 @@ export function codeBlocks(words, sizes, notes = []) {
   });
 }
 export const hexLevel = v => "0x" + v.toString(16).toUpperCase().padStart(4, "0");
+// One loose line of code, for the background of gold levels.
+export function codeLine() {
+  const lang = LANGS[num(LANGS.length)](), line = Math.random() < 0.3 ? one(lang.head) : lang.fill();
+  return line.map(p => (Array.isArray(p) ? p[0] : p)).join("");
+}

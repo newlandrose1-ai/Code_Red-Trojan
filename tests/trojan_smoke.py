@@ -10,12 +10,14 @@ threading.Thread(target=server.serve_forever, daemon=True).start()
 URL = f"http://127.0.0.1:{server.server_port}"; KEY = "codered_terminal_v1"
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=os.environ.get("CHROMIUM_EXECUTABLE"), args=["--no-sandbox", "--use-gl=swiftshader", "--enable-webgl", "--ignore-gpu-blocklist"]); errs = []
-    def start(w=390, h=844, save=None, calm=False, webgl=True, extra=None):
+    def start(w=390, h=844, save=None, calm=False, webgl=True, extra=None, ngx={"signedIn": False, "ngx": False}):
         ls = [{"name": k, "value": v} for k, v in {**({KEY: json.dumps(save)} if save else {}), **(extra or {})}.items()]
         c = b.new_context(viewport={"width": w, "height": h}, has_touch=True, reduced_motion="reduce" if calm else "no-preference", storage_state={"cookies": [], "origins": [{"origin": URL, "localStorage": ls}]})
         if not webgl: c.add_init_script("const o=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(k,...a){return k==='webgl'?null:o.call(this,k,...a)}")
-        g = c.new_page(); g.on("pageerror", lambda e: errs.append(str(e))); g.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
-        g.route("**/*", lambda r: r.continue_() if r.request.url.startswith(URL) else errs.append("outside request " + r.request.url) or r.abort())
+        g = c.new_page(); g.on("pageerror", lambda e: errs.append(str(e))); g.on("console", lambda m: errs.append(m.text) if m.type == "error" and ngx is not None else None)
+        CORS = {"access-control-allow-origin": URL, "access-control-allow-credentials": "true"}
+        ask = lambda r: r.abort() if ngx is None else r.fulfill(status=200, headers=CORS, content_type="application/json", body=json.dumps(ngx))
+        g.route("**/*", lambda r: r.continue_() if r.request.url.startswith(URL) else ask(r) if r.request.url == "https://thefineline.io/api/entitlement" else errs.append("outside request " + r.request.url) or r.abort())
         g.goto(URL + "/terminal.html"); g.wait_for_function("window.TROJAN&&TROJAN.blocks"); return g
     words = lambda g: [x.get_attribute("aria-label") for x in g.locator("#taps button").all()]
     tap = lambda g, name: g.get_by_role("button", name=name, exact=True).click()
@@ -23,6 +25,8 @@ with sync_playwright() as p:
     saved = lambda g: json.loads(g.evaluate("k=>localStorage.getItem(k)", KEY) or "null")
     def shot(g, name):
         if SHOTS: g.screenshot(path=f"{SHOTS}/{name}.png")
+    def drag(g, dy):
+        g.mouse.move(200, 600 if dy < 0 else 200); g.mouse.down(); g.mouse.move(200, (600 if dy < 0 else 200) + dy, steps=8); g.mouse.up(); g.wait_for_timeout(700)
     def swipe(g, a, c):
         # Real pointer, aimed at the curved glass: find the screen spot that maps to the tile.
         xy = g.evaluate("""async i=>{const B=TROJAN.board,r=document.querySelector('#tube').getBoundingClientRect(),K=document.querySelector('#plain')?0:0.026;
@@ -68,8 +72,10 @@ with sync_playwright() as p:
     tap(g, "CONTINUE"); ready(g); g.evaluate(lose); g.wait_for_function("TROJAN.scene==='menu'", timeout=30000); assert words(g) == ["RETRY", "LEVELS", "EXIT"]
     tap(g, "RETRY"); ready(g); g.evaluate(lose); g.wait_for_function("TROJAN.scene==='menu'", timeout=30000); assert words(g) == ["RETRY", "INJECT +5", "EXIT"]; g.wait_for_timeout(300); shot(g, "lost")
     tap(g, "INJECT +5"); ready(g); assert g.evaluate("TROJAN.game.moves") == 5; assert saved(g) is None or saved(g)["top"] == 40
-    tap(g, "Quit to menu"); tap(g, "LEVELS"); g.wait_for_function("TROJAN.scene==='dump'"); g.wait_for_timeout(300); shot(g, "levels"); assert g.get_by_role("button", name="Level 40", exact=True).count() == 1 and g.get_by_role("button", name="Level 41").count() == 0
-    tap(g, "PREV"); tap(g, "Level 5, 3 of 3"); ready(g); assert g.evaluate("TROJAN.hud.n") == 5; g.context.close()
+    tap(g, "Quit to menu"); tap(g, "LEVELS"); g.wait_for_function("TROJAN.scene==='map'"); g.wait_for_timeout(300)
+    assert g.get_by_role("button", name="Level 40", exact=True).count() == 1 and g.get_by_role("button", name="Level 41", exact=True).count() == 0
+    drag(g, -500); assert g.evaluate("TROJAN.scene") == "map" and g.evaluate("TROJAN.ui.scroll") < 40 * 56 - 300, "map did not scroll"
+    g.evaluate("TROJAN.ui.scroll=5*56"); g.wait_for_timeout(200); tap(g, "Level 5, 3 of 3"); ready(g); assert g.evaluate("TROJAN.hud.n") == 5; g.context.close()
 
     # Broken save, last level, no WebGL.
     g = start(save={"v": 1, "top": 9e9, "stars": "x", "score": -4}); assert g.evaluate("TROJAN.save.top") == 65535 or g.evaluate("TROJAN.save.top") == 0

@@ -1,6 +1,6 @@
 // Checks the match rules and a spread of levels. Run: node tests/trojan_engine.mjs
 import assert from "node:assert/strict";
-import { Game, makeLevel, N, W, ROOT, LAST_LEVEL, rng } from "../src/trojan/engine.js";
+import { Game, makeLevel, N, W, ROOT, GOLD, GOLD_BASE, LAST_GOLD, LAST_LEVEL, rng } from "../src/trojan/engine.js";
 const sane = (g, tag) => {
   for (let i = 0; i < N; i++) assert.equal(Boolean(g.cells[i]), Boolean(g.mask[i]), tag + " hole or gap at " + i);
   assert.equal(new Set(g.cells.filter(Boolean).map(t => t.id)).size, g.cells.filter(Boolean).length, tag + " duplicate tile");
@@ -26,6 +26,14 @@ g = put(board(quiet), [[24, ROOT], [25, ROOT]]); s = g.play(24, 25); assert.equa
 // locks hold once
 g = put(board(quiet), [[0, 3], [1, 3], [2, 0], [9, 3]]); g.cells[0].lock = 1; assert.equal(g.canSwap(0, 7), false); s = g.play(9, 2); assert.deepEqual(s[0].unlocked, [0]); assert.equal(s[0].cleared.length, 2);
 
+// Gold: wild only in the swap that moves it, and only beside two real tiles of one colour.
+g = put(board(quiet), [[0, 3], [1, 3], [2, GOLD], [9, 0]]); assert.equal(g.groups().length, 0, "gold must not match by sitting still");
+g = put(board(quiet), [[0, 3], [1, 3], [2, 1], [9, GOLD]]); assert.ok(g.legal(9, 2)); g.goals = [{ type: "collect", c: 3, n: 9, left: 9 }]; s = g.play(9, 2);
+assert.deepEqual([...new Set(s[0].gold)].sort(), [0, 1, 2]); assert.equal(s[0].cleared.length, 3); assert.ok(g.goals[0].left <= 6, "gold counts as the colour it matched"); sane(g, "gold");
+g = put(board(quiet), [[0, 3], [1, 3], [2, 1], [3, 3], [9, GOLD]]); s = g.play(9, 2); assert.equal(s[0].made[0].tile.sp, 1); assert.equal(s[0].made[0].tile.c, 3);
+g = put(board(quiet), [[0, 3], [1, GOLD], [2, 1], [9, GOLD]]); assert.ok(!g.legal(9, 2), "two gold and one colour is not a match");
+g = put(board(quiet), [[24, ROOT], [25, GOLD]]); s = g.play(24, 25); assert.ok(s[0].cleared.length > 10); sane(g, "root and gold");
+
 // Levels: same number, same level. Sample the whole range, plus the first 120 in full.
 const list = [...Array(+process.env.FIRST || 120).keys()].map(i => i + 1), r = rng(42);
 while (list.length < (+process.env.LEVELS || 260)) list.push(1 + Math.floor(r() * (LAST_LEVEL - 1)));
@@ -43,9 +51,27 @@ for (const n of list) {
   const band = n < 9 ? "0-8" : L.hard ? "hard" : n % 10 === 1 ? "breather" : n < 100 ? "9-99" : "100+";
   (wins[band] ||= []).push(w / tries); if (!w) fail.push(n);
 }
+// Gold levels: harder than the normal hard ones, never impossible, and never more than two gold tiles.
+const goldLose = [], goldMoves = []; let goldUsed = 0, goldGames = 0; wins.gold = [];
+for (const k of [...Array(60).keys(), LAST_GOLD, ...Array.from({ length: 40 }, () => Math.floor(r() * LAST_GOLD))]) {
+  const t0 = performance.now(), L = makeLevel(GOLD_BASE + k); times.push(performance.now() - t0); goldMoves.push(L.moves); let w = 0;
+  assert.ok(L.gold && L.goals[0].type === "score" && L.goals.every(x => x.n > 0 && Number.isFinite(x.n)), "gold goals " + k);
+  for (let t = 0; t < 20; t++) {
+    const game = new Game(L, k * 31 + t * 977 + 5); sane(game, "gold deal " + k); goldGames++;
+    while (!game.won && game.moves) {
+      for (const st of game.play(...game.best(6))) if (st.gold?.length) goldUsed++;
+      sane(game, "gold " + k); assert.ok(game.cells.filter(t => t?.c === GOLD).length <= 2, "too much gold");
+    }
+    if (game.won) { w++; game.flush(); sane(game, "gold flush " + k); }
+  }
+  wins.gold.push(w / 20); if (!w) goldLose.push(k);
+}
+assert.ok(list.every(n => !makeLevel(n).gold), "gold leaked into normal levels");
 const avg = a => a.reduce((x, y) => x + y, 0) / a.length;
 console.log("levels", list.length, "bot win rate", Object.fromEntries(Object.entries(wins).map(([k, v]) => [k, +avg(v).toFixed(2)])));
 console.log("moves", Math.min(...movesSeen), "to", Math.max(...movesSeen), "| never won by bot in 10 tries:", fail.join() || "none");
 times.sort((a, b) => a - b); console.log("make ms median", times[times.length >> 1].toFixed(0), "worst", times.at(-1).toFixed(0));
+console.log("gold: moves", Math.min(...goldMoves), "to", Math.max(...goldMoves), "| gold matches a game", (goldUsed / goldGames).toFixed(1), "| never won in 20:", goldLose.join() || "none", "| lowest", Math.min(...wins.gold));
+assert.ok(Math.min(...wins.gold) >= 0.1, "a gold level is a wall, and rungs cannot be skipped");
 assert.ok(fail.length <= list.length * 0.01, "too many levels the bot never wins");
 console.log("trojan_engine PASS");

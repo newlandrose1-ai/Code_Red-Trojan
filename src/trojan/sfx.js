@@ -49,6 +49,9 @@ export const SFX = {
   line() { tone(1500, 190, 0.14, { to: 130, type: "sawtooth", cut: 5000 }); hiss(200, 0.28, { from: 6000, to: 500 }); tone(70, 180, 0.35, { to: 38, type: "sine" }); buzz(25); },
   bomb() { hiss(320, 0.45, { from: 900, to: 90, type: "lowpass" }); tone(88, 340, 0.55, { to: 30, type: "sine" }); tone(180, 110, 0.18, { to: 50 }); buzz(45); },
   root() { for (let i = 0; i < 9; i++) tone(note(i), 90, 0.1, { at: i * 0.03, type: "sawtooth", cut: 3000 }); tone(55, 480, 0.45, { to: 32, type: "sine", at: 0.1 }); hiss(420, 0.25, { from: 400, to: 7000 }); buzz([20, 20, 60]); },
+  // A match turning to gold: coins up the scale, then a shimmer.
+  gold(n) { for (let i = 0; i < Math.min(8, n + 3); i++) { tone(note(7 + i), 110, 0.1, { at: i * 0.05, type: "triangle" }); tone(note(7 + i) * 3, 60, 0.03, { at: i * 0.05, type: "sine" }); } hiss(520, 0.09, { from: 5000, to: 11000, q: 3, at: 0.1 }); tone(98, 500, 0.22, { to: 196, type: "sine" }); buzz([12, 30, 12, 30, 30]); },
+  goldBreak() { hiss(260, 0.3, { from: 9000, to: 1800, type: "highpass" }); [12, 14, 16, 13].forEach((k, i) => tone(note(k), 160, 0.07, { at: i * 0.025, type: "triangle" })); tone(80, 200, 0.4, { to: 36, type: "sine" }); },
   decrypt() { tone(1800 + Math.random() * 900, 26, 0.05, { at: 0.05 }); },
   unlock() { hiss(36, 0.22, { from: 3800, q: 4 }); tone(900, 40, 0.1, { to: 300, at: 0.02 }); },
   arm(k) { tone(note(k % 15), 50, 0.12); },

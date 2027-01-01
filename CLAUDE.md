@@ -43,3 +43,4 @@ GitHub runs `.github/workflows/checks.yml` on every push to any branch: type che
 - A fresh start on the game at `/terminal.html`. Its code is in `src/trojan/`. Read TERMINAL.md first.
 - The original game in `index.html` stays untouched until Hamish decides to swap.
 - It saves to `codered_terminal_v1` and never touches `codered_save_v1`.
+- NGX there is the gold ladder. Ownership comes from Portrait in `src/trojan/ngx.js`, with no other way in; `tests/trojan_gold.py` checks it.

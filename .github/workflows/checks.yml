@@ -37,3 +37,5 @@ jobs:
         run: node tests/trojan_engine.mjs
       - name: Terminal version, played in a browser
         run: .venv/bin/python tests/trojan_smoke.py
+      - name: Terminal version, NGX gold ladder
+        run: .venv/bin/python tests/trojan_gold.py
