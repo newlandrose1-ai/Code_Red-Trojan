@@ -1,0 +1,34 @@
+# Checks only. Cloudflare does the deploying, and it does not wait for these.
+name: Checks
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Type check
+        run: npm run lint
+      - name: Test build
+        run: npm run build
+      # Browser tests against the test build: NGX stays locked, old saves load, main screens work.
+      - name: Install test browser
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install -q playwright==1.66.1
+          .venv/bin/playwright install --with-deps chromium
+      - name: NGX access test
+        run: .venv/bin/python tests/ngx_entitlement.py
+      - name: Old save test
+        run: .venv/bin/python tests/live_save_and_flow.py
+      - name: Screens test
+        run: .venv/bin/python tests/ux_smoke.py

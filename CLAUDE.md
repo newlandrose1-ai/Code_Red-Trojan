@@ -23,6 +23,9 @@ python3 tests/live_save_and_flow.py  # real live save, help line, next node
 ```
 In a Claude cloud session, `pip install playwright` in a venv, then run the tests with `CHROMIUM_EXECUTABLE=/opt/pw-browsers/chromium`.
 
+## Automatic checks
+GitHub runs `.github/workflows/checks.yml` on every push to any branch: type check, test build, NGX access, old saves and main screens. Cloudflare does not wait for it, so push to a branch and see it pass before merging to `main`.
+
 ## Rules
 - Read UX-OVERHAUL.md before changing screens or navigation.
 - The save key is `codered_save_v1`. Do not break existing saves.
