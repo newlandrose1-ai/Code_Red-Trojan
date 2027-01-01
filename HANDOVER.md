@@ -121,6 +121,29 @@ Base game, no NGX. Cosmetic only. No rules, balance, rewards or save format chan
 
 **Not tested:** real people, a real phone, a real screen reader.
 
+## Phase 7: the Bunker map (branch `map-phase-7`, built on phase 6)
+
+Base game, no NGX. Layer 01 only. Layers 02-04 still use the old map.
+
+**Built and browser-tested** (`python3 tests/map_smoke.py`)
+- Layer 01 is a wireframe floor plan. Cables run round walls, under a tank and desks, and over the inner bunker on a raised tray.
+- It opens zoomed in. FIT MAP shows the whole floor.
+- Picking a device runs the upload along the cable with the camera on it, up to 1.7 seconds. A tap skips it.
+  NEXT NODE on the result screen takes the same trip. Reduced motion and LOW EFFECTS skip it.
+- The puzzle: a bulkhead shuts off Radar and Blast Door. An amber cable leads from it to the Radio Desk, which opens it.
+  West route is Printer, Old Terminal. East route is Camera, Intercom. Either one reaches the Radio Desk.
+- The shortest way to Layer 02 is now 6 devices. It was 5.
+- NEXT NODE picks the open device nearest the exit, so the unused route stays optional.
+- Old saves keep every captured and open device. Checked against all 68 positions the old map allowed.
+- All 25 positions the new map allows were checked. None gets stuck.
+
+**How to add a layer:** everything is in `CONFIG.LAYERS["01"]`, under `edges`, `gates` and `map`. Another layer needs its own data
+there and nothing else. The line work is a code-drawn placeholder. Hamish's drawings can replace it.
+
+**Speed:** a full redraw took 11 ms and the upload run held about 60 frames a second with the CPU slowed 4 times. That is a desktop browser, not a phone.
+
+**Not tested:** real people, a real phone, NGX on, bot loss rates on the new route (no fight numbers changed).
+
 ## Decisions
 - Banked Data buys bribes (Hamish, 1 January 2027).
 - Mirror (Layer 04, r2): a stealth or zero-day five-match dodging its copying is a deliberate reward, and SITE 7 reacts (Hamish, 1 January 2027).
@@ -133,7 +156,10 @@ Base game, no NGX. Cosmetic only. No rules, balance, rewards or save format chan
 - A lucky first match can win a fight outright. Measured at the Blast Door: 5 of 80 first turns, all 150 HP gone.
 
 ## Planned order
-1. ROOT mode (NGX candidate)
+1. Wireframe maps, each with its own look and its own gate puzzle, for Layers 02, 03 and 04
+2. A different look per layer for the device, fight and result screens
+3. ROOT mode (NGX candidate)
 
 ## Open questions for Hamish
 - Should a bribed win really skip records and mastery? Built that way, easy to change.
+- Is the Bunker map right before the same treatment goes on the other three layers?

@@ -5337,6 +5337,45 @@
     :root[data-ux-motion="reduced"] #overlay-infection::after {display:none}
     @media (prefers-reduced-motion:reduce) {#overlay-infection::after {display:none}}
     @keyframes infection-tear {to {top:100%}}
+    /* ---------- Wireframe maps ---------- */
+    #meshnet-viewport[data-wire="true"] {background-color:#010604;background-image:linear-gradient(rgba(var(--accent-rgb),.05) 1px,transparent 1px),linear-gradient(90deg,rgba(var(--accent-rgb),.05) 1px,transparent 1px);background-size:20px 20px}
+    #wf-world * {vector-effect:non-scaling-stroke}
+    #wf-world polygon,#wf-world polyline,#wf-world rect,#wf-world circle {fill:none;stroke-width:1;stroke-linejoin:round}
+    #wf-world .wf-room {stroke:rgba(var(--accent-rgb),.28);stroke-dasharray:2 4;fill:rgba(var(--accent-rgb),.025)}
+    #meshnet-viewport[data-fit="true"] .wf-name,#meshnet-viewport[data-wire="true"][data-fit="true"] #meshnet-pan-hint {display:none}
+    .wf-name {font:600 15px var(--font-mono);letter-spacing:.14em;fill:var(--accent-text);opacity:.55}
+    #wf-world .wf-top {fill:#04140d;stroke:rgba(var(--accent-rgb),.62)}
+    #wf-world .wf-front {fill:#020b07;stroke:rgba(var(--accent-rgb),.5)}
+    #wf-world .wf-side {fill:#010604;stroke:rgba(var(--accent-rgb),.34)}
+    #wf-world .wf-leg {stroke:rgba(var(--accent-rgb),.34)}
+    #wf-world .wf-route {stroke-width:2}
+    #wf-world .wf-route.is-locked {stroke:rgba(var(--accent-rgb),.3);stroke-width:1;stroke-dasharray:5 5}
+    #wf-world .wf-route.is-open {stroke:rgba(var(--accent-rgb),.42);stroke-width:3}
+    #wf-world .wf-route.is-captured {stroke:rgba(var(--accent-rgb),.6);stroke-width:3}
+    #wf-world .wf-route.is-route-highlight {stroke:var(--phosphor);stroke-width:5}
+    #wf-world .wf-packets {stroke:var(--phosphor);stroke-width:4;stroke-dasharray:4 20;animation:wf-flow 1.1s linear infinite}
+    #wf-world .wf-packets.is-captured {stroke-dasharray:3 45;animation-duration:2.4s;opacity:.8}
+    @keyframes wf-flow {from{stroke-dashoffset:48}to{stroke-dashoffset:0}}
+    #wf-world .wf-ghost {stroke:rgba(var(--accent-rgb),.4);stroke-dasharray:2 5}
+    #wf-world .wf-ghost.is-locked {stroke:rgba(var(--accent-rgb),.18)}
+    #wf-world .wf-deck {stroke:#04140d;stroke-width:12}
+    #wf-world .wf-shadow {stroke:rgba(0,0,0,.55);stroke-width:8}
+    #wf-world .wf-cable {stroke:var(--ux-amber);stroke-width:1.5;stroke-dasharray:7 4;opacity:.75}
+    #wf-world .wf-cable.is-live {stroke:rgba(var(--accent-rgb),.3)}
+    #wf-world .wf-gate polygon {stroke:var(--ux-amber);fill:#140b02}
+    .wf-leaf {transition:transform .6s steps(8)}
+    .wf-gate.is-open .wf-leaf--l {transform:translateX(-46px)}
+    .wf-gate.is-open .wf-leaf--r {transform:translateX(46px)}
+    #wf-world .wf-gate.is-open polygon {stroke:rgba(var(--accent-rgb),.5);fill:#020b07}
+    #wf-world .wf-trail {stroke:var(--phosphor);stroke-width:4}
+    #wf-world .wf-head {fill:var(--phosphor);stroke:none}
+    .mesh-lock {position:absolute;transform:translate(-50%,-50%);min-width:52px;min-height:44px;border:0;background:transparent;color:var(--ux-amber);font-family:var(--console-display);font-size:12px;letter-spacing:.06em;text-shadow:0 0 4px #000,0 0 4px #000;padding:0}
+    #meshnet-viewport[data-wire="true"] .mesh-node-label {background:rgba(0,6,3,.82);padding:1px 4px;width:max-content;max-width:108px}
+    #meshnet-viewport[data-wire="true"][data-fit="true"] .mesh-node-label {max-width:66px}
+    .mesh-node.is-here::before {content:"";position:absolute;inset:-5px;border:1px solid var(--ux-amber);clip-path:polygon(0 0,28% 0,28% 100%,72% 100%,72% 0,100% 0,100% 28%,0 28%,0 72%,100% 72%,100% 100%,0 100%);pointer-events:none}
+    #mesh-upload {position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:5;border:1px solid var(--accent-mid);background:#000;color:var(--phosphor);font-family:var(--console-display);font-size:13px;padding:6px 10px;white-space:nowrap}
+    :root[data-ux-motion="reduced"] .wf-packets,:root[data-ux-performance="low"] .wf-packets {animation:none!important}
+    @media (prefers-reduced-motion:reduce) {.wf-packets {animation:none!important}.wf-leaf {transition:none}}
     /* Tall cards scroll. Cut them off below the header instead of sliding behind its text. */
     #screen-node,#screen-result {clip-path:inset(calc(80px + env(safe-area-inset-top,0px)) 0 0 0)}
     #node-bribe-btn {border-color:var(--ux-amber);color:var(--ux-amber);background:transparent}
@@ -5598,6 +5637,7 @@
             <div id="meshnet-nodes"></div>
           </div>
 
+          <div id="mesh-upload" role="status" hidden></div>
           <div id="meshnet-pan-hint" aria-hidden="true">DRAG TO PAN</div>
           <div id="meshnet-captured-card" role="dialog" aria-modal="true" aria-labelledby="mesh-card-title">
             <div class="mesh-card-box">
@@ -6303,14 +6343,45 @@
             exitDataMultiplier: 2,
             firstClearSP: 1,
             exitFirstClearSP: 3,
+            /* West route or east route to the Radio Desk. It opens the bulkhead by the start. */
             edges: [
               ["b1", "b2"], ["b1", "b3"],
-              ["b2", "b4"], ["b2", "b5"],
-              ["b3", "b4"], ["b3", "b5"],
-              ["b4", "b6"], ["b4", "b7"],
-              ["b5", "b6"], ["b5", "b7"],
-              ["b6", "b8"], ["b7", "b8"]
+              ["b2", "b4"], ["b3", "b5"],
+              ["b4", "b6"], ["b5", "b6"],
+              ["b1", "b7"], ["b7", "b8"]
             ],
+            gates: [{ id: "bulkhead", name: "Bulkhead", edge: ["b1", "b7"], needs: "b6" }],
+            /* Wireframe floor plan, drawn by buildScene. Floor units, y runs down the screen.
+               A third number on a point is height. Routes pass under objects at 0 and over them above it.
+               box: x, y, width, depth, height, optional lift. tank: centre x, y, radius, bottom, top. */
+            map: {
+              w: 900, h: 1310, zoom: 2,
+              nodes: { b1: [450, 1095], b2: [170, 1010], b3: [740, 1010], b4: [110, 640], b5: [800, 640], b6: [150, 250], b7: [450, 470], b8: [450, 200] },
+              routes: {
+                "b1-b2": [[450, 1095], [170, 1095], [170, 1010]],
+                "b1-b3": [[450, 1095], [740, 1095], [740, 1010]],
+                "b2-b4": [[170, 1010], [170, 780], [110, 780], [110, 640]],
+                "b3-b5": [[740, 1010], [740, 890], [800, 890], [800, 640]],
+                "b4-b6": [[110, 640], [110, 470], [150, 470], [150, 250]],
+                "b5-b6": [[800, 640], [800, 430], [800, 430, 70], [215, 430, 70], [215, 430], [215, 250], [150, 250]],
+                "b1-b7": [[450, 1095], [450, 470]],
+                "b7-b8": [[450, 470], [560, 470], [560, 300], [450, 300], [450, 200]]
+              },
+              gates: { bulkhead: { at: [450, 690], half: 50, cable: [[150, 250], [60, 250], [60, 720], [400, 720], [450, 690]] } },
+              rooms: [["STORES", 40, 760, 220, 320], ["POWER", 40, 545, 220, 190], ["COMMS", 40, 130, 220, 385], ["WATCH", 650, 760, 215, 320], ["GUARD POST", 650, 345, 215, 390], ["ENTRY", 250, 1010, 402, 207], ["INNER BUNKER", 290, 120, 332, 582, 190]],
+              box: [
+                [250, 1010, 10, 85, 34], [250, 1165, 10, 50, 34], [642, 1010, 10, 85, 34], [642, 1165, 10, 50, 34], [250, 1207, 402, 10, 34],
+                [250, 1010, 145, 10, 34], [505, 1010, 147, 10, 34], [388, 704, 10, 306, 34], [502, 704, 10, 306, 34],
+                [290, 120, 10, 570, 34], [612, 120, 10, 570, 34], [290, 690, 108, 12, 50], [502, 690, 120, 12, 50],
+                [340, 118, 220, 22, 96], [395, 355, 110, 42, 45], [330, 590, 40, 60, 50], [545, 590, 40, 60, 50],
+                [300, 1050, 60, 45, 30], [545, 1050, 60, 45, 30], [300, 1175, 70, 22, 46],
+                [60, 1030, 50, 40, 60], [50, 955, 60, 50, 44], [205, 800, 40, 70, 60], [55, 820, 34, 60, 84],
+                [205, 570, 40, 120, 54], [90, 350, 110, 40, 30, 46], [225, 170, 22, 50, 40], [55, 165, 70, 34, 30],
+                [690, 920, 100, 44, 26, 48], [820, 940, 34, 90, 62], [665, 780, 50, 60, 40], [725, 775, 40, 40, 66],
+                [680, 590, 60, 80, 34], [690, 480, 44, 44, 70], [765, 540, 80, 30, 24, 50]
+              ],
+              tank: [[170, 890, 48, 46, 118]]
+            },
             nodes: [
               { id: "b1", layerId: "01", index: 1, name: "Bunker PC", exit: false, duel: false, pctX: 12, pctY: 52, x: 108, y: 582, hp: 90, shieldCap: null, queue: ["scan", "scan", "traceSpike"], pressure: 1, dossier: "One desk, one screen, still warm. Nobody has sat here in years." },
               { id: "b2", layerId: "01", index: 2, name: "Printer", exit: false, duel: false, pctX: 32, pctY: 27, x: 288, y: 302, hp: 90, shieldCap: null, queue: ["scan", "scan", "traceSpike"], pressure: 1.1, trait: "jam", dossier: "It keeps printing the same page. PAPER JAM: every third turn one row locks. You see which row a turn early." },
@@ -6718,6 +6789,7 @@
             "receipts on file: {n}. all yours.",
             "i read your receipts when it's quiet."
           ],
+          gate: ["i liked that door shut.", "you went the long way. good.", "it has been shut since 1987."],
           infected1: ["i left something in here with you.", "did this screen always look like that?", "you caught something."],
           infected2: ["i'm spelling things my way now.", "your menus are nice. i moved in.", "don't bother wiping the glass."],
           infected3: ["there is more of me than of you.", "i can do this all night. it is night.", "which of us is the trojan?"],
@@ -6844,6 +6916,8 @@
         cfg.edges.forEach(function (pair) {
           const fromId = pair[0];
           const toId = pair[1];
+          const gate = gateOnEdge(cfg, fromId, toId);
+          if (gate && nodesMap[gate.needs] !== "captured") return;
           if (parentsByChild[toId]) parentsByChild[toId].push(fromId);
         });
 
@@ -6863,9 +6937,15 @@
           const hasCapturedParent = parents.some(function (pid) {
             return nodesMap[pid] === "captured";
           });
-          nodesMap[n.id] = hasCapturedParent ? "open" : "locked";
+          /* A gated layer never shuts a device an older save already had open. */
+          const keepOpen = cfg.gates && nodesMap[n.id] === "open";
+          nodesMap[n.id] = hasCapturedParent || keepOpen ? "open" : "locked";
         });
         return nodesMap;
+      }
+
+      function gateOnEdge(cfg, a, b) {
+        return (cfg.gates || []).find(g => (g.edge[0] === a && g.edge[1] === b) || (g.edge[0] === b && g.edge[1] === a)) || null;
       }
 
       function recomputeNodeStates(nodesMap, layerId) {
@@ -7774,6 +7854,8 @@
           siteStopTyping();
           delete document.getElementById("screen-tip").dataset.voice;
           document.getElementById("screen-tip").textContent = SCREEN_TIPS[!activePanel && activeScreen === "breach" && getNodeById(selectedNodeId)?.duel ? "duel" : activePanel || activeScreen] || "";
+          const shutGate = !activePanel && activeScreen === "meshnet" && getLayerStateMap(activeLayerId, currentState)[getActiveLayerConfig().entryNodeId] === "captured" && (getActiveLayerConfig().gates || []).find(g => !gateIsOpen(getActiveLayerConfig(), g, getLayerStateMap(activeLayerId, currentState)));
+          if (shutGate) document.getElementById("screen-tip").textContent = shutGate.name + " shut. Trace its amber cable to the panel.";
           infectedHelp(key);
         } else {
           globalNavEl.classList.remove("is-visible");infectedHelp(null);
@@ -7898,6 +7980,7 @@
         if (name !== "breach" && typeof clearDuelDecayEffects === "function") {
           clearDuelDecayEffects();uxClearHint();delete appEl.dataset.uxDanger;
         }
+        if (name !== "meshnet") stopTravel();
         if (name !== "breach") { Hum.stop(); flushMode(false); }
         if (name==="hero") uxUpdateHero();
         appEl.dataset.campaignLayer=name==="hero"?highestUnlockedLayer(currentState):activeLayerId;
@@ -8160,12 +8243,16 @@
       let panY = 0;
       let meshPanInitialized = false;
       let meshZoom=1;
+      const layerZoom=id=>uxLayerViews[id]?.zoom||getLayerConfig(id).map?.zoom||1;
       const uxLayerViews={};
       function uxRememberMap() { uxLayerViews[activeLayerId]={zoom:meshZoom,x:panX,y:panY}; }
       function uxSetZoom(value) {
+        stopTravel();
         const prev=getMeshFieldMetrics(),cx=(prev.vw/2-panX)/prev.fieldWidth,cy=(prev.vh/2-panY)/prev.fieldHeight;
-        meshZoom=Math.max(1,Math.min(2.4,value));renderMeshnet();
-        const m=getMeshFieldMetrics();applyMeshPan(m.vw/2-cx*m.fieldWidth,m.vh/2-cy*m.fieldHeight);
+        meshZoom=Math.max(1,Math.min(prev.scale?3.2:2.4,value));renderMeshnet();
+        const m=getMeshFieldMetrics();
+        if(m.scale)lookAt([(prev.vw/2-panX-prev.ox)/prev.scale,(prev.vh/2-panY-prev.oy)/prev.scale],m);
+        else applyMeshPan(m.vw/2-cx*m.fieldWidth,m.vh/2-cy*m.fieldHeight);
         uxRememberMap();
       }
 
@@ -8202,6 +8289,13 @@
       function getMeshFieldMetrics() {
         const vw = meshViewport && meshViewport.clientWidth ? meshViewport.clientWidth : (window.innerWidth || 390);
         const vh = meshViewport && meshViewport.clientHeight ? meshViewport.clientHeight : Math.max(480, (window.innerHeight || 844) - 160);
+        const map = getActiveLayerConfig().map;
+        if (map) {
+          /* Wireframe maps keep their proportions. FIT shows the whole floor. */
+          const scale = Math.min(vw / map.w, vh / map.h) * meshZoom;
+          const fw = Math.round(Math.max(vw, map.w * scale)), fh = Math.round(Math.max(vh, map.h * scale));
+          return { vw: vw, vh: vh, fieldWidth: fw, fieldHeight: fh, scale: scale, ox: (fw - map.w * scale) / 2, oy: (fh - map.h * scale) / 2 };
+        }
         const fieldWidth = Math.round(vw * meshZoom);
         const fieldHeight = Math.round(vh * meshZoom);
         return {
@@ -8216,6 +8310,8 @@
 
       function getNodeDisplayPos(node, metrics) {
         const m = metrics || getMeshFieldMetrics();
+        const spot = getLayerConfig(node.layerId).map?.nodes[node.id];
+        if (spot && m.scale) return { x: Math.round(m.ox + spot[0] * m.scale), y: Math.round(m.oy + spot[1] * m.scale) };
         return {
           x: Math.round(Math.max(meshZoom===1?44:54,Math.min(m.fieldWidth-(meshZoom===1?44:54),node.x * m.scaleX))),
           y: Math.round(node.y * m.scaleY)
@@ -8374,6 +8470,7 @@
         if(activeLayerId!==node.layerId)switchLayer(node.layerId);
         selectedNodeId = node.id;
         window.selectedNodeId = node.id;
+        meshAt[node.layerId] = node.id;
         if (nodeScreenEl) {
           nodeScreenEl.setAttribute("data-node-id", node.id);
         }
@@ -8469,6 +8566,163 @@
         return "M " + posA.x + " " + posA.y + " Q " + cx + " " + cy + " " + posB.x + " " + posB.y;
       }
 
+      /* ---------- WIREFRAME MAPS ----------
+         A layer with a map draws a floor plan instead of straight links. Everything comes from
+         CONFIG.LAYERS[..].map, so a new layer needs data, not code. */
+      const meshAt={};
+      let travel=null,gateHeldShut=null;
+      const flat=(x,y,z=0)=>[x+z*.3,y-z*.75];
+      const pts=list=>list.map(([x,y])=>x.toFixed(1)+","+y.toFixed(1)).join(" ");
+      function gateIsOpen(cfg,gate,stateMap){return gateHeldShut!==gate.id&&(stateMap[gate.needs]==="captured"||stateMap[gate.edge[1]]!=="locked");}
+      function getRoute(cfg,a,b){
+        const r=cfg.map.routes;return r[a+"-"+b]||(r[b+"-"+a]?r[b+"-"+a].slice().reverse():null);
+      }
+      function wireBox([x,y,w,d,h,lift=0]){
+        const a=lift,b=lift+h,f=(list,c)=>'<polygon class="'+c+'" points="'+pts(list)+'"/>';
+        const legs=lift?[[x,y+d],[x+w,y+d],[x+w,y]].map(([lx,ly])=>'<polyline class="wf-leg" points="'+pts([flat(lx,ly),flat(lx,ly,a)])+'"/>').join(""):"";
+        return legs+f([flat(x,y,a),flat(x,y+d,a),flat(x,y+d,b),flat(x,y,b)],"wf-side")+
+          f([flat(x,y+d,a),flat(x+w,y+d,a),flat(x+w,y+d,b),flat(x,y+d,b)],"wf-front")+
+          f([flat(x,y,b),flat(x+w,y,b),flat(x+w,y+d,b),flat(x,y+d,b)],"wf-top");
+      }
+      function wireTank([x,y,r,z0,z1]){
+        const n=[.928*r,.371*r],lo=flat(x,y,z0),hi=flat(x,y,z1),at=(p,k)=>[p[0]+k*n[0],p[1]+k*n[1]];
+        const legs=[-.7,0,.7].map(k=>'<polyline class="wf-leg" points="'+pts([flat(x+k*r,y+(1-Math.abs(k))*r),flat(x+k*r,y+(1-Math.abs(k))*r,z0)])+'"/>').join("");
+        const ring=p=>'<circle class="wf-top" cx="'+p[0]+'" cy="'+p[1]+'" r="'+r+'"/>';
+        return legs+ring(lo)+'<polygon class="wf-front" points="'+pts([at(lo,-1),at(hi,-1),at(hi,1),at(lo,1)])+'"/>'+ring(hi)+'<circle class="wf-leg" cx="'+hi[0]+'" cy="'+hi[1]+'" r="'+r*.45+'"/>';
+      }
+      function buildScene(cfg,stateMap,m){
+        const map=cfg.map,line=(list,c,extra="")=>'<polyline class="'+c+'" points="'+pts(list.map(p=>flat(...p)))+'"'+extra+'/>';
+        let floor="",under="",over="",ghost="",names="";
+        map.rooms.forEach(([name,x,y,w,d,nameY=y+d-12])=>{
+          floor+='<rect class="wf-room" x="'+x+'" y="'+y+'" width="'+w+'" height="'+d+'"/>';names+='<text class="wf-name" x="'+(x+12)+'" y="'+nameY+'">'+name+'</text>';
+        });
+        (cfg.gates||[]).forEach(g=>{under+=line(map.gates[g.id].cable,"wf-cable"+(gateIsOpen(cfg,g,stateMap)?" is-live":""));});
+        cfg.edges.forEach(([a,b])=>{
+          let route=getRoute(cfg,a,b);const capA=stateMap[a]==="captured",capB=stateMap[b]==="captured";
+          const gate=gateOnEdge(cfg,a,b),shut=gate&&!gateIsOpen(cfg,gate,stateMap);
+          const state=capA&&capB?"captured":(capA||capB)&&!shut?"open":"locked";
+          /* Packets always run from the captured end. */
+          if(capB&&!capA)route=route.slice().reverse();
+          const hot=highlightedRouteEdges.has(edgeKey(a,b))?" is-route-highlight":"",tag=' data-edge="'+a+"-"+b+'" data-state="'+state+'"';
+          const draw=list=>line(list,"wf-route is-"+state+hot,tag)+(state==="locked"?"":line(list,"wf-packets is-"+state));
+          /* Split at height changes: floor runs go under the objects, raised runs over them. */
+          let run=[route[0]];const flush=next=>{if(run.length>1){if(run.some(p=>p[2])){over+=run.filter((p,i)=>p[2]&&(i===0||i===run.length-1||i%2)).map(p=>line([[p[0],p[1]],p],"wf-leg")).join("")+line(run.map(p=>[p[0],p[1]]),"wf-shadow")+line(run,"wf-deck")+draw(run);}
+            else{under+=draw(run);ghost+=line(run,"wf-ghost is-"+state);}}run=next;};
+          for(let i=1;i<route.length;i++){
+            const up=Boolean(route[i][2]),was=Boolean(route[i-1][2]);
+            if(up!==was){
+              if(up){flush([route[i-1]]);run=[route[i-1],route[i]];}
+              else{run.push(route[i]);flush([route[i]]);}
+            }else run.push(route[i]);
+          }
+          flush([]);
+        });
+        const solids=[...map.box.map(b=>[b[1]+b[3],wireBox(b)]),...map.tank.map(t=>[t[1]+t[2],wireTank(t)])];
+        (cfg.gates||[]).forEach(g=>{
+          const {at,half}=map.gates[g.id];
+          solids.push([at[1]+12,'<g class="wf-gate'+(gateIsOpen(cfg,g,stateMap)?" is-open":"")+'" data-gate="'+g.id+'"><g class="wf-leaf wf-leaf--l">'+wireBox([at[0]-half-2,at[1]+2,half+2,8,46])+'</g><g class="wf-leaf wf-leaf--r">'+wireBox([at[0],at[1]+2,half+2,8,46])+'</g></g>']);
+        });
+        solids.sort((a,b)=>a[0]-b[0]);
+        return '<g id="wf-world" transform="translate('+m.ox+" "+m.oy+") scale("+m.scale+')">'+floor+under+solids.map(x=>x[1]).join("")+ghost+names+over+'<g id="wf-travel"></g></g>';
+      }
+      function renderGates(cfg,stateMap,m){
+        (cfg.gates||[]).forEach(g=>{
+          if(gateIsOpen(cfg,g,stateMap))return;
+          const at=cfg.map.gates[g.id].at,btn=document.createElement("button");
+          btn.type="button";btn.className="mesh-lock";btn.dataset.gateId=g.id;btn.textContent="SHUT";
+          btn.setAttribute("aria-label",g.name+", shut. Opened from the "+getNodeById(g.needs).name);
+          btn.style.left=Math.round(m.ox+at[0]*m.scale)+"px";btn.style.top=Math.round(m.oy+(at[1]-14)*m.scale)+"px";
+          meshNodesLayer.appendChild(btn);
+        });
+      }
+      function tapGate(id){
+        const gate=getActiveLayerConfig().gates.find(g=>g.id===id);
+        SFX.invalid();showToast(gate.name.toUpperCase()+" SHUT · TRACE THE CABLE");
+      }
+      function lookAt([x,y],m=getMeshFieldMetrics()){applyMeshPan(m.vw/2-m.ox-x*m.scale,m.vh/2-m.oy-y*m.scale);}
+      /* The way there over captured devices, as one list of points. Null if the map has no way. */
+      function travelPath(cfg,from,to){
+        const stateMap=getLayerStateMap(cfg.id,currentState),seen=new Set([from]),queue=[[from]];
+        while(queue.length){
+          const way=queue.shift(),last=way[way.length-1];
+          if(last===to)return way.slice(1).reduce((all,id,i)=>all.concat(getRoute(cfg,way[i],id).slice(i?1:0)),[]);
+          if(last!==from&&stateMap[last]!=="captured")continue;
+          cfg.edges.forEach(([a,b])=>{
+            const next=a===last?b:b===last?a:null,gate=gateOnEdge(cfg,a,b);
+            if(!next||seen.has(next)||(gate&&!gateIsOpen(cfg,gate,stateMap)))return;
+            if(stateMap[a]!=="captured"&&stateMap[b]!=="captured")return;
+            seen.add(next);queue.push(way.concat(next));
+          });
+        }
+        return null;
+      }
+      /* Runs a packet along the points with the camera on it. A tap skips to the end. */
+      function startTravel(list,label,done){
+        stopTravel();
+        const path=list.map(p=>flat(...p)),len=[0];
+        for(let i=1;i<path.length;i++)len.push(len[i-1]+Math.hypot(path[i][0]-path[i-1][0],path[i][1]-path[i-1][1]));
+        const total=len[len.length-1],ms=Math.max(450,Math.min(1700,total*1.15)),box=uxEl("mesh-upload");
+        if(prefersReducedMotion()||!total){lookAt(path[path.length-1]);done();return;}
+        box.hidden=false;
+        const t0=performance.now();
+        const finish=()=>{const next=travel?.next;gateHeldShut=null;stopTravel();lookAt(path[path.length-1]);done();if(next)next();};
+        const step=()=>{
+          const k=Math.min(1,(performance.now()-t0)/ms),e=k<.5?2*k*k:1-(2-2*k)**2/2,at=e*total;
+          let i=1;while(i<path.length-1&&len[i]<at)i++;
+          const f=(at-len[i-1])/Math.max(1e-6,len[i]-len[i-1]),head=[path[i-1][0]+(path[i][0]-path[i-1][0])*f,path[i-1][1]+(path[i][1]-path[i-1][1])*f];
+          const g=uxEl("wf-travel");
+          if(g)g.innerHTML='<polyline class="wf-trail" points="'+pts([...path.slice(0,i),head])+'"/><rect class="wf-head" x="'+(head[0]-7)+'" y="'+(head[1]-7)+'" width="14" height="14"/>';
+          lookAt(head);
+          const text=label+" "+String(Math.floor(e*100)).padStart(2,"0")+"%";if(box.textContent!==text)box.textContent=text;
+          if(k>=1){finish();return;}
+          travel.raf=requestAnimationFrame(step);
+        };
+        travel={finish,raf:0,next:null};travel.raf=requestAnimationFrame(step);
+      }
+      function stopTravel(){
+        if(!travel)return;
+        cancelAnimationFrame(travel.raf);travel=null;uxEl("mesh-upload").hidden=true;
+        const g=uxEl("wf-travel");if(g)g.textContent="";
+        if(gateHeldShut){gateHeldShut=null;renderMeshnet();}
+      }
+      /* After a win: stand on the device you took. If it opened a gate, follow its cable there. */
+      function wireArrive(cfg,wonId){
+        meshAt[cfg.id]=wonId;
+        const gate=(cfg.gates||[]).find(g=>g.needs===wonId&&recentCaptureFx?.newlyOpenedIds?.includes(g.edge[1]));
+        gateHeldShut=gate?gate.id:null;renderMeshnet();lookAt(cfg.map.nodes[wonId]);
+        if(!gate)return;
+        startTravel(cfg.map.gates[gate.id].cable,"OVERRIDE",()=>{
+          gateHeldShut=null;
+          document.querySelector('.wf-gate[data-gate="'+gate.id+'"]')?.classList.add("is-open");
+          document.querySelector('.mesh-lock[data-gate-id="'+gate.id+'"]')?.remove();
+          SFX.payloadFire();showToast(gate.name.toUpperCase()+" OPEN");updateGlobalNav();siteShow(siteLine("gate"));
+          window.setTimeout(()=>{if(activeScreen==="meshnet"&&!travel)renderMeshnet();},700);
+        });
+      }
+      /* The best open device. On a gated map that is the one nearest the exit, so the optional route waits. */
+      function pickNextNode(cfg){
+        const stateMap=getLayerStateMap(cfg.id,currentState),open=cfg.nodes.filter(n=>stateMap[n.id]==="open");
+        if(!cfg.gates||open.length<2)return open[0]||null;
+        const exit=cfg.nodes.find(n=>n.exit).id,steps={[exit]:0},queue=[exit];
+        while(queue.length){
+          const id=queue.shift();
+          cfg.edges.filter(e=>e[1]===id).forEach(([a,b])=>{const from=gateOnEdge(cfg,a,b)?.needs||a;if(!(from in steps)){steps[from]=steps[id]+1;queue.push(from);}});
+        }
+        return open.reduce((best,n)=>(steps[n.id]??99)<(steps[best.id]??99)?n:best);
+      }
+      /* NEXT NODE on the result screen: show the map, let any gate open, then run to the device. */
+      function goNextNode(node){
+        if(!getLayerConfig(node.layerId).map){openNodeScreen(node.id);return;}
+        showScreen("meshnet");
+        const go=()=>{if(activeScreen==="meshnet"&&!travel)wireEnter(node);};
+        if(travel)travel.next=()=>window.setTimeout(go,750);else go();
+      }
+      function wireEnter(node){
+        const cfg=getLayerConfig(node.layerId),from=meshAt[cfg.id]||cfg.entryNodeId;
+        const way=from===node.id?null:travelPath(cfg,from,node.id);
+        if(way)startTravel(way,"UPLOADING",()=>openNodeScreen(node.id));else openNodeScreen(node.id);
+      }
+
       function renderMeshnet() {
         if (!meshEdgesSvg || !meshNodesLayer) return;
         const layerCfg = getActiveLayerConfig();
@@ -8510,7 +8764,9 @@
         const capFx = recentCaptureFx;
 
         meshEdgesSvg.innerHTML = "";
-        layerCfg.edges.forEach(function (pair, edgeIdx) {
+        meshViewport.dataset.wire = String(Boolean(layerCfg.map));
+        if (layerCfg.map) meshEdgesSvg.innerHTML = buildScene(layerCfg, stateMap, metrics);
+        else layerCfg.edges.forEach(function (pair, edgeIdx) {
           const a = getNodeById(pair[0]);
           const b = getNodeById(pair[1]);
           if (!a || !b) return;
@@ -8574,7 +8830,8 @@
         });
 
         meshNodesLayer.innerHTML = "";
-        const recommended=layerCfg.nodes.find(n=>stateMap[n.id]==="open");
+        if (layerCfg.map) renderGates(layerCfg, stateMap, metrics);
+        const recommended=pickNextNode(layerCfg);
         layerCfg.nodes.forEach(function (node) {
           const pos = getNodeDisplayPos(node, metrics);
           const nodeState = stateMap[node.id] || "locked";
@@ -8596,6 +8853,7 @@
           btn.setAttribute("data-node-id", node.id);
           btn.setAttribute("data-state", nodeState);
           if(recommended===node)btn.classList.add("is-recommended");
+          if(layerCfg.map&&meshAt[layerCfg.id]===node.id)btn.classList.add("is-here");
           btn.setAttribute("aria-label", node.name + " (" + nodeState + (recommended===node?", recommended":"") + ")");
           btn.style.left = pos.x + "px";
           btn.style.top = pos.y + "px";
@@ -8663,7 +8921,7 @@
       function switchLayer(targetLayerId) {
         if(!isLayerUnlocked(targetLayerId,currentState))return false;
         uxRememberMap();activeLayerId = targetLayerId;appEl.dataset.campaignLayer=targetLayerId;
-        meshZoom=uxLayerViews[targetLayerId]?.zoom||1;
+        stopTravel();meshZoom=layerZoom(targetLayerId);
         highlightedRouteNodes = new Set();
         highlightedRouteEdges = new Set();
         recentCaptureFx = null;
@@ -8685,24 +8943,24 @@
 
       function onShowMeshnet() {
         hideCapturedCard();
-        renderMeshnet();
+        const wire = getActiveLayerConfig().map && recentCaptureFx && getNodeById(recentCaptureFx.nodeId)?.layerId === activeLayerId;
+        if (wire) { meshPanInitialized = true; wireArrive(getActiveLayerConfig(), recentCaptureFx.nodeId); uxRememberMap(); }
+        else renderMeshnet();
         if (recentCaptureFx) {
           if (captureFxTimer !== null) window.clearTimeout(captureFxTimer);
           captureFxTimer = window.setTimeout(function () {
             captureFxTimer = null;
             recentCaptureFx = null;
-            renderMeshnet();
+            if (!travel) renderMeshnet();
           }, 420);
         }
         if (!meshPanInitialized) {
           meshPanInitialized = true;
           const layerCfg = getActiveLayerConfig();
           const stateMap = getLayerStateMap(layerCfg.id, currentState);
-          const focusNode = layerCfg.nodes.find(function (n) {
-            return stateMap[n.id] === "open";
-          }) || layerCfg.nodes[0];
+          const focusNode = pickNextNode(layerCfg) || layerCfg.nodes[0];
           centerMeshOnNode(focusNode);
-        } else {
+        } else if (!wire) {
           applyMeshPan(panX, panY);
         }
       }
@@ -8747,10 +9005,12 @@
         let startPanY = 0;
         let startTime = 0;
         let downNodeId = null;
+        let downGateId = null;
 
         meshViewport.addEventListener("pointerdown", function (e) {
           if (e.pointerType === "mouse" && e.button !== 0) return;
           if (meshCapturedCard && meshCapturedCard.classList.contains("is-open")) return;
+          if (travel) { travel.finish(); return; }
           if (activePointerId !== null) return;
 
           activePointerId = e.pointerId;
@@ -8762,6 +9022,7 @@
 
           const nodeBtn = e.target && e.target.closest ? e.target.closest(".mesh-node") : null;
           downNodeId = nodeBtn ? nodeBtn.getAttribute("data-node-id") : null;
+          downGateId = e.target?.closest?.(".mesh-lock")?.dataset.gateId || null;
 
           meshViewport.classList.add("is-dragging");
           try {
@@ -8800,6 +9061,9 @@
           meshViewport.classList.remove("is-dragging");
           activePointerId = null;
 
+          if (e.type === "pointerup" && downGateId && dist < CONFIG.GESTURES.mapTapMaxMovePx) {
+            tapGate(downGateId);
+          }
           if (
             e.type === "pointerup" &&
             downNodeId &&
@@ -11745,8 +12009,8 @@
         uxEl("ux-result-retry").hidden=res.outcome==="WIN"&&!res.replay;
         uxEl("ux-result-vault").hidden=res.snippets<=0;
         // After a win, offer the next open node in this layer. A new layer has its own button.
-        const nextCfg=getLayerConfig(res.layerId),nextMap=getLayerStateMap(nextCfg.id,currentState);
-        const nextNode=res.outcome==="WIN"&&!res.newLayerId?nextCfg.nodes.filter(n=>nextMap[n.id]==="open").sort((a,b)=>a.index-b.index)[0]:null;
+        const nextCfg=getLayerConfig(res.layerId);
+        const nextNode=res.outcome==="WIN"&&!res.newLayerId?pickNextNode(nextCfg):null;
         uxEl("ux-result-next").hidden=!nextNode;
         uxEl("ux-result-next").textContent=nextNode?"NEXT NODE: "+nextNode.name.toUpperCase():"";
         uxEl("ux-result-next").dataset.nodeId=nextNode?nextNode.id:"";
@@ -14722,7 +14986,7 @@
       function uxResumeCheckpoint() {
         const cp=uxReadCheckpoint();
         if(!cp){showToast("NO SAVED LINK");uxUpdateHero();return false;}
-        breachSessionId+=1;activeLayerId=cp.breach.layerId;selectedNodeId=cp.breach.nodeId;window.selectedNodeId=selectedNodeId;
+        breachSessionId+=1;activeLayerId=cp.breach.layerId;meshZoom=layerZoom(activeLayerId);meshPanInitialized=false;selectedNodeId=cp.breach.nodeId;window.selectedNodeId=selectedNodeId;
         breachState=cp.breach;board=cp.grid.map(row=>row.map(makeTile));totalHookScores=cp.scores;
         totalShardsEarned=cp.shards;lastMatchSummary=cp.match;
         boardInitialized=true;boardBusy=false;selectedCell=null;cascadeCount=0;lastSwapDest=null;lastPowerupSummary=null;
@@ -14935,13 +15199,15 @@
       function uxNodeLockedReason(node) {
         const cfg=getLayerConfig(node.layerId);
         const parents=cfg.edges.filter(p=>p[1]===node.id).map(p=>getNodeById(p[0])).filter(Boolean).map(n=>n.name.toUpperCase());
+        const gate=(cfg.gates||[]).find(g=>g.edge[1]===node.id&&getLayerStateMap(cfg.id,currentState)[g.needs]!=="captured");
+        if(gate)return "THE "+gate.name.toUpperCase()+" IS SHUT. TAKE THE "+getNodeById(gate.needs).name.toUpperCase()+" TO OPEN IT.";
         if(node.id===cfg.entryNodeId&&cfg.unlockRequiresNode)return "CAPTURE THE PREVIOUS LAYER'S EXIT GATE.";
         return parents.length?"CAPTURE "+parents.join(" OR ")+" TO UNLOCK THIS LINK.":"ROUTE NOT YET AVAILABLE.";
       }
       function uxNodeSelect(node) {
         if(!node)return;
         const status=getLayerStateMap(node.layerId,currentState)[node.id]||"locked";
-        if(status==="open")openNodeScreen(node.id);
+        if(status==="open"){if(getLayerConfig(node.layerId).map)wireEnter(node);else openNodeScreen(node.id);}
         else if(status==="captured"){triggerRouteHighlight(node.id);showCapturedCard(node);}
         else showCapturedCard(node);
       }
@@ -15002,14 +15268,14 @@
         uxEl("ux-map-fit").addEventListener("click",()=>uxSetZoom(1));
         uxEl("ux-map-plus").addEventListener("click",()=>uxSetZoom(meshZoom+.3));
         uxEl("ux-map-minus").addEventListener("click",()=>uxSetZoom(meshZoom-.3));
-        uxEl("ux-map-focus").addEventListener("click",()=>{const cfg=getActiveLayerConfig();const next=cfg.nodes.find(n=>getLayerStateMap(cfg.id,currentState)[n.id]==="open")||cfg.nodes.find(n=>n.exit);if(next){uxSetZoom(1.7);centerMeshOnNode(next);showToast("TARGET · "+next.name.toUpperCase());}});
+        uxEl("ux-map-focus").addEventListener("click",()=>{const cfg=getActiveLayerConfig();const next=pickNextNode(cfg)||cfg.nodes.find(n=>n.exit);if(next){uxSetZoom(cfg.map?.zoom||1.7);centerMeshOnNode(next);showToast("TARGET · "+next.name.toUpperCase());}});
         uxEl("ux-map-replay").addEventListener("click",()=>{if(uxCapturedNode&&getLayerStateMap(uxCapturedNode.layerId,currentState)[uxCapturedNode.id]==="captured"){hideCapturedCard();openNodeScreen(uxCapturedNode.id);}});
         uxEl("ux-breach-help").addEventListener("click",()=>{uxGuideOpen=!uxGuideOpen;uxEl("ux-breach-guide").hidden=!uxGuideOpen;uxEl("ux-breach-help").setAttribute("aria-expanded",String(uxGuideOpen));});
         uxEl("ux-breach-hint").addEventListener("click",uxShowHint);
         uxEl("node-bribe-btn").addEventListener("click",toggleBribe);
         ["ping","kill","flush"].forEach(id=>uxEl("cmd-"+id).addEventListener("click",()=>runCommand(id)));
         uxEl("mutation-activate").addEventListener("click",useMutation);
-        uxEl("ux-result-next").addEventListener("click",e=>{const id=e.currentTarget.dataset.nodeId;if(id)openNodeScreen(id);});
+        uxEl("ux-result-next").addEventListener("click",e=>{const id=e.currentTarget.dataset.nodeId;if(id)goNextNode(getNodeById(id));});
         uxEl("ux-result-retry").addEventListener("click",()=>{if(!lastBreachResult)return;openNodeScreen(lastBreachResult.nodeId);});
         uxEl("vault-records-shortcut").addEventListener("click",()=>{const wasRecords=activeVaultTab==="Records";activeVaultTab=wasRecords?"UI":"Records";recordLayerFilter=highestUnlockedLayer(currentState);uxVaultQuery="";uxEl("ux-vault-search").value="";uxVaultUnlockedOnly=false;uxEl("ux-vault-filter").setAttribute("aria-pressed","false");renderVaultPanel();});
         uxEl("record-result-open").addEventListener("click",()=>{activeVaultTab="Records";recordLayerFilter=lastBreachResult?.layerId||"ALL";uxVaultQuery="";uxEl("ux-vault-search").value="";uxVaultUnlockedOnly=false;uxEl("ux-vault-filter").textContent="ALL";uxEl("ux-vault-filter").setAttribute("aria-pressed","false");showPanel("vault");});
@@ -15021,7 +15287,7 @@
         uxEl("ux-vault-filter").addEventListener("click",()=>{uxVaultUnlockedOnly=!uxVaultUnlockedOnly;uxEl("ux-vault-filter").textContent=uxVaultUnlockedOnly?"UNLOCKED":"ALL";uxEl("ux-vault-filter").setAttribute("aria-pressed",String(uxVaultUnlockedOnly));renderVaultPanel();});
         const closed=uxEl("session-closed");const reopen=document.createElement("button");reopen.type="button";reopen.className="ux-session-open";reopen.textContent="RECONNECT";reopen.addEventListener("click",()=>{closed.classList.remove("is-open");showScreen("hero");});closed.appendChild(reopen);
         // Keyboard accessibility: native button activation for map targets.
-        meshViewport.addEventListener("click",e=>{const el=e.target.closest?.(".mesh-node");if(el&&e.detail===0)uxNodeSelect(getNodeById(el.dataset.nodeId));});
+        meshViewport.addEventListener("click",e=>{const el=e.target.closest?.(".mesh-node");if(el&&e.detail===0)uxNodeSelect(getNodeById(el.dataset.nodeId));const lock=e.target.closest?.(".mesh-lock");if(lock&&e.detail===0)tapGate(lock.dataset.gateId);});
         let gesture=null;
         breachBoardEl.addEventListener("pointerdown",e=>{const t=e.target.closest?.(".breach-tile");if(t&&activeScreen==="breach"&&!boardBusy){gesture={id:e.pointerId,r:+t.dataset.r,c:+t.dataset.c,x:e.clientX,y:e.clientY};uxClearHint();}});
         breachBoardEl.addEventListener("pointerup",e=>{if(!gesture||gesture.id!==e.pointerId)return;const g=gesture;gesture=null;const dx=e.clientX-g.x,dy=e.clientY-g.y;if(Math.hypot(dx,dy)<22){uxResetHint();return;}const dr=Math.abs(dy)>Math.abs(dx)?Math.sign(dy):0,dc=dr?0:Math.sign(dx);const r=g.r+dr,c=g.c+dc;if(r>=0&&r<BOARD_SIZE&&c>=0&&c<BOARD_SIZE){uxSwipeSuppressUntil=performance.now()+450;attemptSwap({r:g.r,c:g.c},{r,c});}});
@@ -15034,7 +15300,7 @@
          BOOT
          ============================================================ */
       load();
-      activeLayerId=highestUnlockedLayer(currentState);
+      activeLayerId=highestUnlockedLayer(currentState);meshZoom=layerZoom(activeLayerId);
       resolveNgxOwnership().then(function (answer) { applyNgxOwnershipAnswer(answer); applyNgxLayer(); });
       ngxLastActive = ngxActive();
       applyAccentPalette(currentState.virus.colour);
