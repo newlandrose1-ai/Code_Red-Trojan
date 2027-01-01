@@ -51,30 +51,63 @@ const flat = document.createElement("canvas"), g = flat.getContext("2d", { alpha
 const tube = new Tube(glass, flat);
 flat.id = "plain";
 // No graphics, or the phone just took them away: show the flat picture until they come back.
-tube.changed = () => { if (tube.ok) flat.remove(); else glass.after(flat); };
+tube.changed = () => { $("tube").classList.toggle("flat", !tube.live); if (tube.live) flat.remove(); else glass.after(flat); };
 tube.changed();
 const face = () => $("tube");
 const CODE = "ui-monospace, Menlo, Consolas, monospace", BIG = '"Trojan Raster", ' + CODE;
 const GREEN = "#3dff9a", BONE = "#c2dccf", DIM = "#7b9488", FAINT = "#4b5d54", AMBER = "#ffb257", GILT = "#ffd24a", WIRE = "#ff2b3d", GILT2 = "#a87a1e", GILT3 = "#5c4210";
+// How hard to push the phone. Each step is lighter than the last. 2 and 3 swap the glass for a still one drawn by the page.
+const SPEEDS = [{ dpr: 2 }, { dpr: 1.5, lite: true }, { dpr: 1.5, off: true }, { dpr: 1, off: true }];
+const SPEED = "codered_terminal_speed_v1", WEEK = 6048e5;
+const pace = { watch: true, q: 0, done: false, gaps: [], first: 0 };
+try { const d = JSON.parse(localStorage.getItem(SPEED)); if (d && SPEEDS[d.q] && Date.now() - d.at < WEEK) { pace.q = d.q; pace.done = d.done === true; } } catch { /* start at full */ }
 let vw = 390, vh = 844, dpr = 1, now = 0, sprites = [];
 const fx = { time: 0, split: 0.0012, wobble: 0, glow: 0, power: calm() ? 1 : 0, lines: 1, calm: 0, bend: CURVE };
 // calm: 0 is the full glass the menus use, 1 is the light glass over the board, so the tiles stay crisp.
 const art = GLYPHS.map(svg => { const i = new Image(); i.src = "data:image/svg+xml;utf8," + encodeURIComponent(svg.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" ')); return i; });
 
+// Canvas sizes for the current speed.
+function sharpen() {
+  dpr = Math.min(SPEEDS[pace.q].dpr, devicePixelRatio || 1);
+  for (const c of [flat, glass]) { c.width = vw * dpr; c.height = vh * dpr; }
+}
+function setSpeed(q) {
+  pace.q = q; tube.set(Boolean(SPEEDS[q].off), Boolean(SPEEDS[q].lite)); sharpen(); cut(); rain.stale = true;
+}
+// Watches real frame times while things are moving. Too slow: take a step down. If the bottom step is no faster,
+// the phone is holding itself back (battery saver does that), so go back to the best picture and leave it alone.
+function watchPace(gap) {
+  if (pace.done || gap > 250) return; pace.gaps.push(gap); if (pace.gaps.length < 50) return;
+  const mid = pace.gaps.sort((a, b) => a - b)[25]; pace.gaps = []; pace.first ||= mid;
+  if (mid <= 24) { if (pace.q) settle(pace.q, false); return; }
+  if (pace.q < SPEEDS.length - 1) { setSpeed(pace.q + 1); return; }
+  settle(mid > pace.first * 0.85 ? 0 : pace.q, true);
+}
+function settle(q, done) {
+  if (q !== pace.q) setSpeed(q); pace.done = done;
+  try { localStorage.setItem(SPEED, JSON.stringify({ q, done, at: Date.now() })); } catch { /* storage is off */ }
+}
 const bd = { x: 0, y: 0, s: 50, z: 1 }; // board position and tile size
 function fit() {
   if (document.activeElement === $("code")) return; // the phone keyboard is up: leave the screen alone
   const box = $("tube").getBoundingClientRect();
-  vw = Math.round(box.width); vh = Math.round(box.height); dpr = Math.min(2, devicePixelRatio || 1);
-  for (const c of [flat, glass]) { c.width = vw * dpr; c.height = vh * dpr; }
+  vw = Math.round(box.width); vh = Math.round(box.height); sharpen();
   bd.s = Math.floor(Math.min((vw - 26) / W, (vh - 214) / H));
   bd.z = Math.max(1, Math.min(1.35, (vh - bd.s * H - 8) / 214)); // the readout grows if the phone is tall
   const top = 136 * bd.z, foot = 78 * bd.z;
   bd.x = Math.round((vw - bd.s * W) / 2); bd.y = Math.round(top + Math.max(0, (vh - top - foot - bd.s * H) / 2));
   cut(); if (ui.blocks) placeBlocks(); if (scene === "map") map(ui.scroll); rain.stale = true;
 }
+// A resting tile is drawn from a copy already at the right size, which is both sharper and much cheaper.
+const sized = new Map();
+function tileAt(c, w) {
+  const px = Math.round(w * dpr), key = c * 1000 + px; let k = sized.get(key);
+  if (!k) { k = document.createElement("canvas"); k.width = k.height = px; const q = k.getContext("2d"); q.imageSmoothingQuality = "high"; q.drawImage(sprites[c], 0, 0, px, px); sized.set(key, k); }
+  return k;
+}
 // Tiles are drawn once per size: the original art, flat, with nothing laid over it.
 function cut() {
+  sized.clear();
   const px = Math.max(8, Math.round(bd.s * dpr));
   const order = [0, 1, 2, 3, 4, "root", 5]; // the gold art belongs to gold tiles, so ROOT is a terminal # instead
   sprites = order.map((pic, c) => {
@@ -293,26 +326,33 @@ function drawMap(dt) {
 }
 // Gold levels dress the whole monitor: the case, the glass edge, and code running behind the board.
 const dress = gold => $("case").classList.toggle("gold", gold);
-const rain = { lines: [], at: 0, heat: 0, stale: true, pic: document.createElement("canvas") };
-function drawRain(dt) {
-  const gap = 15, rows = Math.ceil(vh / gap) + 2; rain.heat *= Math.exp(-dt / 420);
-  while (rain.lines.length < rows) { rain.lines.push([codeLine(), Math.random() < 0.16, Math.random()]); rain.stale = true; }
-  if (!calm()) rain.at += dt / (rain.heat > 0.15 ? 45 : 150);
-  while (rain.at >= 1) { rain.at--; rain.lines.shift(); rain.lines.push([codeLine(), Math.random() < 0.16, Math.random()]); rain.stale = true; }
-  if (rain.stale) { // drawn once per new line, not once per frame
-    rain.stale = false; rain.pic.width = vw * dpr; rain.pic.height = rows * gap * dpr; const q = rain.pic.getContext("2d"); q.scale(dpr, dpr); q.font = "12px " + CODE;
-    rain.lines.forEach(([s, lit, lean], i) => { q.fillStyle = lit ? GILT : GILT2; q.globalAlpha = lit ? 1 : 0.72; const x = 8 + lean * vw * 0.3; q.fillText(s, x, (i + 1) * gap); if (lean < 0.55) q.fillText(rain.lines[(i * 7 + 3) % rain.lines.length][0], x + s.length * 7.3 + 24, (i + 1) * gap); });
+// The code scrolls a whole line at a time, like a real terminal. Each new line is added to a picture once, then reused.
+const GAP = 15, rain = { at: 0, heat: 0, stale: true, lines: [], text: document.createElement("canvas"), pic: document.createElement("canvas") };
+const rainLine = () => ({ a: codeLine(), b: codeLine(), lit: Math.random() < 0.16, x: 8 + Math.random() * vw * 0.3 });
+function rainText(q, l, y) {
+  q.font = "12px " + CODE; q.fillStyle = l.lit ? GILT : GILT2; q.globalAlpha = l.lit ? 0.75 : 0.55; q.fillText(l.a, l.x, y); const x = l.x + l.a.length * 7.3 + 24; if (x < vw) q.fillText(l.b, x, y); q.globalAlpha = 1;
+}
+function paintRain(added) {
+  const { text: t, pic } = rain, rows = Math.ceil(vh / GAP) + 1, step = Math.round(GAP * dpr), q = t.getContext("2d");
+  while (rain.lines.length < rows) rain.lines.push(rainLine());
+  if (rain.stale) { rain.stale = false; t.width = vw * dpr; t.height = rows * step; q.scale(dpr, step / GAP); rain.lines.length = rows; rain.lines.forEach((l, i) => rainText(q, l, (i + 1) * GAP - 3)); }
+  else for (; added > 0; added--) {
+    rain.lines.shift(); rain.lines.push(rainLine()); q.save(); q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = "copy"; q.drawImage(t, 0, -step); q.restore(); rainText(q, rain.lines.at(-1), rows * GAP - 3);
   }
-  g.globalAlpha = Math.min(1, 0.72 + rain.heat * 0.28); g.drawImage(rain.pic, 0, -rain.at * gap, vw, rows * gap);
-  g.globalAlpha = 1;
-  // Keep the readouts easy to read.
-  const shade = (y, h, up) => { const f = g.createLinearGradient(0, y, 0, y + h); f.addColorStop(up ? 1 : 0, "rgba(6,4,0,.93)"); f.addColorStop(up ? 0.2 : 0.8, "rgba(6,4,0,.86)"); f.addColorStop(up ? 0 : 1, "rgba(6,4,0,0)"); g.fillStyle = f; g.fillRect(0, y, vw, h); };
-  shade(0, 128 * bd.z, false); shade(bd.y + bd.s * H, vh - bd.y - bd.s * H, true);
-  g.strokeStyle = GILT; g.lineWidth = 3 + rain.heat * 5; g.strokeRect(5, 4, vw - 10, vh - 8);
+  // Everything behind the tiles that only changes with the text: shading, the dark squares and the gold edge.
+  pic.width = vw * dpr; pic.height = vh * dpr; const p = pic.getContext("2d", { alpha: false }); p.fillStyle = "#010403"; p.fillRect(0, 0, pic.width, pic.height); p.drawImage(t, 0, 0); p.scale(dpr, dpr);
+  const shade = (y, h, up) => { const f = p.createLinearGradient(0, y, 0, y + h); f.addColorStop(up ? 1 : 0, "rgba(6,4,0,.93)"); f.addColorStop(up ? 0.2 : 0.8, "rgba(6,4,0,.86)"); f.addColorStop(up ? 0 : 1, "rgba(6,4,0,0)"); p.fillStyle = f; p.fillRect(0, y, vw, h); };
+  shade(0, 128 * bd.z, false); shade(bd.y + bd.s * H, vh - bd.y - bd.s * H, true); p.strokeStyle = GILT; p.lineWidth = 3; p.strokeRect(5, 4, vw - 10, vh - 8);
+}
+function drawRain(dt) {
+  rain.heat *= Math.exp(-dt / 420); if (!calm()) rain.at += dt / (rain.heat > 0.15 ? 60 : 150);
+  const added = Math.floor(rain.at); rain.at -= added; if (rain.stale || added) paintRain(added);
+  g.drawImage(rain.pic, 0, 0, vw, vh);
+  if (rain.heat > 0.03) { g.globalCompositeOperation = "lighter"; g.globalAlpha = rain.heat * 0.5; g.drawImage(rain.text, 0, 0, vw, rain.text.height / dpr); g.globalAlpha = 1; g.globalCompositeOperation = "source-over"; g.strokeStyle = GILT; g.lineWidth = 3 + rain.heat * 5; g.strokeRect(5, 4, vw - 10, vh - 8); }
 }
 
 // ---------- Playing ----------
-let game = null, view = new Map(), enc = [], hud = null, pick = -1, cursor = -1, queued = null, idle = 0, hint = null, losses = { n: -1, count: 0 }, cheated = false, log = [];
+let ahead = [], game = null, view = new Map(), enc = [], hud = null, pick = -1, cursor = -1, queued = null, idle = 0, hint = null, losses = { n: -1, count: 0 }, cheated = false, log = [];
 const parts = [], pops = [], beams = [];
 const X = i => i % W, Y = i => (i / W) | 0;
 const put = s => { log.push(s); if (log.length > 3) log.shift(); };
@@ -327,6 +367,8 @@ function level(n, from = null) {
   log = []; put("> connect " + hexLevel(n) + (L.gold ? " // GOLD" : L.hard ? " // HARD" : "") + " .. OK"); put(back ? "> picked up where you left off." : n === 0 ? "> swipe a tile. line up three." : n === 3 ? "> match on the lit cells to decrypt them." : n === 6 ? "> chained tiles will not move. match them." : L.gold ? "> gold is wild. swipe it into a pair." : "> par " + L.par + ". you get " + L.moves + ".");
   button("Quit to menu", vw - 76, 4, 72, 56, () => { SFX.pick(); home(); });
   game.cells.forEach((t, i) => { if (t) { const v = fresh(t, i, Y(i) - H - 1 - X(i) * 0.35 - Math.random() * 0.5); v.ty = Y(i); } });
+  // Work out what comes next while the player is thinking, so winning never stutters.
+  ahead = L.gold ? [save.top, n + 1] : [n + 1, GOLD_BASE + save.gold]; ahead = ahead.filter(q => q <= LAST_LEVEL || (q >= GOLD_BASE && q <= GOLD_BASE + LAST_GOLD && goldOn()));
   say("Level " + n + ". " + goalText(L) + " in " + game.moves + " moves");
   SFX.degauss(); if (!calm()) { fx.wobble = 1; fx.split = 0.008; }
   busy = true; const mine = run; settled().then(() => { if (mine !== run) return; if (back && game.won) win(mine); else if (back && game.moves <= 0) lose(mine); else { busy = false; idle = now; } });
@@ -399,7 +441,7 @@ async function act(steps, mine) {
   }
 }
 function burst(i, colour, n) {
-  if (calm()) n = Math.ceil(n / 3);
+  if (calm()) n = Math.ceil(n / 3); else if (pace.q > 1) n = Math.ceil(n / 2);
   for (let k = 0; k < n && parts.length < 300; k++) {
     const a = Math.random() * 6.28, v = 2 + Math.random() * 7;
     parts.push({ x: X(i) + 0.5, y: Y(i) + 0.5, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 3, born: now, life: 320 + Math.random() * 380, colour, s: k % 3 ? "" : Math.random() < 0.5 ? "0" : "1", size: 2 + Math.random() * 4 });
@@ -490,7 +532,9 @@ function drawBoard(dt) {
     if (hint && hint.includes(i)) { const k = Math.sin(now / 110) * 0.07; x += (hint[0] === i ? X(hint[1]) - X(i) : X(hint[0]) - X(i)) * s * k; y += (hint[0] === i ? Y(hint[1]) - Y(i) : Y(hint[0]) - Y(i)) * s * k; }
     const gilt = v.gildAt && now >= v.gildAt ? Math.min(1, (now - v.gildAt) / 140) : 0;
     if (gilt) { const q = 1 + 0.16 * Math.sin(gilt * Math.PI) + 0.025 * Math.sin(now / 45) * (calm() ? 0 : 1); w *= q; h *= q; }
-    x -= w / 2; y -= h / 2; const tuck = v.lock ? 0.13 : 0; g.drawImage(sprites[gilt >= 0.5 ? GOLD : v.c], x + w * tuck, y + h * tuck, w * (1 - 2 * tuck), h * (1 - 2 * tuck));
+    x -= w / 2; y -= h / 2; const tuck = v.lock ? 0.13 : 0, pic = gilt >= 0.5 ? GOLD : v.c, tx = x + w * tuck, ty = y + h * tuck, tw = w * (1 - 2 * tuck);
+    if (!gilt && v.squash < 0.01 && v.pop < 0.01 && !picked) { const k = tileAt(pic, s * inset * (1 - 2 * tuck)); g.drawImage(k, Math.round(tx * dpr) / dpr, Math.round(ty * dpr) / dpr, k.width / dpr, k.height / dpr); }
+    else g.drawImage(sprites[pic], tx, ty, tw, h * (1 - 2 * tuck));
     if (gilt) { g.globalAlpha = gilt < 1 ? 0.9 * Math.sin(gilt * Math.PI) : 0.12 + 0.1 * Math.sin(now / 60 + i); g.fillStyle = "#fff6d0"; g.fillRect(x, y, w, h); g.globalAlpha = 1; }
     if (v.c === GOLD && !calm()) for (const [dx, dy, late] of [[0.8, 0.2, 200], [0.2, 0.78, 1300]]) if ((now + late + i * 90) % 2400 < 260) { g.fillStyle = "#fffbe6"; g.fillRect(x + w * dx - 1, y + h * dy - 5, 3, 11); g.fillRect(x + w * dx - 5, y + h * dy - 1, 11, 3); }
     if (v.sp) special(v.sp, x, y, w, h);
@@ -536,7 +580,7 @@ function special(sp, x, y, w, h) {
 
 // ---------- Touch, mouse, keys ----------
 const cellAt = e => {
-  const r = face().getBoundingClientRect(), [u, v] = tube.ok ? curve((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height, fx.bend) : [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height];
+  const r = face().getBoundingClientRect(), [u, v] = tube.live ? curve((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height, fx.bend) : [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height];
   const x = Math.floor((u * vw - bd.x) / bd.s), y = Math.floor((v * vh - bd.y) / bd.s), i = y * W + x; return x >= 0 && x < W && y >= 0 && y < H && game?.mask[i] ? i : -1;
 };
 let down = null, drag = null;
@@ -569,21 +613,27 @@ addEventListener("keydown", e => {
 });
 
 // ---------- The loop ----------
-let before = 0;
+let before = 0, wasStill = false;
 function frame(t) {
-  requestAnimationFrame(frame); let dt = Math.min(40, t - before || 16); before = t; fx.time = (t / 1000) % 1000;
+  requestAnimationFrame(frame);
+  // Fast screens: 60 a second is plenty. Nothing moving: 30 is, and the phone stays cooler.
+  const gap = t - before, still = scene === "menu" ? ui.chosen < 0 && now - ui.born > 1600 : scene === "map" && !ui.hold && !ui.fling && ui.goal === null;
+  if (before && gap < (still ? 27 : 9.5)) return;
+  if (pace.watch && !still && !wasStill && before) watchPace(gap); wasStill = still;
+  let dt = Math.min(40, gap || 16); before = t; fx.time = (t / 1000) % 1000;
   if (freeze > 0) { freeze -= dt; dt = 0; }
   now += dt; for (let k = 0; k < jobs.length; k++) if (now >= jobs[k].at) { jobs.splice(k--, 1)[0].done(); }
   kick *= Math.exp(-dt / 75); if (kick < 0.2) kick = 0; const light = scene === "play" ? 1 : 0; fx.calm += (light - fx.calm) * Math.min(1, dt / 120); fx.bend = CURVE * (1 - fx.calm * 0.5);
   fx.split += (0.0012 * (1 - fx.calm * 0.85) - fx.split) * Math.min(1, dt / 130); fx.glow *= Math.exp(-dt / 190); fx.wobble *= Math.exp(-dt / 130); fx.power = Math.min(1, fx.power + dt / 260);
   g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = "#010403"; g.fillRect(0, 0, vw, vh); g.textBaseline = "alphabetic";
-  if (scene === "play") { if (!busy && !hint && now - idle > (hud.n === 0 ? 2200 : 6500)) hint = game.best(); if (game.level.gold) drawRain(dt); drawHud(); drawBoard(dt); } else if (scene === "map") drawMap(dt); else if (ui.blocks) drawMenu();
+  if (scene === "play") { if (!busy && !down && ahead.length && now - idle > 700) { const n = ahead.shift(); makeLevel(n); before = performance.now(); pace.gaps.length = 0; }
+    if (!busy && !hint && now - idle > (hud.n === 0 ? 2200 : 6500)) hint = game.best(); if (game.level.gold) drawRain(dt); drawHud(); drawBoard(dt); } else if (scene === "map") drawMap(dt); else if (ui.blocks) drawMenu();
   tube.show(fx, vh);
 }
 addEventListener("resize", fit);
 document.fonts.load('20px "Trojan Raster"').catch(() => {}).then(() => {
-  fit(); home(); requestAnimationFrame(frame);
+  tube.set(Boolean(SPEEDS[pace.q].off), Boolean(SPEEDS[pace.q].lite));  fit(); home(); requestAnimationFrame(frame);
   watchNgx(() => { if (scene === "map") map(ui.scroll); else if (scene === "menu" && ui.about && ui.chosen < 0) aboutNgx(); else if (scene === "menu" && ui.sys && ui.chosen < 0) system(); else if (scene === "menu" && ui.home && ui.chosen < 0 && ui.was !== firstRung() + "/" + canResume()) home(); });
 });
 // For tests and tinkering from the browser console.
-window.TROJAN = { save, home, level, map, ui, fx, GOLD_BASE, goldOpen, swap, get scene() { return scene; }, get game() { return game; }, get busy() { return busy; }, get hud() { return hud; }, get view() { return view; }, get board() { return bd; }, get blocks() { return ui.blocks; }, makeLevel };
+window.TROJAN = { save, home, level, map, ui, fx, pace, tube, setSpeed, watchPace, GOLD_BASE, goldOpen, swap, get scene() { return scene; }, get game() { return game; }, get busy() { return busy; }, get hud() { return hud; }, get view() { return view; }, get board() { return bd; }, get blocks() { return ui.blocks; }, makeLevel };

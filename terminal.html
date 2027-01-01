@@ -20,6 +20,8 @@
     #taps button { position: absolute; background: transparent; border: 0; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
     #taps button:focus-visible { outline: 2px dashed #ffb257; outline-offset: -3px; }
     #tube canvas#plain { position: absolute; inset: 0; }
+    /* No live glass: a still one, painted by the page for next to nothing. */
+    #tube.flat::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 46%, transparent 58%, rgba(0, 0, 0, .5)), repeating-linear-gradient(rgba(0, 0, 0, .16) 0 1px, transparent 1px 3px); }
     #code { position: absolute; left: 18px; right: 18px; top: 92px; height: 122px; width: calc(100% - 36px); resize: none; padding: 10px; border: 1px solid #23945c; border-radius: 0; background: #020a06; color: #3dff9a; font: 16px/1.3 ui-monospace, Menlo, Consolas, monospace; word-break: break-all; -webkit-user-select: text; user-select: text; touch-action: auto; }
     #code:focus { outline: 2px dashed #ffb257; outline-offset: 2px; }
     #code[hidden] { display: none; }
