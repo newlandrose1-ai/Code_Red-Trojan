@@ -95,3 +95,11 @@ A real phone: speed, touch feel, heat, vibration. The sounds by ear. How hard it
 - Does old progress count for anything in the new version?
 - Should the original stay playable somewhere after a swap?
 - The seven older branches and the parked `mainframe-phase-9` are not part of this. Keep or drop?
+
+## Fun audit tune-ups (2 January 2027, inside the freeze)
+- Chain 6 reads CORE DUMP; SEGFAULT now only means a loss.
+- First time each special is built in a session, one log line says what it does (`teach` in main.js). Nothing saved.
+- Chains of 4+ without a blast freeze 36-52 ms (the projector skips). Off with SHAKE off.
+- Win screen adds "// rating up" when a replay beats the old rating.
+- "> warning: last move" at one move left.
+- Not changed: level data (lock test), haptics still follow SOUND (open for Hamish), tile effects.
