@@ -5,7 +5,11 @@ Mobile-first portrait match-3 with a CRT terminal look. **The whole game is in `
 ## Before any deploy
 NGX ownership comes from Portrait (`https://thefineline.io/api/entitlement`). There is no developer unlock, so do not add one back; `tests/ngx_entitlement.py` checks this with a fake server.
 
-As of 1 January 2027 this repo and the live build have diverged in both directions. This repo has the UX overhaul; live has a different interface pass (PATCH O). The exact live page is saved on the `live-build-2027-01-01` branch. OPEN, Hamish to decide: which interface carries on. Pushing to main does not deploy; live is the Cloudflare Worker `codered-game-3`.
+**Decided by Hamish, 1 January 2027:** this repo's version, with campaign layers 03 and 04, is the one that carries on. Live still runs the older interface (saved on the `live-build-2027-01-01` branch). Its help line and next-node button have been brought over.
+
+Live is the Cloudflare Worker `codered-game-3`. Until this repo is connected to it in Cloudflare, pushing to `main` does not deploy. Once it is connected, every push to `main` goes live, so ask Hamish before merging.
+
+Saves from the live build load here intact (`tests/live_save_and_flow.py`). Going back is not safe: the older live build ignores layers 03 and 04, so a rollback can lose progress made there.
 
 ## Commands
 ```
@@ -14,6 +18,8 @@ npm run lint         # typecheck
 npm run build        # into dist/
 python3 tests/ux_smoke.py          # browser test of dist/, needs Python Playwright
 python3 tests/ngx_entitlement.py   # NGX access test, same needs
+python3 tests/live_save_and_flow.py  # real live save, help line, next node
+# other tests/*.py cover the layers, mutations and records
 ```
 In a Claude cloud session, `pip install playwright` in a venv, then run the tests with `CHROMIUM_EXECUTABLE=/opt/pw-browsers/chromium`.
 

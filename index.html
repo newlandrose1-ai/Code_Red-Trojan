@@ -5364,6 +5364,10 @@
     .ux-eyebrow,.ux-boot-sub,#ux-save-status {font-size:10px;letter-spacing:.1em;color:var(--accent-text)}
     #ux-hero-progress {font-size:12px;letter-spacing:.03em}
     #global-breadcrumb {font-size:11px;letter-spacing:.035em;color:var(--accent-text)}
+    /* Centre the card when it fits; start below the header when it does not. */
+    #screen-node > .node-card,#screen-result > .result-card {align-self:start;margin-block:auto}
+    /* One-line help in the empty space beside Back, so nothing below it moves. */
+    #screen-tip {position:absolute;top:0;left:104px;width:calc(min(100vw,560px) - 120px);min-height:44px;margin:0;display:flex;align-items:center;justify-content:flex-end;text-align:right;font-size:12px;line-height:1.35;letter-spacing:.01em;text-transform:none;color:var(--text);pointer-events:none}
     .mesh-node-label {font-size:11px;letter-spacing:.03em}
     #meshnet-viewport[data-fit="true"] .mesh-node-label {font-size:10px;font-weight:500;}
     .ux-map-legend {font-size:9px}
@@ -5440,6 +5444,7 @@
         <span class="back-label">BACK</span>
       </button>
       <div id="global-breadcrumb" aria-live="polite"></div>
+      <p id="screen-tip"></p>
     </nav>
 
     <!-- Five Screens -->
@@ -5769,6 +5774,7 @@
           <p class="ux-card-note" id="ux-result-route"></p>
           <div class="mastery-box" id="record-result" hidden><b id="record-result-title"></b><span id="record-result-detail"></span></div>
           <div class="ux-result-actions">
+            <button type="button" class="ux-primary" id="ux-result-next" hidden>NEXT NODE</button>
             <button type="button" class="ux-primary" id="result-return-btn">CONTINUE TO MESHNET</button>
             <button type="button" id="ux-result-retry">RETRY NODE</button>
             <button type="button" id="ux-result-vault" hidden>VIEW UNLOCKED SNIPPET</button>
@@ -7532,6 +7538,15 @@
         });
       }
 
+      const SCREEN_TIPS = {
+        meshnet: "Pick an open node to breach. Drag to pan the map.",
+        node: "Check the firewall and reward, then breach.",
+        breach: "Match 3 or more. If TRACE fills, you are caught.",
+        result: "Choose your next move below.",
+        skills: "Tap a node to inspect it, then spend SP.",
+        vault: "Pick a tab. Unlocked snippets can be copied."
+      };
+
       function updateGlobalNav() {
         if (!globalNavEl) return;
         const show = Boolean(
@@ -7543,6 +7558,7 @@
           const crumb = getActiveBreadcrumb();
           const key = (activePanel || activeScreen) + ":" + crumb;
           typeHeaderTitle(key, crumb);
+          document.getElementById("screen-tip").textContent = SCREEN_TIPS[activePanel || activeScreen] || "";
         } else {
           globalNavEl.classList.remove("is-visible");
           if (globalBreadcrumbEl) {
@@ -11288,6 +11304,13 @@
         screenEls.result.querySelector(".result-card").dataset.outcome=res.outcome;
         uxEl("ux-result-retry").hidden=res.outcome==="WIN"&&!res.replay;
         uxEl("ux-result-vault").hidden=res.snippets<=0;
+        // After a win, offer the next open node in this layer. A new layer has its own button.
+        const nextCfg=getLayerConfig(res.layerId),nextMap=getLayerStateMap(nextCfg.id,currentState);
+        const nextNode=res.outcome==="WIN"&&!res.newLayerId?nextCfg.nodes.filter(n=>nextMap[n.id]==="open").sort((a,b)=>a.index-b.index)[0]:null;
+        uxEl("ux-result-next").hidden=!nextNode;
+        uxEl("ux-result-next").textContent=nextNode?"NEXT NODE: "+nextNode.name.toUpperCase():"";
+        uxEl("ux-result-next").dataset.nodeId=nextNode?nextNode.id:"";
+        uxEl("result-return-btn").classList.toggle("ux-primary",!nextNode);
         const opened=res.outcome==="WIN"&&recentCaptureFx?(recentCaptureFx.newlyOpenedIds||[]).map(id=>getNodeById(id)?.name.toUpperCase()).filter(Boolean):[];
         const messages=[];
         if(res.newLayerId)messages.push("LAYER "+res.newLayerId+" // "+getLayerConfig(res.newLayerId).title+" UNLOCKED");
@@ -14332,6 +14355,7 @@
         uxEl("ux-breach-help").addEventListener("click",()=>{uxGuideOpen=!uxGuideOpen;uxEl("ux-breach-guide").hidden=!uxGuideOpen;uxEl("ux-breach-help").setAttribute("aria-expanded",String(uxGuideOpen));});
         uxEl("ux-breach-hint").addEventListener("click",uxShowHint);
         uxEl("mutation-activate").addEventListener("click",useMutation);
+        uxEl("ux-result-next").addEventListener("click",e=>{const id=e.currentTarget.dataset.nodeId;if(id)openNodeScreen(id);});
         uxEl("ux-result-retry").addEventListener("click",()=>{if(!lastBreachResult)return;openNodeScreen(lastBreachResult.nodeId);});
         uxEl("vault-records-shortcut").addEventListener("click",()=>{const wasRecords=activeVaultTab==="Records";activeVaultTab=wasRecords?"UI":"Records";recordLayerFilter=highestUnlockedLayer(currentState);uxVaultQuery="";uxEl("ux-vault-search").value="";uxVaultUnlockedOnly=false;uxEl("ux-vault-filter").setAttribute("aria-pressed","false");renderVaultPanel();});
         uxEl("record-result-open").addEventListener("click",()=>{activeVaultTab="Records";recordLayerFilter=lastBreachResult?.layerId||"ALL";uxVaultQuery="";uxEl("ux-vault-search").value="";uxVaultUnlockedOnly=false;uxEl("ux-vault-filter").textContent="ALL";uxEl("ux-vault-filter").setAttribute("aria-pressed","false");showPanel("vault");});

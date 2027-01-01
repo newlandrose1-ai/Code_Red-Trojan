@@ -1,0 +1,8 @@
+{
+  // Serves the built game at coderedtrojan.thefineline.io.
+  // Takes effect once this repo is connected to the Worker in Cloudflare.
+  "name": "codered-game-3",
+  "compatibility_date": "2026-12-01",
+  "build": { "command": "npm run build" },
+  "assets": { "directory": "./dist" }
+}
