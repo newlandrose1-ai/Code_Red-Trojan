@@ -1710,7 +1710,7 @@
       text-shadow: none;
     }
 
-    /* Patch I — Duel numeric decay readout (no bar) */
+    /* Patch I — Duel decay readout: number, maximum and bar */
     .breach-decay-row {
       display: none;
       align-items: center;
@@ -1726,6 +1726,14 @@
 
     #screen-breach.is-duel-active .breach-trace-only {
       display: none;
+    }
+
+    #breach-decay-track {
+      display: none;
+    }
+
+    #screen-breach.is-duel-active #breach-decay-track {
+      display: block;
     }
 
     #breach-decay-text {
@@ -3586,8 +3594,8 @@
     }
 
     .skills-detail {
-      flex: 0 0 96px;
-      height: 96px;
+      flex: 0 0 auto;
+      min-height: 96px;
       padding: 10px 14px;
       border-top: 1px solid var(--accent-mid);
       background: #050d08;
@@ -5087,7 +5095,9 @@
     .skills-pips { flex:1;gap:5px; }
     .skills-pip { width:auto;height:44px;flex:1;min-width:0;color:var(--accent-bright);font:700 10px var(--font-mono);letter-spacing:0;border-color:var(--accent-mid);padding:3px; }
     .skills-pip.is-active { color:#06110b;background:var(--accent);box-shadow:none; }
-    .skills-canvas { min-height:280px; }
+    /* Header sits below the shared back button and tip. Canvas height keeps the three card rows apart. */
+    #panel-skills { padding-top:calc(60px + env(safe-area-inset-top,0px)); }
+    .skills-canvas { min-height:340px; }
     .skill-node-card { border-color:var(--accent-mid); }
     .skill-node-card.is-locked { opacity:.82; }
     .skill-node-name,.skill-node-status,.skill-node-cost { color:var(--accent-bright);font-size:11px;letter-spacing:.02em; }
@@ -5158,7 +5168,8 @@
       #hero-virus-wrap { top:43%;width:clamp(145px,48vw,220px);height:clamp(145px,48vw,220px); }
       .ux-hero-actions { gap:5px;bottom:calc(10px + env(safe-area-inset-bottom,0px)); }
       .ux-mesh-tools { padding-bottom:4px; }
-      .skills-canvas { min-height:270px; }
+      .skills-canvas { min-height:274px; }
+      .skill-node-card,.skill-node-card.is-master { height:78px;padding:3px 5px;gap:3px; }
     }
     @media (max-width:359px) {
       .ux-wordmark,.ux-boot-title { font-size:19px; }
@@ -5295,6 +5306,8 @@
     .breach-bar-track {border-color:var(--accent-mid);background:#000;}
     .breach-bar-fill {background-image:repeating-linear-gradient(to right,transparent 0px,transparent 7px,rgba(0,0,0,.62) 7px,rgba(0,0,0,.62) 9px);background-color:var(--accent);box-shadow:0 0 7px rgba(var(--accent-rgb),.3);}
     .breach-bar-fill--trace {background-color:var(--ux-danger);}
+    .breach-bar-fill--trace.is-high {background:var(--tile-exploit);box-shadow:0 0 12px rgba(255,59,59,.85);}
+    #breach-decay-text {font-size:12px;font-weight:700;letter-spacing:.05em;}
     /* Preserve original curved raster outline and hard-edged tile artwork */
     .breach-crt-frame {filter:drop-shadow(0 0 5px rgba(var(--accent-rgb),.42)) drop-shadow(0 0 10px rgba(var(--accent-mid-rgb),.25))}
     #ux-combat-log,#ux-breach-guide,#l3-modifier-status,.mastery-box {
@@ -5637,7 +5650,7 @@
                 <span class="breach-meter-val" id="fw-trace-text">0/100</span>
               </div>
               <div class="breach-decay-row" id="breach-decay-row">
-                <span id="breach-decay-text">DECAY 0</span>
+                <span id="breach-decay-text">DECAY 0/100</span>
               </div>
               <div class="breach-meter-group">
                 <span class="breach-meter-label">DATA</span>
@@ -5647,12 +5660,15 @@
             <div class="breach-bar-track breach-trace-only">
               <div class="breach-bar-fill breach-bar-fill--trace" id="fw-trace-bar"></div>
             </div>
+            <div class="breach-bar-track" id="breach-decay-track">
+              <div class="breach-bar-fill breach-bar-fill--trace" id="breach-decay-bar"></div>
+            </div>
           </div>
 
           <div id="breach-telegraph" aria-live="polite">NEXT: SCAN</div><div id="l3-modifier-status" aria-live="polite" hidden></div>
           <div class="ux-breach-tools"><span id="ux-turn-count">TURN 01</span><button id="ux-breach-hint" type="button">HINT</button><button id="ux-breach-help" type="button" aria-expanded="false">TILE GUIDE</button></div>
           <div id="mutation-hud" hidden><span id="mutation-status" aria-live="polite"></span><button id="mutation-activate" type="button" hidden>ACTIVATE</button></div>
-          <div id="ux-breach-guide" hidden><b>LINK THREE</b> · Swap adjacent tiles to create a line of 3+. <div class="ux-tile-key"><span style="--key:#ff3b3b">EXPLOIT · DAMAGE</span><span style="--key:#3b7bff">STEALTH · LOWER TRACE</span><span style="--key:#35d94a">DATA · REWARD</span><span style="--key:#ff8a1f">PAYLOAD · AUTO CHARGE</span><span style="--key:#ff3bd4">ZERO-DAY · WILD / CANCEL</span><span style="--key:#ffd24a" id="ux-gold-key" hidden>GOLD · WILD</span></div><span>Match 4+ to collect shards. Invalid swaps cost no turn.</span></div>
+          <div id="ux-breach-guide" hidden><b>LINK THREE</b> · Swap adjacent tiles to create a line of 3+. <div class="ux-tile-key"><span style="--key:#ff3b3b">EXPLOIT · DAMAGE</span><span style="--key:#3b7bff">STEALTH · LOWER TRACE / DECAY</span><span style="--key:#35d94a">DATA · REWARD</span><span style="--key:#ff8a1f">PAYLOAD · AUTO CHARGE</span><span style="--key:#ff3bd4">ZERO-DAY · WILD / CANCEL</span><span style="--key:#ffd24a" id="ux-gold-key" hidden>GOLD · WILD</span></div><span>Match 4+ to collect shards. Invalid swaps cost no turn.</span></div>
 
           <div class="breach-crt-wrap">
             <svg
@@ -6472,13 +6488,7 @@
               lang: "CSS",
               code: ".strip{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}.strip>*{flex:0 0 auto;scroll-snap-align:start}"
             },
-            {
-              id: "s13",
-              tab: "Logic",
-              title: "Clamp number to range",
-              lang: "JS",
-              code: "function clamp(value,min,max){return Math.min(max,Math.max(min,value))}"
-            },
+            {id:"s13",tab:"Logic",title:"Shuffle in place",lang:"JS",code:"function shuffle(list){for(let i=list.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[list[i],list[j]]=[list[j],list[i]]}return list}"},
             {
               id: "s14",
               tab: "Logic",
@@ -6500,20 +6510,8 @@
               lang: "JS",
               code: "function safeParse(text,fallback=null){try{return JSON.parse(text)}catch(_err){return fallback}}"
             },
-            {
-              id: "s17",
-              tab: "API",
-              title: "Fetch with timeout",
-              lang: "JS",
-              code: "async function fetchTimeout(url,ms=5000,opts={}){const ac=new AbortController();const id=setTimeout(()=>ac.abort(),ms);try{return await fetch(url,{...opts,signal:ac.signal})}finally{clearTimeout(id)}}"
-            },
-            {
-              id: "s18",
-              tab: "Automation",
-              title: "Retry with backoff",
-              lang: "JS",
-              code: "async function retry(fn,tries=3,delay=200){let err;for(let i=0;i<tries;i++){try{return await fn()}catch(e){err=e;if(i<tries-1)await new Promise(r=>setTimeout(r,delay*2**i))}}throw err}"
-            },
+            {id:"s17",tab:"API",title:"Build a query string",lang:"JS",code:"const query=params=>new URLSearchParams(Object.entries(params).filter(([,v])=>v!=null)).toString();"},
+            {id:"s18",tab:"Automation",title:"Poll until ready",lang:"JS",code:"async function poll(check,ms=500,tries=10){for(let i=0;i<tries;i++){if(await check())return true;await new Promise(r=>setTimeout(r,ms))}return false}"},
             {id:"s19",tab:"Logic",title:"Grid adjacency",lang:"JS",code:"const adjacent=(a,b)=>Math.abs(a.r-b.r)+Math.abs(a.c-b.c)===1;"},
             {id:"s20",tab:"Data",title:"Coordinate key",lang:"JS",code:"const cellKey=(r,c)=>r+','+c;"},
             {id:"s21",tab:"UI",title:"Focus outline",lang:"CSS",code:"button:focus-visible{outline:2px solid currentColor;outline-offset:3px}"},
@@ -6529,7 +6527,7 @@
             {id:"s31",tab:"Data",title:"Set intersection",lang:"JS",code:"const intersect=(a,b)=>a.filter(x=>b.includes(x));"},
             {id:"s32",tab:"Automation",title:"Animation guard",lang:"JS",code:"const canAnimate=prefs=>prefs.motion!=='reduced';"},
             {id:"s33",tab:"UI",title:"Square phosphor contact",lang:"CSS",code:".contact{width:4px;height:4px;background:currentColor;}"},
-            {id:"s34",tab:"Data",title:"Record range",lang:"JS",code:"const clamp=(v,lo,hi)=>Math.min(hi,Math.max(lo,v));"}
+            {id:"s34",tab:"Data",title:"Count by key",lang:"JS",code:"const countBy=(items,fn)=>items.reduce((acc,x)=>{const k=fn(x);acc[k]=(acc[k]||0)+1;return acc},{});"}
           ]
         },
 
@@ -7542,6 +7540,7 @@
         meshnet: "Pick an open node to breach. Drag to pan the map.",
         node: "Check the firewall and reward, then breach.",
         breach: "Match 3 or more. If TRACE fills, you are caught.",
+        duel: "Match 3 or more. If DECAY fills, you are caught.",
         result: "Choose your next move below.",
         skills: "Tap a node to inspect it, then spend SP.",
         vault: "Pick a tab. Unlocked snippets can be copied."
@@ -7558,7 +7557,7 @@
           const crumb = getActiveBreadcrumb();
           const key = (activePanel || activeScreen) + ":" + crumb;
           typeHeaderTitle(key, crumb);
-          document.getElementById("screen-tip").textContent = SCREEN_TIPS[activePanel || activeScreen] || "";
+          document.getElementById("screen-tip").textContent = SCREEN_TIPS[!activePanel && activeScreen === "breach" && getNodeById(selectedNodeId)?.duel ? "duel" : activePanel || activeScreen] || "";
         } else {
           globalNavEl.classList.remove("is-visible");
           if (globalBreadcrumbEl) {
@@ -9905,6 +9904,10 @@
       const fwTraceBarEl = document.getElementById("fw-trace-bar");
       const breachDataTextEl = document.getElementById("breach-data-text");
       const breachDecayTextEl = document.getElementById("breach-decay-text");
+      const breachDecayBarEl = document.getElementById("breach-decay-bar");
+      function decayLabel(value) {
+        return "DECAY " + Math.round(value) + "/" + CONFIG.DUEL.decayMax;
+      }
       const duelDeadPixelsEl = document.getElementById("duel-dead-pixels");
       const breachTelegraphEl = document.getElementById("breach-telegraph");
       const payloadChargeTextEl = document.getElementById("payload-charge-text");
@@ -10617,13 +10620,13 @@
       function corruptLabelBriefly() {
         if (!breachState || !breachState.isDuel || breachState.ended) return;
         const targets = [];
-        if (breachDecayTextEl) targets.push({ el: breachDecayTextEl, restore: "DECAY " + Math.round(breachState.decay) });
+        if (breachDecayTextEl) targets.push({ el: breachDecayTextEl, restore: decayLabel(breachState.decay) });
         if (breachTelegraphEl && !powerupTelegraphText) {
           targets.push({
             el: breachTelegraphEl,
             restore: breachState.firewallSwapCancelled
               ? "NEXT: FIREWALL SWAP · CANCELLED"
-              : "NEXT: FIREWALL SWAP"
+              : "NEXT: FIREWALL SWAP · RAISES DECAY"
           });
         }
         if (targets.length === 0) return;
@@ -10668,7 +10671,7 @@
           duelDeadPixelsEl.innerHTML = "";
         }
         if (breachDecayTextEl) {
-          breachDecayTextEl.textContent = "DECAY 0";
+          breachDecayTextEl.textContent = decayLabel(0);
           if (breachDecayTextEl.classList) breachDecayTextEl.classList.remove("is-high");
         }
       }
@@ -10942,11 +10945,16 @@
         if (breachState.isDuel) {
           if (breachDecayTextEl) {
             const dVal = Math.round(breachState.decay);
-            breachDecayTextEl.textContent = "DECAY " + dVal;
+            breachDecayTextEl.textContent = decayLabel(dVal);
             if (breachDecayTextEl.classList) {
               if (dVal >= 75) breachDecayTextEl.classList.add("is-high");
               else breachDecayTextEl.classList.remove("is-high");
             }
+          }
+          if (breachDecayBarEl) {
+            const decayRatio = Math.max(0, Math.min(1, breachState.decay / CONFIG.DUEL.decayMax));
+            breachDecayBarEl.style.transform = "scaleX(" + decayRatio + ")";
+            breachDecayBarEl.classList.toggle("is-high", decayRatio >= 0.75);
           }
         } else {
           if (fwTraceTextEl) {
@@ -11152,11 +11160,11 @@
             announce("Firewall HP " + breachState.fwHp);
           }
         } else if (breachState.trace > prevTrace) {
-          announce("Trace " + Math.round(breachState.trace) + " of " + breachState.traceCap);
+          announce("Trace " + Math.round(breachState.trace) + " of " + breachState.traceCapacity);
         } else if (payloadFiredNow) {
           announce("Payload fired, " + breachState.payloadDamage + " damage. Firewall HP " + breachState.fwHp);
         } else if (raw.stealth > 0) {
-          announce("Trace " + Math.round(breachState.isDuel ? breachState.decay : breachState.trace) + " of " + (breachState.isDuel ? CONFIG.DUEL.decayMax : breachState.traceCap));
+          announce("Trace " + Math.round(breachState.isDuel ? breachState.decay : breachState.trace) + " of " + (breachState.isDuel ? CONFIG.DUEL.decayMax : breachState.traceCapacity));
         }
         if (breachState.trace > prevTrace) {
           triggerTraceRiseFx();
@@ -12454,9 +12462,9 @@
 
       const SKILL_TREE_POS = [
         { x: 50, y: 18 },
-        { x: 25, y: 45 },
-        { x: 75, y: 45 },
-        { x: 50, y: 78 }
+        { x: 25, y: 50 },
+        { x: 75, y: 50 },
+        { x: 50, y: 82 }
       ];
       const SKILL_TREE_EDGES = [
         { from: 0, to: 1 },
