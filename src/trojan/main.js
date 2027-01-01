@@ -448,6 +448,7 @@ async function swap(a, b) {
   await wait(95); if (mine !== run) return;
   const steps = game.play(a, b); hud.moves = game.moves; park();
   if (game.moves === 5 && !game.won) { SFX.low(); put("> warning: 5 moves left"); }
+  else if (game.moves === 1 && !game.won) { SFX.low(); put("> warning: last move"); }
   await act(steps, mine); if (mine !== run) return;
   if (game.won) return win(mine);
   if (game.moves <= 0) return lose(mine);
@@ -455,6 +456,13 @@ async function swap(a, b) {
   if (queued) { const q = queued; queued = null; if (game.legal(...q)) swap(...q); }
 }
 
+// The first time each special is built in a session, the log says what it does. Nothing is saved.
+const taught = new Set();
+function teach(t) {
+  const kind = t.c === ROOT ? "root" : t.sp === SP.BOMB ? "bomb" : t.sp ? "line" : null;
+  if (!kind || taught.has(kind)) return; taught.add(kind);
+  put({ line: "> line_blaster compiled. swap it to fire.", bomb: "> bomb.o linked. clears 3x3.", root: "> root: swap it with any colour." }[kind]);
+}
 const at = i => { for (const v of view.values()) if (v.tx === X(i) && v.ty === Y(i) && !v.dieAt) return v; return null; };
 // Act out what the engine did, one link of the chain at a time.
 async function act(steps, mine) {
@@ -487,12 +495,13 @@ async function act(steps, mine) {
     }
     hud.score += s.points; hud.bump = 1;
     pops.push({ x: X(centre) + 0.5, y: Y(centre) + 0.5, at: now, s: "+0x" + s.points.toString(16).toUpperCase(), size: 15 + Math.min(16, s.chain * 3) });
-    if (s.chain > 1) pops.push({ x: W / 2, y: H / 2 - 0.4, at: now, s: ["", "", "CHAIN 2", "CHAIN 3", "OVERFLOW", "STACK SMASH", "SEGFAULT", "KERNEL PANIC"][Math.min(7, s.chain)], size: 24 + s.chain * 3, word: true });
+    if (s.chain > 1) pops.push({ x: W / 2, y: H / 2 - 0.4, at: now, s: ["", "", "CHAIN 2", "CHAIN 3", "OVERFLOW", "STACK SMASH", "CORE DUMP", "KERNEL PANIC"][Math.min(7, s.chain)], size: 24 + s.chain * 3, word: true });
     put("> free(0x" + (s.cleared.length * 64).toString(16) + ") x" + s.cleared.length + (s.chain > 1 ? " chain " + s.chain : "") + (big ? " // " + s.blasts.map(b => b.kind).slice(0, 3).join("+") : ""));
     if (s.chain === 4 || s.chain === 7) grumble();
     if ((s.chain > 3 || big > 1) && !calm()) fx.wobble = Math.max(fx.wobble, Math.min(0.32, 0.05 * s.chain + 0.04 * big)); // the picture flinches
     shake(1 + s.chain * 1.1 + big * 3); grow(0.12 * s.chain + big * 0.45); if (big && !calm()) freeze = Math.max(freeze, 38 + Math.min(40, big * 12));
-    for (const m of s.made) { const v = fresh(m.tile, m.i); v.pop = 1; v.wait = now + 90; SFX.made(); }
+    else if (s.chain >= 4 && !calm()) freeze = Math.max(freeze, 20 + Math.min(32, s.chain * 4)); // a long chain makes the projector skip a frame
+    for (const m of s.made) { const v = fresh(m.tile, m.i); v.pop = 1; v.wait = now + 90; SFX.made(); teach(m.tile); }
     await wait(Math.max(110 - s.chain * 6, 70) + longest); if (mine !== run) return;
     for (const f of s.falls) { const v = view.get(f.id); if (v) { v.tx = X(f.to); v.ty = Y(f.to); } }
     for (const f of s.spawns) { const v = fresh(f.tile, f.to, Y(f.to)); let top = 0; while (top < H - 1 && !game.mask[top * W + X(f.to)]) top++; v.y = top - f.up - 0.2; }
@@ -514,13 +523,14 @@ async function win(mine) {
   for (let k = 0; k < f.armed.length; k++) { const v = view.get(f.ids[k]); if (v) { v.sp = v.t.sp; v.pop = 0.6; } SFX.arm(k); hud.moves = Math.max(0, hud.moves - 1); hud.score += 128; await wait(38); if (mine !== run) return; }
   hud.moves = 0; await act(f.steps, mine); if (mine !== run) return;
   const stars = spare >= L.moves * 0.3 ? 3 : spare >= L.moves * 0.12 ? 2 : 1, last = place(n) === RUN_LENGTH;
-  const k = n - GOLD_BASE, had = nextRung(), was = had !== null && goldOpen(had);
+  const k = n - GOLD_BASE, had = nextRung(), was = had !== null && goldOpen(had), before = (L.gold ? save.goldStars[k] : save.stars[n]) || 0;
   if (L.gold) { save.goldStars[k] = Math.max(save.goldStars[k] || 0, stars); save.gold = Math.max(save.gold, k + 1); }
   else { save.stars[n] = Math.max(save.stars[n] || 0, stars); if (place(n) < RUN_LENGTH) save.top = Math.max(save.top, n + 1); } // after level 100 you choose when to prestige
   save.score += game.score; keep(); unpark();
   const up = nextRung(), rung = up !== null && goldOpen(up) ? { word: "GOLD LEVEL", gold: true, note: name(GOLD_BASE + up) + ": " + goalText(makeLevel(GOLD_BASE + up)), act: () => level(GOLD_BASE + up) } : null;
   losses = { n: -1, count: 0 }; SFX.win(); grow(1.2); shake(6); await wait(260); if (mine !== run) return;
   const rating = ["rating " + "+".repeat(stars).padEnd(3, ".") + "   score " + game.score + "   spare moves " + spare, BONE];
+  const better = before && stars > before ? ["// rating up: " + "+".repeat(before).padEnd(3, ".") + " -> " + "+".repeat(stars).padEnd(3, "."), BONE] : null;
   if (L.gold) {
     const main = runDone() ? again() : { word: "NEXT LEVEL", note: name(save.top) + ": " + goalText(makeLevel(save.top)), act: () => level(save.top) };
     if (k < prestige() * RUNGS) { // a rung from an earlier run: offer the next one left behind, this run's first
@@ -533,7 +543,7 @@ async function win(mine) {
     menu([[name(n) + " OWNED", GILT, 20], rating, rung ? ["", DIM] : up === null ? ["ladder climbed. all ten.", GILT] : ["next rung: beat level " + place(gate(up)), GILT]], [rung || main, { word: "MAP", act: () => map() }, rung ? main : { word: "REPLAY", act: () => level(n) }], GILT);
     return;
   }
-  menu([[name(n) + " OWNED", GREEN, 22], ["rating " + "+".repeat(stars).padEnd(3, ".") + "   score " + game.score + "   spare moves " + spare, BONE]], [
+  menu([[name(n) + " OWNED", GREEN, 22], rating, ...(better ? [better] : [])], [
     last ? again() : { word: "NEXT LEVEL", note: name(n + 1) + ": " + goalText(makeLevel(n + 1)), act: () => level(n + 1) },
     rung && !was ? rung : { word: "REPLAY", act: () => level(n) }, { word: "EXIT", act: home },
   ]);
