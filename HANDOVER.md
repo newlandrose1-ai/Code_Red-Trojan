@@ -15,19 +15,36 @@ Run `npm run build`, then `python3 tests/repairs_smoke.py`. It is not in the Git
 
 **Not tested:** a real phone, real audio, a real screen reader.
 
+## Phase 2: bite (branch `bite-phase-2`, built on phase 1)
+
+**Built and browser-tested** (`python3 tests/bite_smoke.py`)
+- Layer 01 devices each have a dossier, and most have their own rule. The status line above the board announces it.
+  Printer locks a row every third turn. Camera adds 10 trace if you lead with the same type twice.
+  Intercom lies when NEXT shows `?`. Radio Desk raises shields. Radar adds 8 trace for matching through the lit column.
+  Blast Door hits 25% harder every third turn. Bunker PC and Old Terminal are plain on purpose.
+- Every node has a `pressure` number in `CONFIG.LAYERS`. It multiplies trace and decay. Some firewalls have more HP.
+- Skills work in duels: Quiet Boot, Cold Trail, Phantom and Thick Shell now affect decay and firewall swaps.
+  From Layer 02, firewall Data matches in duels build shield. Armour Piercer halves that and Citadel stops it.
+- Citadel turns Harden into a half-strength Scan (was a full Scan).
+- One firewall turn can add at most 40 decay (`DUEL.maxDecayPerTurn`). Without it, lucky cascades killed from zero.
+- The hint avoids matches the device would punish when a safe one exists.
+- Save format unchanged. A fight saved mid-breach before this update still resumes.
+
+**Loss targets, decided by Hamish:** almost never on nodes 1-2, about 25% at the Blast Door, about 50% on a first boss attempt.
+
+**Bot results** (casual bot: sees three random legal matches, takes the best): nodes 1-2 0%, Blast Door about 21% (66 runs),
+Sentinel about 41% (183), Guardian about 39% (89). A bot that always takes its best match lost about 15% of boss runs.
+Bots are a guide, not players. Bosses may need another nudge after human play.
+
+**Not tested:** real people, a real phone, NGX on (gold tiles make matches easier).
+
 ## Known problems, not fixed yet
 - Data cannot be spent on anything.
-- All eight Layer 01 nodes share the same HP and firewall queue.
-- Most Stealth and Fortress skills do nothing in duels, and both bosses are duels.
-- Citadel turns Harden into Scan, which adds trace, so it may be a downgrade.
-- Random legal moves win nearly every Layer 01 fight.
 
 ## Planned order
-1. Bite: distinct Layer 01 nodes, difficulty, duel skills
-2. Voice: shell log, exit codes, CRT hum
-3. Data commands
-4. Infection after a loss, then ROOT mode (NGX candidate)
+1. Voice: shell log, exit codes, CRT hum
+2. Data commands
+3. Infection after a loss, then ROOT mode (NGX candidate)
 
 ## Open questions for Hamish
-- How often should a decent first-time player lose?
 - The boot screen says 1987 and CODE_RED is set in 1998. Deliberate?

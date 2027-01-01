@@ -104,13 +104,13 @@ with sync_playwright() as p:
     node("r8")
     snap("07-guardian-phase-one")
     page.evaluate("BreachBoard.applyDamageToFirewall(999,true)")
-    assert bs()["fwHp"]==152
+    assert bs()["fwHp"]==204
     page.evaluate("BreachBoard.finalizePlayerTurn(()=>{})")
     page.wait_for_function("BreachBoard.getBreachState().modifier.phase===2&&BreachBoard.getBreachState().turnNumber>=2",timeout=15000)
     assert bs()["modifier"]["matrix"] and bs()["modifier"]["unstable"]
     snap("08-guardian-phase-two")
     page.evaluate("BreachBoard.setDuelDecay(0);BreachBoard.applyDamageToFirewall(999,true)")
-    assert bs()["fwHp"]==76
+    assert bs()["fwHp"]==102
     page.evaluate("BreachBoard.finalizePlayerTurn(()=>{})")
     page.wait_for_function("BreachBoard.getBreachState().modifier.phase===3&&BreachBoard.getBreachState().turnNumber>=3",timeout=15000)
     assert bs()["modifier"]["matrix"] and bs()["modifier"]["quarantine"] and bs()["modifier"]["unstable"]

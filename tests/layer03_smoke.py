@@ -171,13 +171,13 @@ with sync_playwright() as p:
     # Controlled damage fixtures exercise the live game's real phase gates and
     # duel turn callback, rather than bypassing them through endBreach.
     page.evaluate("BreachBoard.applyDamageToFirewall(999,true)")
-    assert bs()["fwHp"]==140
+    assert bs()["fwHp"]==184
     page.evaluate("BreachBoard.finalizePlayerTurn(()=>{})")
     page.wait_for_function("BreachBoard.getBreachState().modifier.phase===2&&BreachBoard.getBreachState().turnNumber>=2",timeout=15000)
     assert bs()["modifier"]["quarantine"]
     snap("10-sentinel-phase-two")
     page.evaluate("BreachBoard.setDuelDecay(0);BreachBoard.applyDamageToFirewall(999,true)")
-    assert bs()["fwHp"]==70
+    assert bs()["fwHp"]==92
     page.evaluate("BreachBoard.finalizePlayerTurn(()=>{})")
     page.wait_for_function("BreachBoard.getBreachState().modifier.phase===3&&BreachBoard.getBreachState().turnNumber>=3",timeout=15000)
     assert bs()["modifier"]["matrix"] and bs()["modifier"]["quarantine"]

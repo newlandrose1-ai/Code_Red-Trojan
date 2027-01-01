@@ -62,6 +62,9 @@ with sync_playwright() as p:
     page.reload();boot();click("#ux-resume-command");screen("breach")
     assert bs()["mutationUsed"] and bs()["trace"]==17 and page.locator("#mutation-activate").is_disabled();end()
     skill();branch(0);equip("null_signal");back();start("c8")
+    # Cold Trail and Phantom now cover the first duel swaps, so Null Signal waits its turn.
+    assert page.locator("#mutation-activate").is_disabled() and bs()["phantomCancelFirst"]
+    page.evaluate("()=>{const b=BreachBoard.getBreachState();b.firstMoveDelayTurns=0;b.phantomCancelFirst=false;BreachBoard.renderBreachHUD()}")
     fire();assert bs()["telegraphCancelled"] and bs()["firewallSwapCancelled"]
     t=bs()["turnNumber"];page.evaluate("BreachBoard.finalizePlayerTurn(()=>{})")
     assert bs()["turnNumber"]==t+1 and not bs()["firewallSwapCancelled"] and bs()["mutationUsed"]
@@ -96,9 +99,9 @@ with sync_playwright() as p:
     screen("result");assert page.evaluate("BreachBoard.getLastResult().outcome")=="TRACED"
     page.evaluate("showScreen('hero')");start("c8")
     # Duel's actual opponent swap + cascades go through the second lethal guard.
-    page.evaluate("BreachBoard.setDuelDecay(99);BreachBoard.finalizePlayerTurn(()=>window._duelDone=true)")
+    page.evaluate("BreachBoard.getBreachState().firstMoveDelayTurns=0;BreachBoard.setDuelDecay(124);BreachBoard.finalizePlayerTurn(()=>window._duelDone=true)")
     page.wait_for_function("window._duelDone===true||BreachBoard.getBreachState().ended",timeout=15000)
-    assert bs()["mutationUsed"] and bs()["decay"]==80 and not bs()["ended"],bs()
+    assert bs()["mutationUsed"] and bs()["decay"]==100 and not bs()["ended"],bs()
     end();skill();branch(2)
     # Refund 3 masters × 8 SP + 6 mutations × 3 SP. No repeat payouts.
     owned=st()["mutations"]["owned"];assert len(owned)==6

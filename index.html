@@ -5136,6 +5136,9 @@
     .l3-archive-fragment { margin:10px 0 0;padding:10px;background:#061114;border-left:2px solid #79c9bd;color:#b0e8df;font-size:12px;line-height:1.55;text-transform:none; }
     #l3-modifier-status { border:1px solid #568f89;background:#061314;color:#b0e8df;font-size:10px;line-height:1.4;padding:6px 8px;letter-spacing:.02em;text-align:left; }
     #l3-modifier-status[data-phase="3"] { border-color:var(--ux-danger); }
+    .breach-tile[data-jammed="true"] { opacity:.38; }
+    .breach-tile[data-jammed="true"]::after { content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(to bottom,transparent 0 5px,var(--accent-text) 5px 7px); }
+    .breach-tile[data-swept="true"]::after { content:"";position:absolute;inset:-4px 0;pointer-events:none;border-inline:2px solid var(--accent-bright);background:rgba(var(--accent-bright-rgb),.2); }
     .mastery-box { display:grid;gap:5px;background:#061315;border:1px solid #568f89;padding:9px;color:#b0e8df;font:11px/1.4 var(--font-mono);text-align:left;letter-spacing:.01em;text-transform:none; }
     .mastery-box b { color:var(--ux-amber);font-size:11px; }
     .mastery-record-card { display:grid;gap:7px;border:1px solid var(--accent-mid);padding:11px;background:#061114; }
@@ -5837,7 +5840,7 @@
               <div class="skills-detail-title" id="skills-detail-title">QUIET BOOT</div>
               <div class="skills-detail-cost" id="skills-detail-cost">1 SP</div>
             </div>
-            <div class="skills-detail-desc" id="skills-detail-desc">&gt; All trace gains x0.85</div>
+            <div class="skills-detail-desc" id="skills-detail-desc">&gt; Trace and decay gains x0.85</div>
             <div class="ux-skill-preview" id="ux-skill-preview"></div>
           </div>
           <button type="button" class="skills-spend-btn" id="skills-spend-btn">SPEND</button>
@@ -6168,7 +6171,8 @@
           moves: {
             scan: { id: "scan", label: "SCAN", trace: 8 },
             traceSpike: { id: "traceSpike", label: "TRACE SPIKE", trace: 18 },
-            harden: { id: "harden", label: "HARDEN", shield: 12 }
+            harden: { id: "harden", label: "HARDEN", shield: 12 },
+            weakScan: { id: "weakScan", label: "WEAK SCAN", trace: 4 }
           }
         },
 
@@ -6196,6 +6200,8 @@
         DUEL: {
           swapAnimMs: 180,
           decayMax: 100,
+          shieldPerDataTile: 2,
+          maxDecayPerTurn: 40, /* a lucky firewall cascade can hurt, never one-shot */
           decayPerTile: {
             exploit: 4,
             payload: 2,
@@ -6261,14 +6267,14 @@
               ["b6", "b8"], ["b7", "b8"]
             ],
             nodes: [
-              { id: "b1", layerId: "01", index: 1, name: "Bunker PC", exit: false, duel: false, pctX: 12, pctY: 52, x: 108, y: 582, hp: 90, shieldCap: null, queue: ["scan", "scan", "traceSpike"] },
-              { id: "b2", layerId: "01", index: 2, name: "Printer", exit: false, duel: false, pctX: 32, pctY: 27, x: 288, y: 302, hp: 90, shieldCap: null, queue: ["scan", "scan", "traceSpike"] },
-              { id: "b3", layerId: "01", index: 3, name: "Camera", exit: false, duel: false, pctX: 32, pctY: 73, x: 288, y: 818, hp: 90, shieldCap: null, queue: ["scan", "scan", "traceSpike"] },
-              { id: "b4", layerId: "01", index: 4, name: "Old Terminal", exit: false, duel: true, pctX: 52, pctY: 25, x: 468, y: 280, hp: 90, shieldCap: null, queue: ["scan", "scan", "traceSpike"] },
-              { id: "b5", layerId: "01", index: 5, name: "Intercom", exit: false, duel: false, pctX: 52, pctY: 74, x: 468, y: 829, hp: 90, shieldCap: null, queue: ["scan", "scan", "traceSpike"] },
-              { id: "b6", layerId: "01", index: 6, name: "Radio Desk", exit: false, duel: false, pctX: 72, pctY: 29, x: 648, y: 325, hp: 90, shieldCap: null, queue: ["scan", "scan", "traceSpike"] },
-              { id: "b7", layerId: "01", index: 7, name: "Radar", exit: false, duel: false, pctX: 72, pctY: 72, x: 648, y: 806, hp: 90, shieldCap: null, queue: ["scan", "scan", "traceSpike"] },
-              { id: "b8", layerId: "01", index: 8, name: "Blast Door", exit: true, duel: true, pctX: 90, pctY: 48, x: 810, y: 538, hp: 90, shieldCap: null, queue: ["scan", "scan", "traceSpike"] }
+              { id: "b1", layerId: "01", index: 1, name: "Bunker PC", exit: false, duel: false, pctX: 12, pctY: 52, x: 108, y: 582, hp: 90, shieldCap: null, queue: ["scan", "scan", "traceSpike"], pressure: 1, dossier: "One desk, one screen, still warm. Nobody has sat here in years." },
+              { id: "b2", layerId: "01", index: 2, name: "Printer", exit: false, duel: false, pctX: 32, pctY: 27, x: 288, y: 302, hp: 90, shieldCap: null, queue: ["scan", "scan", "traceSpike"], pressure: 1.1, trait: "jam", dossier: "It keeps printing the same page. PAPER JAM: every third turn one row locks. You see which row a turn early." },
+              { id: "b3", layerId: "01", index: 3, name: "Camera", exit: false, duel: false, pctX: 32, pctY: 73, x: 288, y: 818, hp: 90, shieldCap: null, queue: ["scan", "scan", "traceSpike"], pressure: 1.25, trait: "watch", dossier: "The red light is on. MOTION SENSOR: lead with the same tile type twice in a row and it adds trace." },
+              { id: "b4", layerId: "01", index: 4, name: "Old Terminal", exit: false, duel: true, pctX: 52, pctY: 25, x: 468, y: 280, hp: 90, shieldCap: null, queue: ["scan", "scan", "traceSpike"], pressure: 1.4, dossier: "Something is already typing. FIREWALL DUEL: it swaps tiles too. The marked pair is the swap it wants." },
+              { id: "b5", layerId: "01", index: 5, name: "Intercom", exit: false, duel: false, pctX: 52, pctY: 74, x: 468, y: 829, hp: 90, shieldCap: null, queue: ["scan", "traceSpike", "scan"], pressure: 1.9, trait: "crosstalk", dossier: "Two voices on one wire. CROSSTALK: when NEXT shows a question mark, it is lying. Expect the other move." },
+              { id: "b6", layerId: "01", index: 6, name: "Radio Desk", exit: false, duel: false, pctX: 72, pctY: 29, x: 648, y: 325, hp: 90, shieldCap: 24, queue: ["scan", "harden", "traceSpike"], pressure: 2, dossier: "Dead air, full signal. HARDEN: this firewall raises a shield. Payload goes straight through it." },
+              { id: "b7", layerId: "01", index: 7, name: "Radar", exit: false, duel: false, pctX: 72, pctY: 72, x: 648, y: 806, hp: 90, shieldCap: null, queue: ["scan", "scan", "traceSpike"], pressure: 2, trait: "sweep", dossier: "It is looking for you. SWEEP: one column is lit each turn. Match through it and it adds trace." },
+              { id: "b8", layerId: "01", index: 8, name: "Blast Door", exit: true, duel: true, pctX: 90, pctY: 48, x: 810, y: 538, hp: 150, shieldCap: null, queue: ["scan", "scan", "traceSpike"], pressure: 2.1, trait: "lockdown", dossier: "Two metres of steel, closing. LOCKDOWN: its matches hit harder every third turn. Do not stand around." }
             ],
             initialNodeStates: {
               b1: "open", b2: "locked", b3: "locked", b4: "locked",
@@ -6303,14 +6309,14 @@
               ["u6", "u8"], ["u7", "u8"]
             ],
             nodes: [
-              { id: "u1", layerId: "02", index: 1, name: "Payphone", exit: false, duel: false, pctX: 88, pctY: 52, x: 792, y: 582, hp: 120, shieldCap: 24, queue: ["scan", "scan", "traceSpike"] },
-              { id: "u2", layerId: "02", index: 2, name: "Smart Fridge", exit: false, duel: false, pctX: 68, pctY: 27, x: 612, y: 302, hp: 120, shieldCap: 24, queue: ["scan", "harden", "scan"] },
-              { id: "u3", layerId: "02", index: 3, name: "Game Console", exit: false, duel: false, pctX: 68, pctY: 73, x: 612, y: 818, hp: 120, shieldCap: 24, queue: ["traceSpike", "scan", "scan"] },
-              { id: "u4", layerId: "02", index: 4, name: "Garage Door", exit: false, duel: true, pctX: 48, pctY: 25, x: 432, y: 280, hp: 120, shieldCap: 24, queue: ["scan", "harden", "traceSpike"] },
-              { id: "u5", layerId: "02", index: 5, name: "Family PC", exit: false, duel: false, pctX: 48, pctY: 74, x: 432, y: 829, hp: 120, shieldCap: 24, queue: ["scan", "scan", "harden"] },
-              { id: "u6", layerId: "02", index: 6, name: "Doorbell", exit: false, duel: false, pctX: 28, pctY: 29, x: 252, y: 325, hp: 120, shieldCap: 24, queue: ["harden", "scan", "traceSpike"] },
-              { id: "u7", layerId: "02", index: 7, name: "Router", exit: false, duel: false, pctX: 28, pctY: 72, x: 252, y: 806, hp: 120, shieldCap: 24, queue: ["traceSpike", "scan", "traceSpike"] },
-              { id: "u8", layerId: "02", index: 8, name: "Cable Box", exit: true, duel: true, pctX: 10, pctY: 48, x: 90, y: 538, hp: 180, shieldCap: 24, queue: ["traceSpike", "harden", "traceSpike", "scan"] }
+              { id: "u1", layerId: "02", pressure: 2, index: 1, name: "Payphone", exit: false, duel: false, pctX: 88, pctY: 52, x: 792, y: 582, hp: 130, shieldCap: 24, queue: ["scan", "scan", "traceSpike"] },
+              { id: "u2", layerId: "02", pressure: 2.5, index: 2, name: "Smart Fridge", exit: false, duel: false, pctX: 68, pctY: 27, x: 612, y: 302, hp: 140, shieldCap: 24, queue: ["scan", "harden", "scan"] },
+              { id: "u3", layerId: "02", pressure: 2.4, index: 3, name: "Game Console", exit: false, duel: false, pctX: 68, pctY: 73, x: 612, y: 818, hp: 140, shieldCap: 24, queue: ["traceSpike", "scan", "scan"] },
+              { id: "u4", layerId: "02", pressure: 1.9, index: 4, name: "Garage Door", exit: false, duel: true, pctX: 48, pctY: 25, x: 432, y: 280, hp: 130, shieldCap: 24, queue: ["scan", "harden", "traceSpike"] },
+              { id: "u5", layerId: "02", pressure: 2.5, index: 5, name: "Family PC", exit: false, duel: false, pctX: 48, pctY: 74, x: 432, y: 829, hp: 145, shieldCap: 24, queue: ["scan", "scan", "harden"] },
+              { id: "u6", layerId: "02", pressure: 2.5, index: 6, name: "Doorbell", exit: false, duel: false, pctX: 28, pctY: 29, x: 252, y: 325, hp: 145, shieldCap: 24, queue: ["harden", "scan", "traceSpike"] },
+              { id: "u7", layerId: "02", pressure: 2.3, index: 7, name: "Router", exit: false, duel: false, pctX: 28, pctY: 72, x: 252, y: 806, hp: 145, shieldCap: 24, queue: ["traceSpike", "scan", "traceSpike"] },
+              { id: "u8", layerId: "02", pressure: 2.6, index: 8, name: "Cable Box", exit: true, duel: true, pctX: 10, pctY: 48, x: 90, y: 538, hp: 190, shieldCap: 24, queue: ["traceSpike", "harden", "traceSpike", "scan"] }
             ],
             initialNodeStates: {
               u1: "locked", u2: "locked", u3: "locked", u4: "locked",
@@ -6326,14 +6332,14 @@
             edges:[["c1","c2"],["c1","c3"],["c2","c4"],["c2","c5"],["c3","c4"],["c3","c5"],
               ["c4","c6"],["c4","c7"],["c5","c6"],["c5","c7"],["c6","c8"],["c7","c8"]],
             nodes:[
-              {id:"c1",layerId:"03",mastery:{kind:"turns",target:12,label:"Clear in 12 turns or fewer",bonus:12},index:1,name:"Reception Terminal",exit:false,duel:false,x:108,y:582,hp:130,shieldCap:20,queue:["scan","scan","harden"],dossier:"The lobby is deserted. A welcome message addresses a visitor who has not yet arrived.",archive:"WELCOME // Visitor 00. Access requested before arrival. The directory has been waiting."},
-              {id:"c2",layerId:"03",mastery:{kind:"markers",target:2,label:"Clear both matrix markers and win",bonus:12},index:2,name:"Access Controller",exit:false,duel:false,x:288,y:302,hp:135,shieldCap:24,queue:["scan","harden","scan"],matrix:["2,2","3,3"],dossier:"A Warden defends the board with a shield matrix. Match beside the marked cells to weaken it.",archive:"ACCESS LOG // The visitor signature was entered by an administrator. Approval date: redacted."},
-              {id:"c3",layerId:"03",mastery:{kind:"markers",target:2,label:"Release both quarantine markers and win",bonus:12},index:3,name:"Mail Archive",exit:false,duel:false,x:288,y:818,hp:130,shieldCap:24,queue:["scan","traceSpike","scan"],quarantine:["2,2","3,3"],dossier:"A quarantined archive: marked cells cannot be swapped, but adjacent matches release them.",archive:"INTERNAL MAIL // Do not send another query. The test subject has already answered."},
-              {id:"c4",layerId:"03",mastery:{kind:"pressure",target:30,label:"Clear with 30% trace or less",bonus:12},index:4,name:"Accounting Server",exit:false,duel:false,x:468,y:280,hp:145,shieldCap:30,queue:["harden","scan","scan"],matrix:["1,2","4,3"],dossier:"The ledger holds an unexplained recurring expense: SITE 7. Warden encounter.",archive:"LEDGER // Allocation: SITE 7. Status: active. No corresponding physical asset exists."},
-              {id:"c5",layerId:"03",mastery:{kind:"shards",target:2,label:"Earn at least 2 shards in one clear",bonus:12},index:5,name:"Records Vault",exit:false,duel:false,x:468,y:829,hp:140,shieldCap:24,queue:["scan","traceSpike","harden"],quarantine:["1,2","2,3","4,3"],dossier:"Three isolated cells preserve a sealed record. Clear the marked region.",archive:"RECORD 003 // The containment incident is not scheduled to occur for another eleven minutes."},
-              {id:"c6",layerId:"03",mastery:{kind:"pressure",target:40,label:"Clear with 40% decay or less",bonus:12},index:6,name:"Security Console",exit:false,duel:true,x:648,y:325,hp:155,shieldCap:30,queue:["scan","harden"],matrix:["2,1","3,4"],dossier:"A Warden duel. The opposing firewall swaps tiles while its matrix absorbs incoming damage.",archive:"SECURITY // All perimeter alarms suppressed by override. Authorized by: [unreadable]."},
-              {id:"c7",layerId:"03",mastery:{kind:"markers",target:3,label:"Clear all 3 defence markers and win",bonus:12},index:7,name:"Backup Array",exit:false,duel:false,x:648,y:806,hp:150,shieldCap:30,queue:["harden","scan","traceSpike"],matrix:["2,4"],quarantine:["2,1","3,3"],dossier:"Both protections are active. Choose matches that release cells and strip the matrix.",archive:"BACKUP // Snapshot diff: the subject appeared in the archive before its original file was created."},
-              {id:"c8",layerId:"03",mastery:{kind:"turns",target:16,label:"Defeat all three phases in 16 turns or fewer",bonus:12},index:8,name:"Mainframe Sentinel",exit:true,duel:true,boss:true,x:810,y:538,hp:210,shieldCap:30,queue:["scan","harden"],matrix:["2,2","3,3"],dossier:"Three phases: Warden, Quarantine, Sentinel. Damage stops at each phase gate until the opponent's next turn. Recover the PRISM evolution.",archive:"SENTINEL // You were never outside the network. Someone opened the door. NEXT: RESEARCH FACILITY."}
+              {id:"c1",layerId:"03", pressure: 2.5,mastery:{kind:"turns",target:12,label:"Clear in 12 turns or fewer",bonus:12},index:1,name:"Reception Terminal",exit:false,duel:false,x:108,y:582,hp:150,shieldCap:20,queue:["scan","scan","harden"],dossier:"The lobby is deserted. A welcome message addresses a visitor who has not yet arrived.",archive:"WELCOME // Visitor 00. Access requested before arrival. The directory has been waiting."},
+              {id:"c2",layerId:"03", pressure: 2.7,mastery:{kind:"markers",target:2,label:"Clear both matrix markers and win",bonus:12},index:2,name:"Access Controller",exit:false,duel:false,x:288,y:302,hp:160,shieldCap:24,queue:["scan","harden","scan"],matrix:["2,2","3,3"],dossier:"A Warden defends the board with a shield matrix. Match beside the marked cells to weaken it.",archive:"ACCESS LOG // The visitor signature was entered by an administrator. Approval date: redacted."},
+              {id:"c3",layerId:"03", pressure: 2.5,mastery:{kind:"markers",target:2,label:"Release both quarantine markers and win",bonus:12},index:3,name:"Mail Archive",exit:false,duel:false,x:288,y:818,hp:160,shieldCap:24,queue:["scan","traceSpike","scan"],quarantine:["2,2","3,3"],dossier:"A quarantined archive: marked cells cannot be swapped, but adjacent matches release them.",archive:"INTERNAL MAIL // Do not send another query. The test subject has already answered."},
+              {id:"c4",layerId:"03", pressure: 2.7,mastery:{kind:"pressure",target:30,label:"Clear with 30% trace or less",bonus:12},index:4,name:"Accounting Server",exit:false,duel:false,x:468,y:280,hp:165,shieldCap:30,queue:["harden","scan","scan"],matrix:["1,2","4,3"],dossier:"The ledger holds an unexplained recurring expense: SITE 7. Warden encounter.",archive:"LEDGER // Allocation: SITE 7. Status: active. No corresponding physical asset exists."},
+              {id:"c5",layerId:"03", pressure: 2.3,mastery:{kind:"shards",target:2,label:"Earn at least 2 shards in one clear",bonus:12},index:5,name:"Records Vault",exit:false,duel:false,x:468,y:829,hp:160,shieldCap:24,queue:["scan","traceSpike","harden"],quarantine:["1,2","2,3","4,3"],dossier:"Three isolated cells preserve a sealed record. Clear the marked region.",archive:"RECORD 003 // The containment incident is not scheduled to occur for another eleven minutes."},
+              {id:"c6",layerId:"03", pressure: 2.4,mastery:{kind:"pressure",target:40,label:"Clear with 40% decay or less",bonus:12},index:6,name:"Security Console",exit:false,duel:true,x:648,y:325,hp:165,shieldCap:30,queue:["scan","harden"],matrix:["2,1","3,4"],dossier:"A Warden duel. The opposing firewall swaps tiles while its matrix absorbs incoming damage.",archive:"SECURITY // All perimeter alarms suppressed by override. Authorized by: [unreadable]."},
+              {id:"c7",layerId:"03", pressure: 2.7,mastery:{kind:"markers",target:3,label:"Clear all 3 defence markers and win",bonus:12},index:7,name:"Backup Array",exit:false,duel:false,x:648,y:806,hp:175,shieldCap:30,queue:["harden","scan","traceSpike"],matrix:["2,4"],quarantine:["2,1","3,3"],dossier:"Both protections are active. Choose matches that release cells and strip the matrix.",archive:"BACKUP // Snapshot diff: the subject appeared in the archive before its original file was created."},
+              {id:"c8",layerId:"03", pressure: 4.2,mastery:{kind:"turns",target:16,label:"Defeat all three phases in 16 turns or fewer",bonus:12},index:8,name:"Mainframe Sentinel",exit:true,duel:true,boss:true,x:810,y:538,hp:275,shieldCap:30,queue:["scan","harden"],matrix:["2,2","3,3"],dossier:"Three phases: Warden, Quarantine, Sentinel. Damage stops at each phase gate until the opponent's next turn. Recover the PRISM evolution.",archive:"SENTINEL // You were never outside the network. Someone opened the door. NEXT: RESEARCH FACILITY."}
             ],
             initialNodeStates:{c1:"locked",c2:"locked",c3:"locked",c4:"locked",c5:"locked",c6:"locked",c7:"locked",c8:"locked"}
           },
@@ -6343,14 +6349,14 @@
             unlockRequiresNode:{layerId:"03",nodeId:"c8"},totalNodes:8,mirroredX:false,shieldCap:34,baseData:44,exitDataMultiplier:2,firstClearSP:1,exitFirstClearSP:3,
             edges:[["r1","r2"],["r1","r3"],["r2","r4"],["r2","r5"],["r3","r4"],["r3","r5"],["r4","r6"],["r4","r7"],["r5","r6"],["r5","r7"],["r6","r8"],["r7","r8"]],
             nodes:[
-              {id:"r1",layerId:"04",index:1,name:"Observation Console",mapLabel:"OBS. CONSOLE",exit:false,duel:false,x:108,y:582,hp:150,shieldCap:22,queue:["scan","harden","scan"],unstable:["2,2","3,3"],mastery:{kind:"stabilize",target:2,label:"Stabilise both volatile cells and win",bonus:16},dossier:"Volatile U cells are open on odd turns, sealed on even turns. Match beside them on any turn to stabilise them permanently.",archive:"OBSERVATION // The subject did not escape. It was transferred into a simulated exit."},
-              {id:"r2",layerId:"04",index:2,name:"Specimen Archive",exit:false,duel:false,x:288,y:302,hp:155,shieldCap:26,queue:["scan","scan","harden"],adaptive:true,mastery:{kind:"turns",target:12,label:"Clear in 12 turns or fewer",bonus:16},dossier:"Mirror response: primary red match prompts Harden next turn; primary orange prompts Trace Spike; all others prompt Scan. The next response is always announced.",archive:"SPECIMEN // Trial 07: identity stable. Trial 08: identity disputed. Both samples report being the original."},
-              {id:"r3",layerId:"04",index:3,name:"Sensor Hub",exit:false,duel:false,x:288,y:818,hp:155,shieldCap:26,queue:["scan","traceSpike","scan"],unstable:["1,2","3,4","4,1"],mastery:{kind:"pressure",target:35,label:"Clear with 35% trace or less",bonus:16},dossier:"Three volatile sensors alternate sealed/open. A lit U indicates the cell can be swapped now; U× indicates it cannot.",archive:"SENSOR // The expected external signal is absent. The observer itself is generating the reading."},
-              {id:"r4",layerId:"04",index:4,name:"Calibration Station",mapLabel:"CAL. STATION",exit:false,duel:false,x:468,y:280,hp:165,shieldCap:30,queue:["harden","scan","traceSpike"],unstable:["2,1","3,4"],adaptive:true,mastery:{kind:"stabilize",target:2,label:"Stabilise both volatile cells and win",bonus:16},dossier:"Alternating cells and Mirror response. Red → Harden; orange → Trace Spike; other primary matches → Scan next turn.",archive:"CALIBRATION // The control group has been removed. The experiment now measures the response of the observer."},
-              {id:"r5",layerId:"04",index:5,name:"Containment Monitor",mapLabel:"CONT. MONITOR",exit:false,duel:true,x:468,y:829,hp:165,shieldCap:30,queue:["scan","harden"],unstable:["1,1","4,4"],mastery:{kind:"pressure",target:40,label:"Clear with 40% decay or less",bonus:16},dossier:"Instrumented duel. Odd turns permit all volatile cells; even turns seal them for both participants. Adjacent matches permanently stabilise them.",archive:"CONTAINMENT // Former procedure: protect the system from the subject. Current procedure: protect the subject from the observer."},
-              {id:"r6",layerId:"04",index:6,name:"Test Terminal",exit:false,duel:false,x:648,y:325,hp:170,shieldCap:32,queue:["scan","traceSpike","harden"],matrix:["2,4"],unstable:["1,2","4,3"],adaptive:true,mastery:{kind:"shards",target:3,label:"Earn at least 3 shards in one clear",bonus:16},dossier:"One matrix absorbs incoming damage. Two volatile cells cycle. Red → Harden; orange → Trace Spike; other primary matches → Scan next turn.",archive:"TEST // Response does not match prediction. The subject has reached a decision the model cannot represent."},
-              {id:"r7",layerId:"04",index:7,name:"Quarantine Core",exit:false,duel:true,x:648,y:806,hp:175,shieldCap:34,queue:["scan","harden"],quarantine:["2,3"],unstable:["1,1","4,4"],mastery:{kind:"stabilize",target:2,label:"Stabilise both volatile cells and win",bonus:16},dossier:"One fixed quarantine cell and two volatile U cells. Plan the alternating windows, or match beside marked cells to release them.",archive:"QUARANTINE // Experimenter A requests termination. Experimenter B authorises continuation. Audit signature: identical."},
-              {id:"r8",layerId:"04",index:8,name:"Experimental Guardian",mapLabel:"GUARDIAN",exit:true,duel:true,boss:true,x:810,y:538,hp:228,shieldCap:34,queue:["scan","harden"],unstable:["2,2","3,3"],mastery:{kind:"turns",target:18,label:"Defeat all phases in 18 turns or fewer",bonus:16},dossier:"Three phases: Specimen, Containment, Experiment. Alternating seals and matrix gates protect the Guardian. Recover LATTICE evolution.",archive:"GUARDIAN // I was not guarding the experiment. I was keeping the observer in. NEXT: RESTRICTED CENTRAL NETWORK."}
+              {id:"r1",layerId:"04", pressure: 2.7,index:1,name:"Observation Console",mapLabel:"OBS. CONSOLE",exit:false,duel:false,x:108,y:582,hp:175,shieldCap:22,queue:["scan","harden","scan"],unstable:["2,2","3,3"],mastery:{kind:"stabilize",target:2,label:"Stabilise both volatile cells and win",bonus:16},dossier:"Volatile U cells are open on odd turns, sealed on even turns. Match beside them on any turn to stabilise them permanently.",archive:"OBSERVATION // The subject did not escape. It was transferred into a simulated exit."},
+              {id:"r2",layerId:"04", pressure: 2.8,index:2,name:"Specimen Archive",exit:false,duel:false,x:288,y:302,hp:185,shieldCap:26,queue:["scan","scan","harden"],adaptive:true,mastery:{kind:"turns",target:12,label:"Clear in 12 turns or fewer",bonus:16},dossier:"Mirror response: primary red match prompts Harden next turn; primary orange prompts Trace Spike; all others prompt Scan. The next response is always announced.",archive:"SPECIMEN // Trial 07: identity stable. Trial 08: identity disputed. Both samples report being the original."},
+              {id:"r3",layerId:"04", pressure: 2.7,index:3,name:"Sensor Hub",exit:false,duel:false,x:288,y:818,hp:185,shieldCap:26,queue:["scan","traceSpike","scan"],unstable:["1,2","3,4","4,1"],mastery:{kind:"pressure",target:35,label:"Clear with 35% trace or less",bonus:16},dossier:"Three volatile sensors alternate sealed/open. A lit U indicates the cell can be swapped now; U× indicates it cannot.",archive:"SENSOR // The expected external signal is absent. The observer itself is generating the reading."},
+              {id:"r4",layerId:"04", pressure: 2.8,index:4,name:"Calibration Station",mapLabel:"CAL. STATION",exit:false,duel:false,x:468,y:280,hp:190,shieldCap:30,queue:["harden","scan","traceSpike"],unstable:["2,1","3,4"],adaptive:true,mastery:{kind:"stabilize",target:2,label:"Stabilise both volatile cells and win",bonus:16},dossier:"Alternating cells and Mirror response. Red → Harden; orange → Trace Spike; other primary matches → Scan next turn.",archive:"CALIBRATION // The control group has been removed. The experiment now measures the response of the observer."},
+              {id:"r5",layerId:"04", pressure: 2.9,index:5,name:"Containment Monitor",mapLabel:"CONT. MONITOR",exit:false,duel:true,x:468,y:829,hp:175,shieldCap:30,queue:["scan","harden"],unstable:["1,1","4,4"],mastery:{kind:"pressure",target:40,label:"Clear with 40% decay or less",bonus:16},dossier:"Instrumented duel. Odd turns permit all volatile cells; even turns seal them for both participants. Adjacent matches permanently stabilise them.",archive:"CONTAINMENT // Former procedure: protect the system from the subject. Current procedure: protect the subject from the observer."},
+              {id:"r6",layerId:"04", pressure: 2.8,index:6,name:"Test Terminal",exit:false,duel:false,x:648,y:325,hp:195,shieldCap:32,queue:["scan","traceSpike","harden"],matrix:["2,4"],unstable:["1,2","4,3"],adaptive:true,mastery:{kind:"shards",target:3,label:"Earn at least 3 shards in one clear",bonus:16},dossier:"One matrix absorbs incoming damage. Two volatile cells cycle. Red → Harden; orange → Trace Spike; other primary matches → Scan next turn.",archive:"TEST // Response does not match prediction. The subject has reached a decision the model cannot represent."},
+              {id:"r7",layerId:"04", pressure: 3,index:7,name:"Quarantine Core",exit:false,duel:true,x:648,y:806,hp:195,shieldCap:34,queue:["scan","harden"],quarantine:["2,3"],unstable:["1,1","4,4"],mastery:{kind:"stabilize",target:2,label:"Stabilise both volatile cells and win",bonus:16},dossier:"One fixed quarantine cell and two volatile U cells. Plan the alternating windows, or match beside marked cells to release them.",archive:"QUARANTINE // Experimenter A requests termination. Experimenter B authorises continuation. Audit signature: identical."},
+              {id:"r8",layerId:"04", pressure: 4.4,index:8,name:"Experimental Guardian",mapLabel:"GUARDIAN",exit:true,duel:true,boss:true,x:810,y:538,hp:306,shieldCap:34,queue:["scan","harden"],unstable:["2,2","3,3"],mastery:{kind:"turns",target:18,label:"Defeat all phases in 18 turns or fewer",bonus:16},dossier:"Three phases: Specimen, Containment, Experiment. Alternating seals and matrix gates protect the Guardian. Recover LATTICE evolution.",archive:"GUARDIAN // I was not guarding the experiment. I was keeping the observer in. NEXT: RESTRICTED CENTRAL NETWORK."}
             ],
             initialNodeStates:{r1:"locked",r2:"locked",r3:"locked",r4:"locked",r5:"locked",r6:"locked",r7:"locked",r8:"locked"}
           }
@@ -6360,7 +6366,7 @@
           costs: [1, 1, 1, 5],
           branches: {
             stealth: [
-              { id: "quiet_boot", name: "Quiet Boot", desc: "All trace gains x0.85", cost: 1, master: false, mult: 0.85 },
+              { id: "quiet_boot", name: "Quiet Boot", desc: "Trace and decay gains x0.85", cost: 1, master: false, mult: 0.85 },
               { id: "signal_mask", name: "Signal Mask", desc: "Stealth tile -5 instead of -3", cost: 1, master: false, trace: -5 },
               { id: "cold_trail", name: "Cold Trail", desc: "Firewall first move pushed back one turn", cost: 1, master: false },
               { id: "phantom", name: "Phantom", desc: "First firewall move cancelled", cost: 5, master: true }
@@ -6372,10 +6378,10 @@
               { id: "swarm", name: "Swarm", desc: "Payload +4 damage per captured node in this layer", cost: 5, master: true, bonusPerNode: 4 }
             ],
             fortress: [
-              { id: "thick_shell", name: "Thick Shell", desc: "Trace capacity 125", cost: 1, master: false, capacity: 125 },
-              { id: "armour_piercer", name: "Armour Piercer", desc: "Shields halved", cost: 1, master: false, mult: 0.5 },
+              { id: "thick_shell", name: "Thick Shell", desc: "Trace and decay capacity 125", cost: 1, master: false, capacity: 125 },
+              { id: "armour_piercer", name: "Armour Piercer", desc: "Firewall shields halved, duels included", cost: 1, master: false, mult: 0.5 },
               { id: "backup_copy", name: "Backup Copy", desc: "Keep all data if traced", cost: 1, master: false },
-              { id: "citadel", name: "Citadel", desc: "Firewalls cannot Harden — Harden becomes Scan", cost: 5, master: true }
+              { id: "citadel", name: "Citadel", desc: "Harden becomes a half-strength Scan. No firewall shields in duels", cost: 5, master: true }
             ]
           }
         },
@@ -8102,7 +8108,7 @@
         }
         uxEl("ux-node-device").innerHTML=uxNodeGraphic(node);
         uxEl("ux-node-status").textContent=(alreadyCaptured?"REPLAY // ":"FIRST CLEAR // ")+(node.exit?"EXIT GATE":node.duel?"DUEL":"STANDARD LINK");
-        uxEl("ux-node-threat").textContent=uxMoveText(firstMoveId,node.duel)+(node.exit?" · Capturing this gate completes the layer.":"");
+        uxEl("ux-node-threat").textContent=uxMoveText(firstMoveId,node.duel,node.pressure)+(node.exit?" · Capturing this gate completes the layer.":"");
         const mut=equippedMutation(currentState),loadout=uxEl("mutation-loadout");
         loadout.hidden=!mut;loadout.textContent=mut?"MUTATION // "+mut.name.toUpperCase()+" · "+mut.desc:"";
         const dossier=uxEl("l3-node-dossier");dossier.hidden=!node.dossier;dossier.textContent=node.dossier||"";
@@ -8987,7 +8993,55 @@
       function l3IsQuarantined(r,c,bs=breachState) {
         return Boolean(bs?.modifier?.quarantine?.includes(r+","+c)||(l4Sealed(bs)&&bs.modifier.unstable.includes(r+","+c)));
       }
+      /* Layer 01 device rules. Each one is announced in the status line before it
+         can hurt, and depends only on the turn number, so checkpoints stay simple.
+         Checkpoints saved before these rules existed have no trait and resume as they were. */
+      const WATCH_TRACE=10,SWEEP_TRACE=8,JAM_ROWS=[3,1,4,2];
+      function jamRowAt(turn){return turn%3===0?JAM_ROWS[(turn/3-1)%JAM_ROWS.length]:-1;}
+      function jamRow(bs=breachState){
+        return bs?.trait==="jam"&&bs.traitBypass!==bs.turnNumber?jamRowAt(bs.turnNumber):-1;
+      }
+      function sweepCol(bs=breachState){return bs?.trait==="sweep"?(bs.turnNumber*2+1)%BOARD_SIZE:-1;}
+      function lockdownMult(bs=breachState){return bs?.trait==="lockdown"?1+.25*Math.floor((bs.turnNumber-1)/3):1;}
+      function crosstalkLie(move,bs=breachState){
+        if(bs?.trait!=="crosstalk"||bs.turnNumber%2)return null;
+        return move==="traceSpike"?"scan":"traceSpike";
+      }
+      /* Extra trace the player's own first match would cost on this device. */
+      function traitPenalty(primaryType,cells,bs=breachState){
+        if(bs?.trait==="watch"&&primaryType&&primaryType===bs.traitLast)return WATCH_TRACE;
+        if(bs?.trait==="sweep"&&cells.some(cell=>cell.c===sweepCol(bs)))return SWEEP_TRACE;
+        return 0;
+      }
+      function applyTraitMatch(result){
+        const cost=traitPenalty(result.primaryType,result.cells);
+        if(cost){
+          breachState.trace+=cost;triggerTraceRiseFx();
+          uxLog((breachState.trait==="watch"?"MOTION SEEN · SAME TYPE TWICE":"SWEEP HIT · LIT COLUMN")+" · +"+cost+" TRACE");
+        }
+        breachState.traitLast=result.primaryType;
+      }
+      function traitStatus(bs=breachState){
+        if(bs?.trait==="jam"){
+          const row=jamRow(bs),next=jamRowAt(bs.turnNumber+1);
+          return row>=0?"PAPER JAM · ROW "+(row+1)+" LOCKED THIS TURN":next>=0?"PAPER JAM · ROW "+(next+1)+" LOCKS NEXT TURN":"PAPER FEED CLEAR";
+        }
+        if(bs?.trait==="watch")return bs.traitLast?"MOTION SENSOR · "+CONFIG.TILES[bs.traitLast].label+" AGAIN = +"+WATCH_TRACE+" TRACE":"MOTION SENSOR · DO NOT REPEAT YOURSELF";
+        if(bs?.trait==="sweep")return "SWEEP · MATCH THROUGH COLUMN "+(sweepCol(bs)+1)+" = +"+SWEEP_TRACE+" TRACE";
+        if(bs?.trait==="crosstalk")return bs.turnNumber%2?"LINE CLEAR · NEXT IS TRUE":"CROSSTALK · NEXT IS LYING. EXPECT THE OTHER ONE";
+        if(bs?.trait==="lockdown")return "LOCKDOWN · FIREWALL HITS ×"+lockdownMult(bs).toFixed(2)+" · RISES ON TURN "+(Math.floor((bs.turnNumber-1)/3)*3+4);
+        return "";
+      }
+      function traitRefreshTurn(){
+        if(!breachState?.trait)return;
+        /* A jam can never leave the board without a legal move. */
+        if(jamRow()>=0&&!hasAnyValidMove(board,true)){
+          breachState.traitBypass=breachState.turnNumber;uxLog("JAM CLEARED · NO OTHER MOVE WAS LEFT.");
+        }
+        renderBoard();
+      }
       function l3SwapAllowed(a,b,bs=breachState) {
+        const jam=jamRow(bs);if(jam>=0&&(a.r===jam||b.r===jam))return false;
         return !l3IsQuarantined(a.r,a.c,bs)&&!l3IsQuarantined(b.r,b.c,bs);
       }
       function l3ReleaseMarks(cells,bs=breachState) {
@@ -9064,8 +9118,9 @@
       function l3RenderStatus() {
         const box=uxEl("l3-modifier-status"),m=breachState?.modifier;
         if(!box)return;
-        box.hidden=!m||(!m.boss&&!m.matrix.length&&!m.quarantine.length&&!m.unstable?.length&&!m.adaptive);
-        if(!m){delete box.dataset.phase;return;}
+        const trait=traitStatus();
+        box.hidden=!trait&&(!m||(!m.boss&&!m.matrix.length&&!m.quarantine.length&&!m.unstable?.length&&!m.adaptive));
+        if(!m){delete box.dataset.phase;if(box.textContent!==trait)box.textContent=trait;return;}
         box.dataset.phase=String(m.phase);
         const parts=[];
         if(m.boss)parts.push("PHASE "+m.phase+"/3 · "+(breachState.layerId==="04"?["","SPECIMEN","CONTAINMENT","EXPERIMENT"]:["","WARDEN","QUARANTINE","SENTINEL"])[m.phase]+(m.phase<3?" · NEXT GATE "+l3BossGate()+" HP":""));
@@ -9077,6 +9132,7 @@
         box.textContent=parts.join(" | ");
       }
       function l4RefreshTurn(){
+        traitRefreshTurn();
         if(breachState?.layerId!=="04"||!breachState.modifier?.unstable?.length)return;
         l3EnsurePlayableBoard();
         if(breachState.isDuel)breachState.intendedFirewallSwap=pickFirewallDuelSwap(board);
@@ -9197,7 +9253,10 @@
             btn.setAttribute("data-type", tile ? tile.type : "");
             const key=r+","+c,m=breachState?.modifier;
             const matrix=Boolean(m?.matrix?.includes(key)),quarantine=l3IsQuarantined(r,c),unstable=Boolean(m?.unstable?.includes(key));
-            btn.setAttribute("aria-label",formatTileAriaLabel(tile,r,c)+(matrix?", matrix protected":"")+(unstable?(quarantine?", volatile sealed, cannot swap":", volatile open, seals next turn"):quarantine?", quarantined, cannot swap":""));
+            const jammed=r===jamRow(),swept=c===sweepCol();
+            if(jammed){btn.dataset.jammed="true";btn.setAttribute("aria-disabled","true");}
+            if(swept)btn.dataset.swept="true";
+            btn.setAttribute("aria-label",formatTileAriaLabel(tile,r,c)+(jammed?", row jammed, cannot swap":"")+(swept?", in radar sweep":"")+(matrix?", matrix protected":"")+(unstable?(quarantine?", volatile sealed, cannot swap":", volatile open, seals next turn"):quarantine?", quarantined, cannot swap":""));
             if(matrix)btn.dataset.l3Matrix="true";
             if(unstable)btn.dataset.l4Unstable=l4Sealed()?"sealed":"open";
             if(quarantine){btn.dataset.l3Quarantine="true";btn.setAttribute("aria-disabled","true");}
@@ -9214,6 +9273,8 @@
               breachState.isDuel &&
               !breachState.ended &&
               !breachState.firewallSwapCancelled &&
+              !breachState.phantomCancelFirst &&
+              !(breachState.firstMoveDelayTurns > 0) &&
               breachState.intendedFirewallSwap
             ) {
               const sw = breachState.intendedFirewallSwap;
@@ -9905,8 +9966,11 @@
       const breachDataTextEl = document.getElementById("breach-data-text");
       const breachDecayTextEl = document.getElementById("breach-decay-text");
       const breachDecayBarEl = document.getElementById("breach-decay-bar");
+      function decayCapacity(bs) {
+        return bs && bs.decayCapacity || CONFIG.DUEL.decayMax;
+      }
       function decayLabel(value) {
-        return "DECAY " + Math.round(value) + "/" + CONFIG.DUEL.decayMax;
+        return "DECAY " + Math.round(value) + "/" + decayCapacity(breachState);
       }
       const duelDeadPixelsEl = document.getElementById("duel-dead-pixels");
       const breachTelegraphEl = document.getElementById("breach-telegraph");
@@ -10596,7 +10660,7 @@
       let duelCorruptRestoreTimer = null;
 
       function getDecayTier(decayVal) {
-        const d = Math.max(0, Math.min(CONFIG.DUEL.decayMax, Number(decayVal) || 0));
+        const d = Math.max(0, Math.min(100, 100 * (Number(decayVal) || 0) / decayCapacity(breachState)));
         if (d >= CONFIG.DUEL.tierThresholds[2]) return 3;
         if (d >= CONFIG.DUEL.tierThresholds[1]) return 2;
         if (d >= CONFIG.DUEL.tierThresholds[0]) return 1;
@@ -10624,7 +10688,9 @@
         if (breachTelegraphEl && !powerupTelegraphText) {
           targets.push({
             el: breachTelegraphEl,
-            restore: breachState.firewallSwapCancelled
+            restore: breachState.firstMoveDelayTurns > 0
+              ? "NEXT: FIREWALL SWAP · DELAYED"
+              : breachState.firewallSwapCancelled || breachState.phantomCancelFirst
               ? "NEXT: FIREWALL SWAP · CANCELLED"
               : "NEXT: FIREWALL SWAP · RAISES DECAY"
           });
@@ -10707,7 +10773,7 @@
 
       function setDuelDecay(val) {
         if (!breachState || !breachState.isDuel) return 0;
-        const clamped = Math.max(0, Math.min(CONFIG.DUEL.decayMax, Math.round(Number(val) || 0)));
+        const clamped = Math.max(0, Math.min(decayCapacity(breachState), Math.round(Number(val) || 0)));
         breachState.decay = clamped;
         breachState.decayTier = getDecayTier(clamped);
         applyDuelDecayVisuals(clamped);
@@ -10858,7 +10924,7 @@
         const isDuel = Boolean(node && node.duel);
         const mods = computeSkillMods(currentState, layerCfg.id);
         const queue = rawQueue.map(function (m) {
-          return mods.citadelNoHarden && m === "harden" ? "scan" : m;
+          return mods.citadelNoHarden && m === "harden" ? "weakScan" : m;
         });
         return {
           nodeId: node.id,
@@ -10877,16 +10943,20 @@
           fwShieldCap: Number.isFinite(fwShieldCap) ? fwShieldCap : null,
           trace: 0,
           traceCapacity: mods.traceCapacity,
-          traceGainMult: isDuel ? 1 : mods.traceGainMult,
+          trait: node.trait || null,
+          traitLast: null,
+          traitBypass: 0,
+          decayCapacity: mods.traceCapacity,
+          traceGainMult: mods.traceGainMult * (node.pressure || 1),
           stealthTileTrace: mods.stealthTileTrace,
           exploitDamage: mods.exploitDamage,
           dataMult: mods.dataMult,
           shieldMult: mods.shieldMult,
           keepAllDataOnTraced: mods.keepAllDataOnTraced,
           citadelNoHarden: mods.citadelNoHarden,
-          firstMoveDelayTurns: isDuel ? 0 : mods.firstMoveDelayTurns,
+          firstMoveDelayTurns: mods.firstMoveDelayTurns,
           holdTelegraphOnce: false,
-          phantomCancelFirst: isDuel ? false : mods.phantomCancelFirst,
+          phantomCancelFirst: mods.phantomCancelFirst,
           payloadCharge: 0,
           payloadRequired: mods.payloadRequired,
           payloadDamage: mods.payloadDamage,
@@ -10947,12 +11017,12 @@
             const dVal = Math.round(breachState.decay);
             breachDecayTextEl.textContent = decayLabel(dVal);
             if (breachDecayTextEl.classList) {
-              if (dVal >= 75) breachDecayTextEl.classList.add("is-high");
+              if (dVal >= decayCapacity(breachState) * 0.75) breachDecayTextEl.classList.add("is-high");
               else breachDecayTextEl.classList.remove("is-high");
             }
           }
           if (breachDecayBarEl) {
-            const decayRatio = Math.max(0, Math.min(1, breachState.decay / CONFIG.DUEL.decayMax));
+            const decayRatio = Math.max(0, Math.min(1, breachState.decay / decayCapacity(breachState)));
             breachDecayBarEl.style.transform = "scaleX(" + decayRatio + ")";
             breachDecayBarEl.classList.toggle("is-high", decayRatio >= 0.75);
           }
@@ -10978,7 +11048,10 @@
             breachTelegraphEl.textContent = powerupTelegraphText;
             breachTelegraphEl.classList.remove("is-cancelled");
           } else if (breachState.isDuel) {
-            if (breachState.firewallSwapCancelled) {
+            if (breachState.firstMoveDelayTurns > 0) {
+              breachTelegraphEl.textContent = "NEXT: FIREWALL SWAP · DELAYED";
+              breachTelegraphEl.classList.add("is-cancelled");
+            } else if (breachState.firewallSwapCancelled || breachState.phantomCancelFirst) {
               breachTelegraphEl.textContent = "NEXT: FIREWALL SWAP · CANCELLED";
               breachTelegraphEl.classList.add("is-cancelled");
             } else {
@@ -10987,8 +11060,9 @@
             }
           } else {
             const rawMoveId = breachState.telegraphedMove;
-            const displayMoveId = breachState.citadelNoHarden && rawMoveId === "harden" ? "scan" : rawMoveId;
-            const moveDef = CONFIG.FIREWALL.moves[displayMoveId];
+            const displayMoveId = breachState.citadelNoHarden && rawMoveId === "harden" ? "weakScan" : rawMoveId;
+            const lie = crosstalkLie(displayMoveId);
+            const moveDef = CONFIG.FIREWALL.moves[lie || displayMoveId];
             const moveLabel = moveDef ? moveDef.label : "SCAN";
             if (breachState.telegraphCancelled || breachState.phantomCancelFirst) {
               breachTelegraphEl.textContent = "NEXT: " + moveLabel + " · CANCELLED";
@@ -11005,9 +11079,9 @@
         renderPayloadPips();uxSetDanger();l3RenderStatus();renderMutationHUD();
         if(!powerupTelegraphText && breachTelegraphEl && !breachTelegraphEl.classList.contains("is-cancelled")){
           const raw=breachState.telegraphedMove;
-          const move=CONFIG.FIREWALL.moves[breachState.citadelNoHarden&&raw==="harden"?"scan":raw];
+          const lie=crosstalkLie(raw),move=CONFIG.FIREWALL.moves[lie||(breachState.citadelNoHarden&&raw==="harden"?"weakScan":raw)];
           if(breachState.isDuel)breachTelegraphEl.textContent="NEXT: FIREWALL SWAP · RAISES DECAY";
-          else if(move){breachTelegraphEl.textContent="NEXT: "+move.label+(move.trace?" · +"+Math.round(move.trace*breachState.traceGainMult)+" TRACE":move.shield?" · SHIELD":"");}
+          else if(move){breachTelegraphEl.textContent="NEXT: "+move.label+(move.trace?" · +"+Math.round(move.trace*breachState.traceGainMult)+" TRACE":move.shield?" · SHIELD":"")+(lie?" ?":"");}
         }
       }
 
@@ -11028,7 +11102,7 @@
       // recorded in the existing stable-turn checkpoint.
       function breachMutation(){return CONFIG.MUTATIONS.find(d=>d.id===breachState?.mutation)||null;}
       function mutationPressure(){return breachState.isDuel?breachState.decay:breachState.trace;}
-      function mutationCapacity(){return breachState.isDuel?CONFIG.DUEL.decayMax:breachState.traceCapacity;}
+      function mutationCapacity(){return breachState.isDuel?decayCapacity(breachState):breachState.traceCapacity;}
       function mutationSetPressure(value){
         if(breachState.isDuel)setDuelDecay(value);
         else breachState.trace=Math.max(0,Math.round(value));
@@ -11164,7 +11238,7 @@
         } else if (payloadFiredNow) {
           announce("Payload fired, " + breachState.payloadDamage + " damage. Firewall HP " + breachState.fwHp);
         } else if (raw.stealth > 0) {
-          announce("Trace " + Math.round(breachState.isDuel ? breachState.decay : breachState.trace) + " of " + (breachState.isDuel ? CONFIG.DUEL.decayMax : breachState.traceCapacity));
+          announce("Trace " + Math.round(breachState.isDuel ? breachState.decay : breachState.trace) + " of " + (breachState.isDuel ? decayCapacity(breachState) : breachState.traceCapacity));
         }
         if (breachState.trace > prevTrace) {
           triggerTraceRiseFx();
@@ -11200,9 +11274,9 @@
         }
 
         let moveId = breachState.telegraphedMove;
-        /* Citadel master: Harden becomes Scan */
+        /* Citadel master: Harden becomes a half-strength Scan */
         if (breachState.citadelNoHarden && moveId === "harden") {
-          moveId = "scan";
+          moveId = "weakScan";
         }
         const move = CONFIG.FIREWALL.moves[moveId];
         if (!move) return;
@@ -11243,7 +11317,7 @@
         breachState.queueIndex = (breachState.queueIndex + 1) % breachState.queue.length;
         const nextMove = l4AdaptiveMove(breachState.queue[breachState.queueIndex]);
         breachState.telegraphedMove = breachState.citadelNoHarden && nextMove === "harden"
-          ? "scan"
+          ? "weakScan"
           : nextMove;
         breachState.turnNumber += 1;l4RefreshTurn();
         renderBreachHUD();
@@ -11361,7 +11435,7 @@
         return false;
       }
       function recordPressure(bs){
-        return Math.max(0,Math.min(100,Math.ceil(100*(bs.isDuel?bs.decay/CONFIG.DUEL.decayMax:bs.trace/Math.max(1,bs.traceCapacity)))));
+        return Math.max(0,Math.min(100,Math.ceil(100*(bs.isDuel?bs.decay/decayCapacity(bs):bs.trace/Math.max(1,bs.traceCapacity)))));
       }
       function bankPersonalRecord(node,bs,dataEarned){
         const map=currentState.records||(currentState.records={}),old=map[node.id];
@@ -11530,7 +11604,7 @@
         }
         const fwRuns = findFirewallMatches(board);
         if (fwRuns.length === 0) {
-          if (breachState.decay >= CONFIG.DUEL.decayMax && !mutationPreventLoss()) {
+          if (breachState.decay >= decayCapacity(breachState) && !mutationPreventLoss()) {
             endBreach("TRACED");
             if (typeof onComplete === "function") onComplete("TRACED");
             return;
@@ -11553,9 +11627,22 @@
         });
 
         /* Firewall matches ONLY affect player screen decay (no data, charge, shards, snippets, power-ups) */
-        setDuelDecay(breachState.decay + impact.decay);
-        triggerFirewallMoveFx(impact.decay >= 12);
-        triggerShake(impact.decay >= 12 ? 4 : 2);
+        const decayGain = Math.min(
+          Math.max(0, CONFIG.DUEL.maxDecayPerTurn - (breachState.turnDecay || 0)),
+          Math.max(1, Math.round(impact.decay * (breachState.traceGainMult || 1) * lockdownMult()))
+        );
+        breachState.turnDecay = (breachState.turnDecay || 0) + decayGain;
+        /* From Layer 02 the firewall's Data matches feed its shield. */
+        const dataCells = impact.cells.filter(function (cell) { return cell.type === "data"; }).length;
+        if (dataCells && breachState.fwShieldCap > 0 && !breachState.citadelNoHarden) {
+          const before = breachState.fwShield;
+          breachState.fwShield = Math.min(breachState.fwShieldCap,
+            before + Math.round(dataCells * CONFIG.DUEL.shieldPerDataTile * breachState.shieldMult));
+          if (breachState.fwShield > before) uxLog("FIREWALL MATCHED DATA · SHIELD +" + (breachState.fwShield - before));
+        }
+        setDuelDecay(breachState.decay + decayGain);
+        triggerFirewallMoveFx(decayGain >= 12);
+        triggerShake(decayGain >= 12 ? 4 : 2);
         renderBoard(matchedKeys);
 
         window.setTimeout(function () {
@@ -11576,9 +11663,17 @@
         if (!breachState || breachState.ended) return;
         const activeSession = breachSessionId;
 
-        if (breachState.firewallSwapCancelled) {
-          breachState.firewallSwapCancelled = false;
-          breachState.telegraphCancelled = false;
+        /* Cold Trail, then Phantom, then a cancelled swap: one skipped turn each. */
+        if (breachState.firstMoveDelayTurns > 0 || breachState.phantomCancelFirst || breachState.firewallSwapCancelled) {
+          if (breachState.firstMoveDelayTurns > 0) {
+            breachState.firstMoveDelayTurns -= 1;
+            uxLog("COLD TRAIL · FIREWALL SWAP DELAYED.");
+          } else {
+            if (breachState.phantomCancelFirst) uxLog("PHANTOM · FIREWALL SWAP CANCELLED.");
+            breachState.phantomCancelFirst = false;
+            breachState.firewallSwapCancelled = false;
+            breachState.telegraphCancelled = false;
+          }
           if(l3EnsurePlayableBoard())renderBoard();
           breachState.intendedFirewallSwap = pickFirewallDuelSwap(board);
           breachState.turnNumber += 1;l4RefreshTurn();
@@ -11589,6 +11684,7 @@
           return;
         }
 
+        breachState.turnDecay = 0;
         const swap = pickFirewallDuelSwap(board);
         breachState.intendedFirewallSwap = null;
         if (!swap) {
@@ -11679,7 +11775,7 @@
           breachState.queueIndex = (breachState.queueIndex + 1) % breachState.queue.length;
           const nextMove = breachState.queue[breachState.queueIndex];
           breachState.telegraphedMove = breachState.citadelNoHarden && nextMove === "harden"
-            ? "scan"
+            ? "weakScan"
             : nextMove;
           breachState.queueAlreadyAdvanced = true;
         }
@@ -12151,6 +12247,7 @@
         l3ReleaseMarks(result.cells);
         /* 2. Apply base effects (exploit, stealth, data, payload, zeroday, shards) */
         applyWaveEffects(result);
+        if(isInitialWave&&breachState?.trait){applyTraitMatch(result);renderBreachHUD();}
 
         const powerupGroups = classifyPowerupGroups(runs, isInitialWave);
 
@@ -12237,7 +12334,7 @@
         const dist = Math.abs(a.r - b.r) + Math.abs(a.c - b.c);
         if (dist !== 1) return false;
         if(!l3SwapAllowed(a,b)){
-          selectedCell=null;renderBoard();uxLog((breachState.layerId==="04"?"SEALED":"QUARANTINED")+" · MATCH BESIDE THE MARKED CELL. NO TURN LOST.");uxResetHint();return false;
+          selectedCell=null;renderBoard();uxLog(jamRow()>=0?"ROW JAMMED · IT CLEARS NEXT TURN. NO TURN LOST.":(breachState.layerId==="04"?"SEALED":"QUARANTINED")+" · MATCH BESIDE THE MARKED CELL. NO TURN LOST.");uxResetHint();return false;
         }
         uxClearHint();boardBusy = true;renderMutationHUD();
         selectedCell = null;
@@ -13401,6 +13498,7 @@
         scoreMatchRuns: scoreMatchRuns,
         dropAndRefill: dropAndRefill,
         attemptSwap: attemptSwap,
+        swapAllowed: l3SwapAllowed,
         renderBoard: renderBoard,
         renderBreachHUD: renderBreachHUD,
         applyDamageToFirewall: applyDamageToFirewall,
@@ -14198,6 +14296,8 @@
           if(!n||n.layerId!==cp.breach.layerId||getLayerStateMap(n.layerId,currentState)[n.id]==="locked")return null;
           if(!Array.isArray(cp.grid)||cp.grid.length!==BOARD_SIZE||cp.grid.some(row=>!Array.isArray(row)||row.length!==BOARD_SIZE||row.some(type=>!Object.prototype.hasOwnProperty.call(CONFIG.TILES,type))))return null;
           if(!Number.isFinite(cp.breach.fwHp)||cp.breach.fwHp<=0||cp.breach.fwHp>n.hp||!Number.isFinite(cp.breach.turnNumber))return null;
+          if(cp.breach.trait!=null&&cp.breach.trait!==n.trait)return null;
+          if(cp.breach.traitLast!=null&&!Object.prototype.hasOwnProperty.call(CONFIG.TILES,cp.breach.traitLast))return null;
           if(!cp.scores||!cp.match||!Number.isFinite(cp.shards))return null;
           if(cp.breach.metrics!==undefined){
             const m=cp.breach.metrics;
@@ -14246,32 +14346,35 @@
       function uxLog(text) { const el=uxEl("ux-combat-log"); if(el)el.textContent=text; }
       function uxSetDanger() {
         if(!breachState||activeScreen!=="breach") {if(appEl)delete appEl.dataset.uxDanger;return;}
-        const ratio=breachState.isDuel?breachState.decay/CONFIG.DUEL.decayMax:breachState.trace/breachState.traceCapacity;
+        const ratio=breachState.isDuel?breachState.decay/decayCapacity(breachState):breachState.trace/breachState.traceCapacity;
         appEl.dataset.uxDanger=ratio>=.75?"critical":ratio>=.45?"warn":"calm";
         uxEl("ux-turn-count").textContent="TURN "+String(breachState.turnNumber).padStart(2,"0");
         uxEl("ux-gold-key").hidden=!ngxActive();
       }
-      function uxMoveText(id, duel) {
+      function uxMoveText(id, duel, pressure) {
         if(duel)return "FIREWALL SWAP · opponent matches raise decay.";
         const def=CONFIG.FIREWALL.moves[id]; if(!def)return "Firewall is waiting.";
-        if(def.trace)return def.label+" · raises trace by "+def.trace+" before modifiers.";
+        if(def.trace)return def.label+" · raises trace by "+Math.round(def.trace*(pressure||1))+" before modifiers.";
         if(def.shield)return def.label+" · adds up to "+def.shield+" shield.";
         return def.label;
       }
       function uxFindHint() {
         if(!board||boardBusy||!breachState||breachState.ended)return null;
-        const grid=board.map(row=>row.slice());
+        const grid=board.map(row=>row.slice());let risky=null;
         for(let r=0;r<BOARD_SIZE;r++)for(let c=0;c<BOARD_SIZE;c++) {
           for(const [dr,dc] of [[0,1],[1,0]]) {
             const nr=r+dr,nc=c+dc;if(nr>=BOARD_SIZE||nc>=BOARD_SIZE)continue;
             if(!l3SwapAllowed({r,c},{r:nr,c:nc}))continue;
             const tmp=grid[r][c];grid[r][c]=grid[nr][nc];grid[nr][nc]=tmp;
-            const valid=findMatches(grid,new Set([r+","+c,nr+","+nc])).length>0;
+            const runs=findMatches(grid,new Set([r+","+c,nr+","+nc])),valid=runs.length>0;
+            const scored=valid&&breachState.trait?scoreMatchRuns(grid,runs):null;
             grid[nr][nc]=grid[r][c];grid[r][c]=tmp;
+            /* Never suggest a match the device punishes while a safe one exists. */
+            if(scored&&traitPenalty(scored.primaryType,scored.cells)){risky=risky||[{r,c},{r:nr,c:nc}];continue;}
             if(valid)return [{r,c},{r:nr,c:nc}];
           }
         }
-        return null;
+        return risky;
       }
       function uxClearHint() {
         if(uxHintTimer!==null)clearTimeout(uxHintTimer);

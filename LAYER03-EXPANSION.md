@@ -22,7 +22,7 @@ Both branches are viable, optional nodes remain optional. Capturing the Layer 02
 ### Mechanics
 - **Matrix (M):** while at least one marker remains, incoming damage is multiplied by 0.65 (rounded; minimum 1). A player match on or orthogonally adjacent to a marker releases it before damage resolves.
 - **Quarantine (Q):** marked positions cannot be selected for a swap by player or firewall; tile gravity and naturally formed matches still work. Player matches on or adjacent to marks release them. Hints respect the same restrictions; if quarantine leaves no legal match, it is released with a visible message. Invalid swaps do not consume turns.
-- **Sentinel:** 210 HP with clearly previewed health gates at 140 and 70. Damage stops at the gate until turn resolution; phase 1 matrix gives way to phase 2 quarantine, then both defenses in phase 3. All three phases use the existing duel turn system, not real-world cyber operations.
+- **Sentinel:** 275 HP with clearly previewed health gates at 184 and 92. Damage stops at the gate until turn resolution; phase 1 matrix gives way to phase 2 quarantine, then both defenses in phase 3. All three phases use the existing duel turn system, not real-world cyber operations.
 - **Records and Prism:** archive text is derived from captured nodes, so replay does not grant it twice. Capturing the Sentinel unlocks Prism as a selectable cosmetic shape independently of NGX. Existing snippet currency is preserved; eight additional safe UI/logic examples extend the pool. Unconvertible shards remain banked once the pool is full.
 
 ## Verification

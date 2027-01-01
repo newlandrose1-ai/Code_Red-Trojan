@@ -19,7 +19,7 @@ identities, palettes and navigation remain.
   Exploit → Harden, Payload → Trace Spike, otherwise Scan. Existing master
   modifiers, delays, move cancellations and queue-advance powerups retain
   priority. The HUD announces the response before the following player move.
-- **Experimental Guardian:** HP 228, phase gates 152 and 76.
+- **Experimental Guardian:** HP 306, phase gates 204 and 102.
   Specimen (volatile), Containment (matrix + volatile), Experiment (matrix,
   quarantine and volatile). Each phase replaces the markings; pressure is
   unchanged by phase transitions. Normal opponent match rules and existing
