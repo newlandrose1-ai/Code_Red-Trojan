@@ -5,9 +5,9 @@ Mobile-first portrait match-3 with a CRT terminal look. **The whole game is in `
 ## Before any deploy
 NGX ownership comes from Portrait (`https://thefineline.io/api/entitlement`). There is no developer unlock, so do not add one back; `tests/ngx_entitlement.py` checks this with a fake server.
 
-**Decided by Hamish, 1 January 2027:** this repo's version, with campaign layers 03 and 04, is the one that carries on. Live still runs the older interface (saved on the `live-build-2027-01-01` branch). Its help line and next-node button have been brought over.
+**Decided by Hamish, 1 January 2027:** this version, with campaign layers 03 and 04, is the one that carries on. The older live interface is saved on the `live-build-2027-01-01` branch.
 
-Live is the Cloudflare Worker `codered-game-3`. Until this repo is connected to it in Cloudflare, pushing to `main` does not deploy. Once it is connected, every push to `main` goes live, so ask Hamish before merging.
+**Pushing to `main` updates the live game** at coderedtrojan.thefineline.io (Cloudflare Worker `codered-game-3`). Ask Hamish before merging to `main`, and never upload to Cloudflare by hand.
 
 Saves from the live build load here intact (`tests/live_save_and_flow.py`). Going back is not safe: the older live build ignores layers 03 and 04, so a rollback can lose progress made there.
 
