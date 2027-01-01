@@ -107,6 +107,20 @@ Base game, no NGX. This is the first thing that spends banked Data.
 
 **Not tested:** real people, a real phone, NGX on, a signed-in Portrait account.
 
+## Phase 6: Infection (branch `infection-phase-6`, built on phase 5)
+
+Base game, no NGX. Cosmetic only. No rules, balance, rewards or save format changed.
+
+**Built and browser-tested** (`python3 tests/infection_smoke.py`)
+- Each trace or decay loss adds a level, up to 3. Any win clears it all, including replays and bribed wins. Quitting does nothing.
+- Every level: pixel rot up the screen edges, a red status line on the home screen, and SITE 7 takes every second help line in the menus.
+  Level 2 swaps one letter for a digit in the map and device titles. Level 3 swaps three and adds a slow tear down the screen.
+- Hidden during fights. Button labels, numbers, the board and the CODE_RED: TROJAN wordmark never change. Screen readers get clean titles.
+- Stored in its own slot, `codered_infection_v1`, never in the save. Settings are in `CONFIG.INFECTION`.
+- CRT OFF and LOW EFFECTS hide the pixels. Reduced motion stops the tear.
+
+**Not tested:** real people, a real phone, a real screen reader.
+
 ## Decisions
 - Banked Data buys bribes (Hamish, 1 January 2027).
 - Mirror (Layer 04, r2): a stealth or zero-day five-match dodging its copying is a deliberate reward, and SITE 7 reacts (Hamish, 1 January 2027).
@@ -115,11 +129,11 @@ Base game, no NGX. This is the first thing that spends banked Data.
 ## Known problems, not fixed yet
 - Portrait sync sends the current banked Data. It could only go up until now. The code comment says the server keeps the
   highest number, but the card sent alongside holds the current one. Check on a signed-in account before merging.
+- At 320px wide, a long progress line on the home screen wraps into the rail below it. Not caused by phase 6.
 - A lucky first match can win a fight outright. Measured at the Blast Door: 5 of 80 first turns, all 150 HP gone.
 
 ## Planned order
-1. Infection after a loss
-2. ROOT mode (NGX candidate)
+1. ROOT mode (NGX candidate)
 
 ## Open questions for Hamish
 - Should a bribed win really skip records and mastery? Built that way, easy to change.

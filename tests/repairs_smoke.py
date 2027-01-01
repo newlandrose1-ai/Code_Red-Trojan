@@ -74,11 +74,14 @@ with sync_playwright() as p:
     page.evaluate("start('b2')")
     assert "TRACE" in page.locator("#screen-tip").inner_text()
     assert not page.locator("#breach-decay-track").is_visible() and page.locator("#fw-trace-bar").locator("..").is_visible()
-    for _ in range(4):
-        if not page.evaluate(PLAY, "stealth"): break
+    # Trace is only read out when a stealth match does no damage, so play on until one does.
+    for _ in range(20):
+        page.evaluate("()=>{const s=BreachBoard.getBreachState();s.fwHp=s.fwHpMax=9999;s.trace=40}")
+        if not page.evaluate(PLAY, "stealth"): page.evaluate("BreachBoard.generateBoard();BreachBoard.renderBoard()"); continue
         page.wait_for_function("window._done||BreachBoard.getBreachState().ended")
-        page.wait_for_timeout(150)
-    said = page.evaluate("said")
+        page.wait_for_timeout(450)
+        said = page.evaluate("said")
+        if any("of 100" in x for x in said): break
     assert any("of 100" in t for t in said), "no trace announcement heard"
     assert not any("undefined" in t or "NaN" in t for t in said)
     print("ok   trace announcements")
