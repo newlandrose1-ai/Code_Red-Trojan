@@ -5339,36 +5339,51 @@
     @keyframes infection-tear {to {top:100%}}
     /* ---------- Wireframe maps ---------- */
     #meshnet-viewport[data-wire="true"] {background-color:#010604;background-image:linear-gradient(rgba(var(--accent-rgb),.05) 1px,transparent 1px),linear-gradient(90deg,rgba(var(--accent-rgb),.05) 1px,transparent 1px);background-size:20px 20px}
-    #wf-world * {vector-effect:non-scaling-stroke}
-    #wf-world polygon,#wf-world polyline,#wf-world rect,#wf-world circle {fill:none;stroke-width:1;stroke-linejoin:round}
-    #wf-world .wf-room {stroke:rgba(var(--accent-rgb),.28);stroke-dasharray:2 4;fill:rgba(var(--accent-rgb),.025)}
+    .wf-world * {vector-effect:non-scaling-stroke}
+    .wf-world polygon,.wf-world polyline,.wf-world rect,.wf-world circle {fill:none;stroke-width:1;stroke-linejoin:round}
+    .wf-world .wf-room {stroke:rgba(var(--accent-rgb),.28);stroke-dasharray:2 4;fill:rgba(var(--accent-rgb),.025)}
     #meshnet-viewport[data-fit="true"] .wf-name,#meshnet-viewport[data-wire="true"][data-fit="true"] #meshnet-pan-hint {display:none}
     .wf-name {font:600 15px var(--font-mono);letter-spacing:.14em;fill:var(--accent-text);opacity:.55}
-    #wf-world .wf-top {fill:#04140d;stroke:rgba(var(--accent-rgb),.62)}
-    #wf-world .wf-front {fill:#020b07;stroke:rgba(var(--accent-rgb),.5)}
-    #wf-world .wf-side {fill:#010604;stroke:rgba(var(--accent-rgb),.34)}
-    #wf-world .wf-leg {stroke:rgba(var(--accent-rgb),.34)}
-    #wf-world .wf-route {stroke-width:2}
-    #wf-world .wf-route.is-locked {stroke:rgba(var(--accent-rgb),.3);stroke-width:1;stroke-dasharray:5 5}
-    #wf-world .wf-route.is-open {stroke:rgba(var(--accent-rgb),.42);stroke-width:3}
-    #wf-world .wf-route.is-captured {stroke:rgba(var(--accent-rgb),.6);stroke-width:3}
-    #wf-world .wf-route.is-route-highlight {stroke:var(--phosphor);stroke-width:5}
-    #wf-world .wf-packets {stroke:var(--phosphor);stroke-width:4;stroke-dasharray:4 20;animation:wf-flow 1.1s linear infinite}
-    #wf-world .wf-packets.is-captured {stroke-dasharray:3 45;animation-duration:2.4s;opacity:.8}
+    .wf-world .wf-top {fill:#04140d;stroke:rgba(var(--accent-rgb),.62)}
+    .wf-world .wf-front {fill:#020b07;stroke:rgba(var(--accent-rgb),.5)}
+    .wf-world .wf-side {fill:#010604;stroke:rgba(var(--accent-rgb),.34)}
+    .wf-world .wf-leg {stroke:rgba(var(--accent-rgb),.34)}
+    .wf-world .wf-route {stroke-width:2}
+    .wf-world .wf-route.is-locked {stroke:rgba(var(--accent-rgb),.3);stroke-width:1;stroke-dasharray:5 5}
+    .wf-world .wf-route.is-open {stroke:rgba(var(--accent-rgb),.42);stroke-width:3}
+    .wf-world .wf-route.is-captured {stroke:rgba(var(--accent-rgb),.6);stroke-width:3}
+    .wf-world .wf-route.is-route-highlight {stroke:var(--phosphor);stroke-width:5}
+    .wf-world .wf-packets {stroke:var(--phosphor);stroke-width:4;stroke-dasharray:4 20;animation:wf-flow 1.1s linear infinite}
+    .wf-world .wf-packets.is-captured {stroke-dasharray:3 45;animation-duration:2.4s;opacity:.8}
     @keyframes wf-flow {from{stroke-dashoffset:48}to{stroke-dashoffset:0}}
-    #wf-world .wf-ghost {stroke:rgba(var(--accent-rgb),.4);stroke-dasharray:2 5}
-    #wf-world .wf-ghost.is-locked {stroke:rgba(var(--accent-rgb),.18)}
-    #wf-world .wf-deck {stroke:#04140d;stroke-width:12}
-    #wf-world .wf-shadow {stroke:rgba(0,0,0,.55);stroke-width:8}
-    #wf-world .wf-cable {stroke:var(--ux-amber);stroke-width:1.5;stroke-dasharray:7 4;opacity:.75}
-    #wf-world .wf-cable.is-live {stroke:rgba(var(--accent-rgb),.3)}
-    #wf-world .wf-gate polygon {stroke:var(--ux-amber);fill:#140b02}
+    .wf-world .wf-ghost {stroke:rgba(var(--accent-rgb),.4);stroke-dasharray:2 5}
+    .wf-world .wf-ghost.is-locked {stroke:rgba(var(--accent-rgb),.18)}
+    .wf-world .wf-deck {stroke:#04140d;stroke-width:12}
+    .wf-world .wf-shadow {stroke:rgba(0,0,0,.55);stroke-width:8}
+    .wf-world .wf-cable {stroke:var(--ux-amber);stroke-width:1.5;stroke-dasharray:7 4;opacity:.75}
+    .wf-world .wf-cable.is-live {stroke:rgba(var(--accent-rgb),.3)}
+    .wf-world .wf-gate polygon {stroke:var(--ux-amber);fill:#140b02}
     .wf-leaf {transition:transform .6s steps(8)}
+    .wf-leaf--up {transform-box:fill-box;transform-origin:50% 0}
+    .wf-gate.is-open .wf-leaf--up {transform:scaleY(.16)}
+    .wf-world .wf-slat {stroke:var(--ux-amber);opacity:.6}
+    .wf-world .wf-gate.is-open .wf-slat {opacity:0}
+    .wf-world .wf-wire {stroke:rgba(var(--accent-rgb),.3)}
+    #meshnet-viewport[data-wire="true"][data-layer="02"] {background-image:repeating-linear-gradient(90deg,rgba(var(--accent-rgb),.05) 0 1px,transparent 1px 9px);background-size:auto}
+    .ux-node-device.is-scene {position:relative;width:100%;height:auto;aspect-ratio:12/5;max-height:150px;filter:none;display:grid;place-items:center}
+    .ux-node-device.is-scene svg.wf-view {position:absolute;inset:0;width:100%;height:100%;stroke-width:1;shape-rendering:auto}
+    .ux-node-device.is-scene svg:not(.wf-view) {position:relative;width:78px;height:58px;background:rgba(0,4,2,.86);border:1px solid var(--accent-mid);padding:4px}
+    #result-scene {aspect-ratio:360/92;max-height:92px;flex:none}
+    #result-scene[hidden] {display:none}
+    #result-scene svg:not(.wf-view) {width:58px;height:44px}
+    .result-card[data-outcome="TRACED"] #result-scene .wf-frame,.result-card[data-outcome="DECAY"] #result-scene .wf-frame {stroke:var(--danger,#ff3b3b)}
+    @media (max-height:720px) {#result-scene {display:none}}
+    .wf-frame {fill:none;stroke:var(--accent-mid);stroke-width:2}
     .wf-gate.is-open .wf-leaf--l {transform:translateX(-46px)}
     .wf-gate.is-open .wf-leaf--r {transform:translateX(46px)}
-    #wf-world .wf-gate.is-open polygon {stroke:rgba(var(--accent-rgb),.5);fill:#020b07}
-    #wf-world .wf-trail {stroke:var(--phosphor);stroke-width:4}
-    #wf-world .wf-head {fill:var(--phosphor);stroke:none}
+    .wf-world .wf-gate.is-open polygon {stroke:rgba(var(--accent-rgb),.5);fill:#020b07}
+    .wf-world .wf-trail {stroke:var(--phosphor);stroke-width:4}
+    .wf-world .wf-head {fill:var(--phosphor);stroke:none}
     .mesh-lock {position:absolute;transform:translate(-50%,-50%);min-width:52px;min-height:44px;border:0;background:transparent;color:var(--ux-amber);font-family:var(--console-display);font-size:12px;letter-spacing:.06em;text-shadow:0 0 4px #000,0 0 4px #000;padding:0}
     #meshnet-viewport[data-wire="true"] .mesh-node-label {background:rgba(0,6,3,.82);padding:1px 4px;width:max-content;max-width:108px}
     #meshnet-viewport[data-wire="true"][data-fit="true"] .mesh-node-label {max-width:66px}
@@ -5854,6 +5869,7 @@
       <section id="screen-result" class="screen" data-screen="result" aria-label="Result">
         <div class="result-card">
           <div class="result-card-kicker" id="result-kicker">LAYER 01</div>
+          <div class="ux-node-device is-scene" id="result-scene" aria-hidden="true" hidden></div>
           <h1 class="result-card-title" id="result-title">BREACH COMPLETE</h1>
           <p class="result-exit" id="result-exit"></p>
           <div class="result-card-rows" id="result-rows">
@@ -6350,12 +6366,12 @@
               ["b4", "b6"], ["b5", "b6"],
               ["b1", "b7"], ["b7", "b8"]
             ],
-            gates: [{ id: "bulkhead", name: "Bulkhead", edge: ["b1", "b7"], needs: "b6" }],
+            gates: [{ id: "bulkhead", name: "Bulkhead", edges: [["b1", "b7"]], needs: "b6", voice: "gate" }],
             /* Wireframe floor plan, drawn by buildScene. Floor units, y runs down the screen.
                A third number on a point is height. Routes pass under objects at 0 and over them above it.
                box: x, y, width, depth, height, optional lift. tank: centre x, y, radius, bottom, top. */
             map: {
-              w: 900, h: 1310, zoom: 2,
+              w: 900, h: 1310, zoom: 2, frame: "hatch",
               nodes: { b1: [450, 1095], b2: [170, 1010], b3: [740, 1010], b4: [110, 640], b5: [800, 640], b6: [150, 250], b7: [450, 470], b8: [450, 200] },
               routes: {
                 "b1-b2": [[450, 1095], [170, 1095], [170, 1010]],
@@ -6416,14 +6432,50 @@
             exitDataMultiplier: 2,
             firstClearSP: 1,
             exitFirstClearSP: 1,
+            /* In through the house to the garage motor. The roller door then lets the payphone line reach the back yard. */
             edges: [
               ["u1", "u2"], ["u1", "u3"],
-              ["u2", "u4"], ["u2", "u5"],
-              ["u3", "u4"], ["u3", "u5"],
-              ["u4", "u6"], ["u4", "u7"],
-              ["u5", "u6"], ["u5", "u7"],
+              ["u2", "u5"], ["u3", "u5"],
+              ["u5", "u4"],
+              ["u1", "u6"], ["u1", "u7"],
               ["u6", "u8"], ["u7", "u8"]
             ],
+            gates: [{ id: "roller", name: "Roller Door", edges: [["u1", "u6"], ["u1", "u7"]], needs: "u4", voice: "gate02" }],
+            /* Same fields as Layer 01, plus lines: loose line work, points may carry a height. */
+            map: {
+              w: 900, h: 1155, top: 100, zoom: 1.8, frame: "house",
+              nodes: { u1: [480, 1105], u2: [395, 890], u3: [130, 890], u4: [745, 755], u5: [265, 700], u6: [200, 460], u7: [740, 460], u8: [450, 210] },
+              routes: {
+                "u1-u2": [[480, 1105], [430, 1060], [430, 1060, 120], [395, 960, 120], [395, 960], [395, 890]],
+                "u1-u3": [[480, 1105], [130, 1105], [130, 890]],
+                "u2-u5": [[395, 890], [395, 700], [265, 700]],
+                "u3-u5": [[130, 890], [130, 700], [265, 700]],
+                "u5-u4": [[265, 700], [265, 645], [265, 645, 80], [745, 645, 80], [745, 700, 80], [745, 700], [745, 755]],
+                "u1-u6": [[480, 1105], [640, 1105], [640, 575], [200, 575], [200, 460]],
+                "u1-u7": [[480, 1105], [640, 1105], [640, 575], [740, 575], [740, 460]],
+                "u6-u8": [[200, 460], [200, 290], [450, 290], [450, 210]],
+                "u7-u8": [[740, 460], [740, 290], [450, 290], [450, 210]]
+              },
+              gates: { roller: { at: [640, 1000], half: 80, roll: true, cable: [[745, 755], [780, 755], [780, 980], [640, 1000]] } },
+              rooms: [["LOUNGE", 50, 810, 215, 190, 985], ["KITCHEN", 265, 810, 215, 190, 985], ["STUDY", 50, 610, 430, 200, 630], ["GARAGE", 530, 660, 270, 340, 685], ["GRANNY FLAT", 70, 400, 260, 120, 420], ["SHED", 655, 395, 175, 125, 415], ["BACK LANE", 40, 130, 820, 190, 305], ["FOOTPATH", 0, 1060, 900, 100, 1150]],
+              lines: [
+                [[0, 1172], [900, 1172]], [[0, 1290], [900, 1290]], [[30, 1231], [130, 1231]], [[230, 1231], [330, 1231]], [[430, 1231], [530, 1231]], [[630, 1231], [730, 1231]], [[830, 1231], [890, 1231]],
+                [[560, 1002], [540, 1172]], [[720, 1002], [740, 1172]],
+                [[470, 470], [470, 470, 100]], [[410, 430, 100], [530, 430, 100], [530, 510, 100], [410, 510, 100], [410, 430, 100]], [[435, 447, 100], [505, 447, 100], [505, 493, 100], [435, 493, 100], [435, 447, 100]], [[410, 430, 100], [530, 510, 100]], [[530, 430, 100], [410, 510, 100]],
+                [[820, 1180], [820, 1180, 170], [750, 1180, 180]], [[60, 1180], [60, 1180, 170], [130, 1180, 180]]
+              ],
+              box: [
+                [50, 610, 430, 8, 34], [50, 610, 8, 390, 34], [472, 610, 8, 390, 34], [50, 992, 300, 8, 34], [410, 992, 70, 8, 34], [50, 806, 70, 8, 34], [180, 806, 165, 8, 34], [410, 806, 70, 8, 34], [261, 860, 8, 132, 34],
+                [530, 660, 80, 8, 42], [670, 660, 130, 8, 42], [530, 660, 8, 340, 42], [792, 660, 8, 340, 42], [530, 992, 30, 8, 52], [720, 992, 80, 8, 52],
+                [595, 735, 90, 190, 24, 8], [605, 785, 70, 90, 20, 32],
+                [425, 830, 40, 60, 62], [290, 940, 60, 40, 32], [70, 840, 40, 34, 34], [190, 930, 60, 50, 26], [80, 640, 100, 40, 38], [400, 640, 50, 60, 54], [735, 880, 50, 90, 36],
+                [70, 400, 260, 8, 34], [70, 400, 8, 120, 34], [322, 400, 8, 120, 34], [70, 512, 90, 8, 34], [240, 512, 90, 8, 34], [95, 425, 50, 60, 30],
+                [655, 395, 175, 8, 34], [655, 395, 8, 125, 34], [822, 395, 8, 125, 34], [655, 512, 45, 8, 34], [780, 512, 50, 8, 34], [770, 415, 40, 50, 46],
+                [30, 348, 840, 6, 36], [30, 348, 6, 640, 30], [864, 348, 6, 640, 30],
+                [505, 180, 70, 44, 70], [285, 200, 50, 40, 44], [150, 230, 34, 30, 46], [190, 230, 34, 30, 46], [830, 1020, 30, 28, 44], [500, 1010, 22, 30, 52]
+              ],
+              tank: [[590, 470, 34, 58, 92], [110, 1030, 24, 40, 66], [650, 200, 40, 60, 100], [800, 585, 30, 50, 84]]
+            },
             nodes: [
               { id: "u1", layerId: "02", pressure: 2, index: 1, name: "Payphone", exit: false, duel: false, pctX: 88, pctY: 52, x: 792, y: 582, hp: 130, shieldCap: 24, queue: ["scan", "scan", "traceSpike"] },
               { id: "u2", layerId: "02", pressure: 2.5, index: 2, name: "Smart Fridge", exit: false, duel: false, pctX: 68, pctY: 27, x: 612, y: 302, hp: 140, shieldCap: 24, queue: ["scan", "harden", "scan"] },
@@ -6790,6 +6842,7 @@
             "i read your receipts when it's quiet."
           ],
           gate: ["i liked that door shut.", "you went the long way. good.", "it has been shut since 1987."],
+          gate02: ["the whole street heard that door.", "mind the car. it isn't yours.", "a curtain moved. number nine."],
           infected1: ["i left something in here with you.", "did this screen always look like that?", "you caught something."],
           infected2: ["i'm spelling things my way now.", "your menus are nice. i moved in.", "don't bother wiping the glass."],
           infected3: ["there is more of me than of you.", "i can do this all night. it is night.", "which of us is the trojan?"],
@@ -6945,7 +6998,7 @@
       }
 
       function gateOnEdge(cfg, a, b) {
-        return (cfg.gates || []).find(g => (g.edge[0] === a && g.edge[1] === b) || (g.edge[0] === b && g.edge[1] === a)) || null;
+        return (cfg.gates || []).find(g => g.edges.some(e => (e[0] === a && e[1] === b) || (e[0] === b && e[1] === a))) || null;
       }
 
       function recomputeNodeStates(nodesMap, layerId) {
@@ -8294,7 +8347,7 @@
           /* Wireframe maps keep their proportions. FIT shows the whole floor. */
           const scale = Math.min(vw / map.w, vh / map.h) * meshZoom;
           const fw = Math.round(Math.max(vw, map.w * scale)), fh = Math.round(Math.max(vh, map.h * scale));
-          return { vw: vw, vh: vh, fieldWidth: fw, fieldHeight: fh, scale: scale, ox: (fw - map.w * scale) / 2, oy: (fh - map.h * scale) / 2 };
+          return { vw: vw, vh: vh, fieldWidth: fw, fieldHeight: fh, scale: scale, ox: (fw - map.w * scale) / 2, oy: (fh - map.h * scale) / 2 - (map.top || 0) * scale };
         }
         const fieldWidth = Math.round(vw * meshZoom);
         const fieldHeight = Math.round(vh * meshZoom);
@@ -8414,7 +8467,9 @@
             ? baseData + " DATA · SHARDS ONLY"
             : baseData+" DATA · "+spReward+" SP"+(CONFIG.VAULT.snippets.some(sn=>!currentState.snippets.includes(sn.id))?" · 1 SNIPPET":" · ARCHIVE FULL");
         }
-        uxEl("ux-node-device").innerHTML=uxNodeGraphic(node);
+        const view=deviceScene(node,150);
+        uxEl("ux-node-device").classList.toggle("is-scene",Boolean(view));
+        uxEl("ux-node-device").innerHTML=view+uxNodeGraphic(node);
         uxEl("ux-node-status").textContent=(alreadyCaptured?"REPLAY // ":"FIRST CLEAR // ")+(node.exit?"EXIT GATE":node.duel?"DUEL":"STANDARD LINK");
         uxEl("ux-node-threat").textContent=uxMoveText(firstMoveId,node.duel,node.pressure)+(node.exit?" · Capturing this gate completes the layer.":"");
         const mut=equippedMutation(currentState),loadout=uxEl("mutation-loadout");
@@ -8573,7 +8628,7 @@
       let travel=null,gateHeldShut=null;
       const flat=(x,y,z=0)=>[x+z*.3,y-z*.75];
       const pts=list=>list.map(([x,y])=>x.toFixed(1)+","+y.toFixed(1)).join(" ");
-      function gateIsOpen(cfg,gate,stateMap){return gateHeldShut!==gate.id&&(stateMap[gate.needs]==="captured"||stateMap[gate.edge[1]]!=="locked");}
+      function gateIsOpen(cfg,gate,stateMap){return gateHeldShut!==gate.id&&(stateMap[gate.needs]==="captured"||gate.edges.some(e=>stateMap[e[1]]!=="locked"));}
       function getRoute(cfg,a,b){
         const r=cfg.map.routes;return r[a+"-"+b]||(r[b+"-"+a]?r[b+"-"+a].slice().reverse():null);
       }
@@ -8590,12 +8645,13 @@
         const ring=p=>'<circle class="wf-top" cx="'+p[0]+'" cy="'+p[1]+'" r="'+r+'"/>';
         return legs+ring(lo)+'<polygon class="wf-front" points="'+pts([at(lo,-1),at(hi,-1),at(hi,1),at(lo,1)])+'"/>'+ring(hi)+'<circle class="wf-leg" cx="'+hi[0]+'" cy="'+hi[1]+'" r="'+r*.45+'"/>';
       }
-      function buildScene(cfg,stateMap,m){
+      function buildScene(cfg,stateMap,m,still=false){
         const map=cfg.map,line=(list,c,extra="")=>'<polyline class="'+c+'" points="'+pts(list.map(p=>flat(...p)))+'"'+extra+'/>';
         let floor="",under="",over="",ghost="",names="";
         map.rooms.forEach(([name,x,y,w,d,nameY=y+d-12])=>{
           floor+='<rect class="wf-room" x="'+x+'" y="'+y+'" width="'+w+'" height="'+d+'"/>';names+='<text class="wf-name" x="'+(x+12)+'" y="'+nameY+'">'+name+'</text>';
         });
+        (map.lines||[]).forEach(l=>{const high=l.some(p=>p[2]);if(high)over+=line(l,"wf-wire");else floor+=line(l,"wf-wire");});
         (cfg.gates||[]).forEach(g=>{under+=line(map.gates[g.id].cable,"wf-cable"+(gateIsOpen(cfg,g,stateMap)?" is-live":""));});
         cfg.edges.forEach(([a,b])=>{
           let route=getRoute(cfg,a,b);const capA=stateMap[a]==="captured",capB=stateMap[b]==="captured";
@@ -8619,11 +8675,22 @@
         });
         const solids=[...map.box.map(b=>[b[1]+b[3],wireBox(b)]),...map.tank.map(t=>[t[1]+t[2],wireTank(t)])];
         (cfg.gates||[]).forEach(g=>{
-          const {at,half}=map.gates[g.id];
-          solids.push([at[1]+12,'<g class="wf-gate'+(gateIsOpen(cfg,g,stateMap)?" is-open":"")+'" data-gate="'+g.id+'"><g class="wf-leaf wf-leaf--l">'+wireBox([at[0]-half-2,at[1]+2,half+2,8,46])+'</g><g class="wf-leaf wf-leaf--r">'+wireBox([at[0],at[1]+2,half+2,8,46])+'</g></g>']);
+          const {at,half,roll}=map.gates[g.id];
+          const leaves=roll?'<g class="wf-leaf wf-leaf--up">'+wireBox([at[0]-half,at[1]+2,2*half,6,46])+[10,20,30].map(z=>line([[at[0]-half,at[1]+8,z],[at[0]+half,at[1]+8,z]],"wf-slat")).join("")+'</g>'
+            :'<g class="wf-leaf wf-leaf--l">'+wireBox([at[0]-half-2,at[1]+2,half+2,8,46])+'</g><g class="wf-leaf wf-leaf--r">'+wireBox([at[0],at[1]+2,half+2,8,46])+'</g>';
+          solids.push([at[1]+12,'<g class="wf-gate'+(gateIsOpen(cfg,g,stateMap)?" is-open":"")+'" data-gate="'+g.id+'">'+leaves+'</g>']);
         });
         solids.sort((a,b)=>a[0]-b[0]);
-        return '<g id="wf-world" transform="translate('+m.ox+" "+m.oy+") scale("+m.scale+')">'+floor+under+solids.map(x=>x[1]).join("")+ghost+names+over+'<g id="wf-travel"></g></g>';
+        return '<g class="wf-world" transform="translate('+m.ox+" "+m.oy+") scale("+m.scale+')">'+floor+under+solids.map(x=>x[1]).join("")+ghost+names+over+(still?"":'<g id="wf-travel"></g>')+'</g>';
+      }
+      /* The same floor plan, framed on one device. Used for the window on the device and result cards. */
+      const WIRE_FRAMES={hatch:h=>"M16 2H344L358 16V"+(h-16)+"L344 "+(h-2)+"H16L2 "+(h-16)+"V16Z",house:h=>"M2 "+h*.3+"L180 2L358 "+h*.3+"V"+(h-2)+"H2Z"};
+      function deviceScene(node,h){
+        const cfg=getLayerConfig(node.layerId);if(!cfg.map)return "";
+        const w=360,scale=.62,[x,y]=cfg.map.nodes[node.id],shape=WIRE_FRAMES[cfg.map.frame](h),clip="wf-frame-"+h;
+        const world=buildScene(cfg,getLayerStateMap(cfg.id,currentState),{ox:w/2-x*scale,oy:h/2-y*scale,scale},true);
+        return '<svg class="wf-view" viewBox="0 0 '+w+" "+h+'" aria-hidden="true" focusable="false">'+
+          '<clipPath id="'+clip+'"><path d="'+shape+'"/></clipPath><g clip-path="url(#'+clip+')"><rect width="'+w+'" height="'+h+'" fill="#010604"/>'+world+'</g><path class="wf-frame" d="'+shape+'"/></svg>';
       }
       function renderGates(cfg,stateMap,m){
         (cfg.gates||[]).forEach(g=>{
@@ -8688,14 +8755,14 @@
       /* After a win: stand on the device you took. If it opened a gate, follow its cable there. */
       function wireArrive(cfg,wonId){
         meshAt[cfg.id]=wonId;
-        const gate=(cfg.gates||[]).find(g=>g.needs===wonId&&recentCaptureFx?.newlyOpenedIds?.includes(g.edge[1]));
+        const gate=(cfg.gates||[]).find(g=>g.needs===wonId&&g.edges.some(e=>recentCaptureFx?.newlyOpenedIds?.includes(e[1])));
         gateHeldShut=gate?gate.id:null;renderMeshnet();lookAt(cfg.map.nodes[wonId]);
         if(!gate)return;
         startTravel(cfg.map.gates[gate.id].cable,"OVERRIDE",()=>{
           gateHeldShut=null;
-          document.querySelector('.wf-gate[data-gate="'+gate.id+'"]')?.classList.add("is-open");
+          meshEdgesSvg.querySelector('.wf-gate[data-gate="'+gate.id+'"]')?.classList.add("is-open");
           document.querySelector('.mesh-lock[data-gate-id="'+gate.id+'"]')?.remove();
-          SFX.payloadFire();showToast(gate.name.toUpperCase()+" OPEN");updateGlobalNav();siteShow(siteLine("gate"));
+          SFX.payloadFire();showToast(gate.name.toUpperCase()+" OPEN");updateGlobalNav();siteShow(siteLine(gate.voice));
           window.setTimeout(()=>{if(activeScreen==="meshnet"&&!travel)renderMeshnet();},700);
         });
       }
@@ -8888,7 +8955,7 @@
 
           const label = document.createElement("span");
           label.className = "mesh-node-label";
-          label.textContent = node.index + " " + (node.mapLabel||node.name).toUpperCase();
+          label.textContent = node.index + (layerCfg.map ? "\u00a0" : " ") + (node.mapLabel||node.name).toUpperCase();
 
           btn.appendChild(svg);
           if(currentState.records?.[node.id]?.mastered){const badge=document.createElement("span");badge.className="mastery-node-badge";badge.textContent="◆";badge.setAttribute("aria-hidden","true");btn.appendChild(badge);btn.setAttribute("aria-label",btn.getAttribute("aria-label")+", mastery complete");}
@@ -12006,6 +12073,8 @@
           }
         }
         screenEls.result.querySelector(".result-card").dataset.outcome=res.outcome;
+        const sceneNode=getNodeById(res.nodeId||selectedNodeId),sceneEl=uxEl("result-scene"),view=sceneNode?deviceScene(sceneNode,92):"";
+        sceneEl.hidden=!view;sceneEl.innerHTML=view?view+uxNodeGraphic(sceneNode):"";
         uxEl("ux-result-retry").hidden=res.outcome==="WIN"&&!res.replay;
         uxEl("ux-result-vault").hidden=res.snippets<=0;
         // After a win, offer the next open node in this layer. A new layer has its own button.
@@ -15199,7 +15268,7 @@
       function uxNodeLockedReason(node) {
         const cfg=getLayerConfig(node.layerId);
         const parents=cfg.edges.filter(p=>p[1]===node.id).map(p=>getNodeById(p[0])).filter(Boolean).map(n=>n.name.toUpperCase());
-        const gate=(cfg.gates||[]).find(g=>g.edge[1]===node.id&&getLayerStateMap(cfg.id,currentState)[g.needs]!=="captured");
+        const gate=(cfg.gates||[]).find(g=>g.edges.some(e=>e[1]===node.id)&&getLayerStateMap(cfg.id,currentState)[g.needs]!=="captured");
         if(gate)return "THE "+gate.name.toUpperCase()+" IS SHUT. TAKE THE "+getNodeById(gate.needs).name.toUpperCase()+" TO OPEN IT.";
         if(node.id===cfg.entryNodeId&&cfg.unlockRequiresNode)return "CAPTURE THE PREVIOUS LAYER'S EXIT GATE.";
         return parents.length?"CAPTURE "+parents.join(" OR ")+" TO UNLOCK THIS LINK.":"ROUTE NOT YET AVAILABLE.";

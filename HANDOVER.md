@@ -144,6 +144,26 @@ there and nothing else. The line work is a code-drawn placeholder. Hamish's draw
 
 **Not tested:** real people, a real phone, NGX on, bot loss rates on the new route (no fight numbers changed).
 
+## Phase 8: the Suburb (branch `suburb-phase-8`, built on phase 7)
+
+Base game, no NGX. Layers 03 and 04 still use the old map and plain cards.
+
+**Built and browser-tested** (`python3 tests/map_smoke.py`, which now covers both layers)
+- Layer 02 is a wireframe block: house, garage, granny flat, shed, clothesline, back lane.
+- The puzzle: the roller door is next to the Payphone and shut. The motor is the Garage Door device, reached through the house
+  (Smart Fridge or Game Console, then Family PC). Taking it opens the way under the car to the back yard.
+  After that Doorbell or Router, either one, leads to the Cable Box.
+- Shortest way to Layer 03 is now 6 devices. It was 5.
+- The roller door is two links behind one gate, so `gates` now takes `edges` (a list). Each gate names its own SITE 7 lines in `voice`.
+- Device and result cards on mapped layers have a window onto that device's room, drawn from the map.
+  The Bunker's is a hatch, the Suburb's a house roofline (`frame` in the map data). Results hide it on screens under 720px tall.
+- Old saves keep every captured and open device (68 old positions checked). All 29 new positions checked, none gets stuck.
+
+**Tried and cut:** the same scene faintly behind fights and results. Too faint to see on the fight, messy behind the header.
+The fight screen looks the same on every layer for now. The board already uses all the room.
+
+**Not tested:** real people, a real phone, NGX on, bot loss rates on the new route (no fight numbers changed).
+
 ## Decisions
 - Banked Data buys bribes (Hamish, 1 January 2027).
 - Mirror (Layer 04, r2): a stealth or zero-day five-match dodging its copying is a deliberate reward, and SITE 7 reacts (Hamish, 1 January 2027).
@@ -156,10 +176,11 @@ there and nothing else. The line work is a code-drawn placeholder. Hamish's draw
 - A lucky first match can win a fight outright. Measured at the Blast Door: 5 of 80 first turns, all 150 HP gone.
 
 ## Planned order
-1. Wireframe maps, each with its own look and its own gate puzzle, for Layers 02, 03 and 04
-2. A different look per layer for the device, fight and result screens
+1. Layer 03: wireframe map, its own window frame, lift puzzle
+2. Layer 04: wireframe map, its own window frame, containment doors puzzle
 3. ROOT mode (NGX candidate)
 
 ## Open questions for Hamish
 - Should a bribed win really skip records and mastery? Built that way, easy to change.
-- Is the Bunker map right before the same treatment goes on the other three layers?
+- Do the Bunker and Suburb maps feel right on a phone?
+- Should the fight screen change per layer, and how, without shrinking the board?

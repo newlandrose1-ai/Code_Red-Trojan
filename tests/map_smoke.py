@@ -47,7 +47,25 @@ with sync_playwright() as p:
         new = g.evaluate("([s,n])=>{s.nodes=n;State.save(s);return State.get().nodes}", [fresh, old])
         assert all(new[n] == old[n] for n in IDS if old[n] != "locked"), (old, new)
         todo += [caps | {n} for n in IDS if old[n] == "open"]
-    print("old saves", len(seen)); g.context.close()
+    print("old saves", len(seen))
+
+    # The Suburb: same checks. Doorbell, Router and Cable Box wait for the Garage Door, and old saves lose nothing.
+    US = [f"u{i}" for i in range(1, 9)]; B8 = {n: "captured" for n in IDS}
+    load = "([s,b,u])=>{s=structuredClone(s);s.nodes=b;s.layers['02']=u;State.save(s);return State.get().layers['02']}"
+    for old_links in (None, [(a.replace("b", "u"), c.replace("b", "u")) for a, c in OLD]):
+        seen, todo = set(), [frozenset()]
+        while todo:
+            caps = todo.pop()
+            if caps in seen: continue
+            seen.add(caps)
+            was = {n: "captured" if n in caps else "open" if old_links and (n == "u1" or any(c == n and a in caps for a, c in old_links)) else "locked" for n in US}
+            now = g.evaluate(load, [fresh, B8, was]); opened = [n for n in US if (was if old_links else now)[n] == "open"]
+            assert opened or len(caps) == 8, caps
+            if old_links: assert all(now[n] == was[n] for n in US if was[n] != "locked"), (was, now)
+            elif "u4" not in caps: assert now["u6"] == now["u7"] == now["u8"] == "locked", caps
+            todo += [caps | {n} for n in opened]
+        assert frozenset(US) in seen; print("suburb", "old saves" if old_links else "orders", len(seen))
+    g.context.close()
     g = start(save={**fresh, "nodes": dict(zip(IDS, ["captured", "captured", "open", "captured", "open", "open", "open", "locked"]))})
     assert nodes(g)["b7"] == "open"; g.evaluate("showScreen('meshnet')"); assert g.locator(".mesh-lock").count() == 0; g.context.close()
 
@@ -66,9 +84,9 @@ with sync_playwright() as p:
     scr(g, "node"); assert "RADIO DESK" in g.locator("#node-title").inner_text().upper()
     win(g, "b6"); assert g.locator("#ux-result-next").get_attribute("data-node-id") == "b7"
     g.locator("#ux-result-next").click(); scr(g, "meshnet"); g.wait_for_timeout(500)
-    assert "OVERRIDE" in g.locator("#mesh-upload").inner_text() and g.locator(".wf-gate.is-open").count() == 0
+    assert "OVERRIDE" in g.locator("#mesh-upload").inner_text() and g.locator("#meshnet-edges .wf-gate.is-open").count() == 0
     if SHOTS: g.screenshot(path=f"{SHOTS}/map-override.png")
-    g.wait_for_selector(".wf-gate.is-open", state="attached"); g.wait_for_timeout(250)
+    g.wait_for_selector("#meshnet-edges .wf-gate.is-open", state="attached"); g.wait_for_timeout(250)
     if SHOTS: g.screenshot(path=f"{SHOTS}/map-open.png")
     scr(g, "node"); assert "RADAR" in g.locator("#node-title").inner_text().upper()
     # Tap skips a run. Leaving the map mid-run stops it.
@@ -77,32 +95,46 @@ with sync_playwright() as p:
     g.evaluate("showScreen('meshnet')"); g.locator('.mesh-node[data-node-id="b7"]').click(); g.evaluate("showScreen('hero')"); g.wait_for_timeout(1900)
     assert g.evaluate("getActiveScreen()") == "hero" and g.locator("#mesh-upload").is_hidden()
     win(g, "b7"); win(g, "b8"); assert g.evaluate("Meshnet.isLayer02Unlocked()"); g.evaluate("Meshnet.switchLayer('02');showScreen('meshnet')")
-    assert g.locator("#wf-world").count() == 0 and g.locator(".mesh-node").count() == 8; g.context.close()
+    assert g.locator("#meshnet-edges .wf-world").count() == 1 and g.locator(".mesh-node").count() == 8
+    for n, nxt in (("u1", "u2"), ("u2", "u5"), ("u5", "u4"), ("u4", "u6")):
+        g.evaluate("n=>openNodeScreen(n)", n); assert g.locator("#ux-node-device .wf-view").count() == 1
+        win(g, n); assert g.locator("#ux-result-next").get_attribute("data-node-id") == nxt, n; assert g.locator("#result-scene").is_visible()
+        if n == "u5" and SHOTS: g.wait_for_timeout(400); g.screenshot(path=f"{SHOTS}/map-result.png")
+    g.locator("#ux-result-next").click(); scr(g, "meshnet"); g.wait_for_selector("#meshnet-edges .wf-gate.is-open", state="attached"); g.wait_for_timeout(300)
+    assert "ROLLER DOOR OPEN" in g.locator("#toast").inner_text()
+    if SHOTS: g.screenshot(path=f"{SHOTS}/map-roller.png")
+    scr(g, "node"); assert "DOORBELL" in g.locator("#node-title").inner_text().upper()
+    win(g, "u6"); win(g, "u8"); assert g.evaluate("Meshnet.isLayerUnlocked('03')")
+    g.evaluate("Meshnet.switchLayer('03');openNodeScreen('c1')"); assert g.locator(".wf-view").count() <= 1 and g.locator("#ux-node-device.is-scene").count() == 0
+    g.evaluate("showScreen('meshnet')"); assert g.locator("#meshnet-edges .wf-world").count() == 0; g.context.close()
 
     # Reduced motion: no run, straight there, gate already open.
     g = start(motion="reduced")
     for n in ("b1", "b3", "b5", "b6"): win(g, n)
-    g.locator("#result-return-btn").click(); scr(g, "meshnet"); assert g.locator(".wf-gate.is-open").count() == 1 and g.locator("#mesh-upload").is_hidden()
+    g.locator("#result-return-btn").click(); scr(g, "meshnet"); assert g.locator("#meshnet-edges .wf-gate.is-open").count() == 1 and g.locator("#mesh-upload").is_hidden()
     g.locator("#ux-map-focus").click(); g.locator('.mesh-node[data-node-id="b7"]').click(); scr(g, "node"); g.context.close()
 
-    # A save that opens on Layer 02 starts at FIT. Resuming a Bunker fight from it comes back to the zoomed Bunker.
+    # A save that opens on Layer 02 starts zoomed. One that opens on Layer 03, the old map, starts at FIT. Resuming a Bunker fight from it comes back to the zoomed Bunker.
     g = start(save={**fresh, "nodes": {n: "captured" for n in IDS}}); fit = "document.getElementById('meshnet-viewport').dataset.fit"
-    g.evaluate("showScreen('meshnet')"); assert g.evaluate("Meshnet.getActiveLayer()") == "02" and g.evaluate(fit) == "true"
-    g.evaluate("Meshnet.switchLayer('01')"); assert g.evaluate(fit) == "false"
+    g.evaluate("showScreen('meshnet')"); assert g.evaluate("Meshnet.getActiveLayer()") == "02" and g.evaluate(fit) == "false"
+    g.evaluate("Meshnet.switchLayer('01')")
     g.evaluate("openNodeScreen('b2');BreachBoard.startBreach();showScreen('breach')"); g.wait_for_timeout(300); g.reload(); g.locator("#boot-gate").click()
     g.get_by_role("button", name="RESUME").first.click(); scr(g, "breach"); g.evaluate("showScreen('meshnet')"); assert g.evaluate("Meshnet.getActiveLayer()") == "01" and g.evaluate(fit) == "false"; g.context.close()
 
+    g = start(save={**fresh, "nodes": B8, "layers": {**fresh["layers"], "02": {n: "captured" for n in US}}})
+    g.evaluate("showScreen('meshnet')"); assert g.evaluate("Meshnet.getActiveLayer()") == "03" and g.evaluate(fit) == "true"; g.context.close()
+
     # Small screens: every device on screen at FIT, 44px, no labels cut by the edge or touching.
-    for w, h in ((390, 844), (360, 740), (320, 568)):
-        g = start(w, h); g.locator("#ux-meshnet-command").click(); scr(g, "meshnet"); g.wait_for_timeout(350)
-        if SHOTS: g.screenshot(path=f"{SHOTS}/map-zoom-{w}.png")
+    for w, h, layer in ((390, 844, "01"), (360, 740, "01"), (320, 568, "01"), (390, 844, "02"), (360, 740, "02"), (320, 568, "02")):
+        g = start(w, h, save={**fresh, "nodes": B8} if layer == "02" else None); g.locator("#ux-meshnet-command").click(); scr(g, "meshnet"); g.wait_for_timeout(350)
+        if SHOTS: g.screenshot(path=f"{SHOTS}/map-zoom-{layer}-{w}.png")
         g.locator("#ux-map-fit").click()
         r = g.evaluate("""()=>{const q=s=>[...document.querySelectorAll(s)].map(e=>{const r=e.getBoundingClientRect();return [e.textContent,r.left,r.top,r.right,r.bottom]});
           const v=document.getElementById('meshnet-viewport').getBoundingClientRect();return {v:[v.left,v.top,v.right,v.bottom],n:q('.mesh-node'),l:q('.mesh-node-label'),g:q('.mesh-lock').map(x=>[x[0],x[1]+8,x[2]+14,x[3]-8,x[4]-14])}}""")
-        if SHOTS: g.screenshot(path=f"{SHOTS}/map-fit-{w}.png")
+        if SHOTS: g.screenshot(path=f"{SHOTS}/map-fit-{layer}-{w}.png")
         v = r["v"]; hit = lambda a, c: a[1] < c[3] and c[1] < a[3] and a[2] < c[4] and c[2] < a[4]
         bad = [x for x in r["n"] + r["l"] if x[1] < v[0] or x[3] > v[2] or x[2] < v[1] or x[4] > v[3]]
         both = [(a[0], c[0]) for i, a in enumerate(r["n"]) for c in r["n"][i+1:] if hit(a, c)] + [(a[0], c[0]) for i, a in enumerate(r["l"]) for c in r["l"][i+1:] + r["g"] if hit(a, c)]
-        print(w, "cut", bad, "touching", both); assert not bad and not both; g.context.close()
+        print(layer, w, "cut", bad, "touching", both); assert not bad and not both; g.context.close()
     assert not errs, errs; b.close()
 print("map_smoke PASS")
