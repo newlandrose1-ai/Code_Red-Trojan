@@ -18,7 +18,7 @@ Run `node tests/trojan_engine.mjs` (rules, and 262 levels from across the range)
 
 ## The map and the gold ladder (NGX), built and tested
 - **Map.** LEVELS is one long path you drag or fling. It climbs from 0x0000 at the bottom.
-- **Ladder.** A gold ladder runs up the right side with a level every eight main levels, 8,192 in all. A rung opens when you beat the main level beside it and the rung below. Main levels you have already beaten count.
+- **Ladder.** A gold ladder runs up the right side with a level every eight main levels, 8,192 in all. The first rung is open as soon as you own NGX, and sits on the main menu until you climb it. Every other rung opens when you beat the main level beside it and the rung below. Main levels you have already beaten count.
 - **Gold levels.** A score to reach in 10 to 16 moves, and about three in four have a second job too. Gold monitor case, gold screen edge, gold code running behind the board.
 - **Gold tiles.** Same rules as the original: wild only in the swap that moves it, beside two real tiles of one colour, two on the board at most, 5% of new tiles. Each level also starts with one. The matched tiles turn gold, hold for most of a second, then shatter.
 - **Who gets in.** Portrait decides, as in the original. No other way in. Without NGX the ladder shows dimmed and locked, and tapping it explains NGX. Owners can switch it off in SYSTEM, which hides it.
@@ -38,10 +38,10 @@ A real phone: speed, touch feel, heat, vibration. The sounds by ear. How hard it
 - No skills and no code library (Hamish, 1 January 2027).
 - The tilt maze is a later idea, not now (Hamish, 1 January 2027).
 
-- NGX owners get the gold ladder, and rungs wait on main levels (Hamish, 1 January 2027). This is an exception to "everything in NGX unlocks at purchase".
+- NGX owners get the gold ladder, the first rung opens at purchase, and the rest wait on main levels (Hamish, 1 January 2027). This is an exception to "everything in NGX unlocks at purchase".
 
 ## Open questions for Hamish
-- NGX wording on thefineline.io may need to mention that rungs open as you play.
+- NGX wording on thefineline.io may need to mention that rungs after the first open as you play.
 - Does old progress count for anything in the new version?
 - Should the original stay playable somewhere after a swap?
 - The seven older branches and the parked `mainframe-phase-9` are not part of this. Keep or drop?

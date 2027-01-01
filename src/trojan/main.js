@@ -28,8 +28,9 @@ const goldOn = () => ngx.owned && save.ngx;
 const isGold = n => n >= GOLD_BASE;
 const hexLevel = n => (isGold(n) ? "NGX:" + hex4(n - GOLD_BASE) : hex4(n));
 const gate = k => k * GOLD_EVERY + GOLD_EVERY - 1; // the main level you must beat to reach rung k
-const passed = n => Boolean(save.stars[n]);
-const goldOpen = k => goldOn() && k <= LAST_GOLD && k <= save.gold && passed(gate(k));
+const reach = k => k === 0 || Boolean(save.stars[gate(k)]); // the first rung is open from the moment you own NGX
+const goldOpen = k => goldOn() && k <= LAST_GOLD && k <= save.gold && reach(k);
+const firstRung = () => goldOpen(0) && save.gold === 0;
 
 // ---------- Screen ----------
 const $ = id => document.getElementById(id);
@@ -94,7 +95,7 @@ function button(label, x, y, w, h, act) {
 function menu(head, items, tint = GREEN, tag = "") {
   dress(tint === GILT);   scene = "menu"; taps.textContent = ""; run++;
   const weights = [...items.keys()].map(i => (items.length > 3 ? 1 : i === 0 ? 1.35 : 0.8 + Math.random() * 0.45));
-  Object.assign(ui, { tint, about: tag === "about", sys: tag === "sys", head, items, weights, chosen: -1, born: now, blocks: null, lean: items.map(() => Math.random()), side: Math.random() < 0.5 });
+  Object.assign(ui, { tint, about: tag === "about", sys: tag === "sys", home: tag === "home", head, items, weights, chosen: -1, born: now, blocks: null, lean: items.map(() => Math.random()), side: Math.random() < 0.5 });
   const room = vh - 46 - head.length * 20 - 40, total = weights.reduce((a, b) => a + b, 0);
   ui.blocks = codeBlocks(items.map(i => i.word), weights.map(w => Math.max(items.length > 3 ? 4 : 5, Math.floor((room * w / total - 42) / 15))), items.map(i => i.note));
   placeBlocks(); say(head.map(h => h[0]).join(". "));
@@ -157,12 +158,14 @@ function drawMenu() {
 // ---------- Which menu ----------
 const goalText = L => L.goals.map(q => (q.type === "score" ? "score 0x" + q.n.toString(16).toUpperCase() : q.type === "collect" ? q.n + " " + NAMES[q.c] : q.type === "decrypt" ? q.n + " CELLS" : q.n + " LOCKS")).join(" + ");
 function home() {
+  ui.offer = firstRung(); // a new owner gets a way straight in, until they have climbed it
   const old = save.top > 0 || save.stars[0];
   menu([["CODE_RED: TROJAN", GREEN, 20], [old ? hexLevel(save.top) + " of 0xFFFF  score " + save.score : "65536 levels. one of you."]], [
     { word: old ? "CONTINUE" : "NEW GAME", note: old ? hexLevel(save.top) + ": " + goalText(makeLevel(save.top)) : "", act: () => level(save.top) },
+    ...(ui.offer ? [{ word: "GOLD LEVEL", gold: true, note: "NGX is yours. first rung is open.", act: () => level(GOLD_BASE) }] : []),
     { word: "LEVELS", act: () => map() },
     { word: "SYSTEM", act: system },
-  ]);
+  ], GREEN, "home");
 }
 function system() {
   menu([["SYSTEM", GREEN, 20]], [
@@ -193,7 +196,7 @@ const tell = t => { ui.note = t; ui.noteAt = now; say(t); SFX.nope(); };
 function tapRung(k) {
   if (!goldOn()) { SFX.run(); aboutNgx(); }
   else if (goldOpen(k)) { SFX.run(); level(GOLD_BASE + k); }
-  else if (!passed(gate(k))) tell("beat " + hex4(gate(k)) + " to reach this rung");
+  else if (!reach(k)) tell("beat " + hex4(gate(k)) + " to reach this rung");
   else tell("climb NGX:" + hex4(save.gold) + " first");
 }
 const ladderShown = () => !ngx.owned || save.ngx; // an owner who switches NGX off does not want to look at it
@@ -236,7 +239,7 @@ function drawMap(dt) {
     g.fillStyle = at ? GREEN : open ? "#06301c" : "#070c09"; g.fillRect(x, y - 17, 72, 34); g.strokeStyle = at ? "#d8ffea" : open ? "#1f8a55" : "#26362e"; g.lineWidth = 1.5; g.strokeRect(x, y - 17, 72, 34);
     text(hex4(n).slice(2), x + 36, y + (stars ? 2 : 6), 17, at ? "#001a0c" : open ? GREEN : FAINT, BIG, "center"); if (stars) text("+".repeat(stars).padEnd(3, "."), x + 36, y + 13, 11, at ? "#001a0c" : stars === 3 ? AMBER : BONE, CODE, "center");
     if (n % GOLD_EVERY !== GOLD_EVERY - 1 || !ladderShown()) continue;
-    const k = (n - GOLD_EVERY + 1) / GOLD_EVERY, ready = goldOpen(k), got = own && save.goldStars[k], reached = own && passed(n);
+    const k = (n - GOLD_EVERY + 1) / GOLD_EVERY, ready = goldOpen(k), got = own && save.goldStars[k], reached = own && reach(k);
     g.setLineDash(reached ? [] : [4, 5]); line([[x + 73, y], [rx - 27, y]], reached ? GILT : GILT3, reached ? 3 : 2); g.setLineDash([]);
     g.save(); g.translate(rx, y); g.rotate(Math.PI / 4); if (ready && !got && !calm()) { const q = 1 + 0.12 * Math.sin(now / 160); g.scale(q, q); }
     g.fillStyle = ready && !got ? GILT : got ? "#4a3408" : "#0d0902"; g.fillRect(-19, -19, 38, 38); g.strokeStyle = ready ? "#fff0b8" : own ? GILT2 : GILT3; g.lineWidth = 2; g.strokeRect(-19, -19, 38, 38); g.restore();
@@ -536,7 +539,7 @@ function frame(t) {
 addEventListener("resize", fit);
 document.fonts.load('20px "Trojan Raster"').catch(() => {}).then(() => {
   fit(); home(); requestAnimationFrame(frame);
-  watchNgx(() => { if (scene === "map") map(ui.scroll); else if (scene === "menu" && ui.about && ui.chosen < 0) aboutNgx(); else if (scene === "menu" && ui.sys && ui.chosen < 0) system(); });
+  watchNgx(() => { if (scene === "map") map(ui.scroll); else if (scene === "menu" && ui.about && ui.chosen < 0) aboutNgx(); else if (scene === "menu" && ui.sys && ui.chosen < 0) system(); else if (scene === "menu" && ui.home && ui.chosen < 0 && ui.offer !== firstRung()) home(); });
 });
 // For tests and tinkering from the browser console.
 window.TROJAN = { save, home, level, map, ui, GOLD_BASE, goldOpen, swap, get scene() { return scene; }, get game() { return game; }, get busy() { return busy; }, get hud() { return hud; }, get view() { return view; }, get board() { return bd; }, get blocks() { return ui.blocks; }, makeLevel };

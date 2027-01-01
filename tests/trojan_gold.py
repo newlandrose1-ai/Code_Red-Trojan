@@ -48,12 +48,12 @@ with sync_playwright() as p:
         if word == "GET NGX": shot(g, "ngx-info")
         tap(g, "BACK"); g.wait_for_function("TROJAN.scene==='map'"); g.evaluate("TROJAN.home()"); tap(g, "SYSTEM"); g.wait_for_function("document.querySelector('[aria-label=BACK]')"); assert len(words(g)) == 3; g.context.close()
 
-    # Owner: rungs need the main level beside them and the rung below.
-    g = start(save=SAVE(7), ngx=YES); g.wait_for_timeout(400); assert gold(g) == [False] * 4; g.evaluate("TROJAN.map()"); rung(g, 0, 7); assert g.evaluate("TROJAN.scene") == "map" and "beat 0x0007" in g.evaluate("TROJAN.ui.note")
+    # A brand new owner: the first rung is open at once and offered on the main menu. The second still has to be earned.
+    g = start(ngx=YES); g.wait_for_function("document.querySelector('[aria-label=\"GOLD LEVEL\"]')"); g.wait_for_timeout(600); shot(g, "new-owner")
+    assert words(g) == ["NEW GAME", "GOLD LEVEL", "LEVELS", "SYSTEM"] and gold(g) == [True, False, False, False]
+    rung(g, 1, 15); assert g.evaluate("TROJAN.scene") == "map" and "beat 0x000F" in g.evaluate("TROJAN.ui.note"); g.evaluate("TROJAN.home()")
     win = "()=>{const q=TROJAN.game;q.goals.forEach(x=>{x.n=1;x.left=0;if(x.type==='score')x.n=1});TROJAN.hud.goals.forEach(x=>x.left=0);TROJAN.swap(...q.best())}"
-    g.evaluate("TROJAN.level(7)"); ready(g); assert not g.evaluate("document.querySelector('#case').classList.contains('gold')") and not g.evaluate("TROJAN.game.cells.some(t=>t&&t.c===6)"); g.evaluate(win); g.wait_for_function("TROJAN.scene==='menu'", timeout=40000)
-    assert words(g) == ["NEXT LEVEL", "GOLD LEVEL", "EXIT"], words(g); assert gold(g) == [True, False, False, False]
-    g.wait_for_timeout(600); shot(g, "gold-offer"); tap(g, "GOLD LEVEL"); ready(g); assert g.evaluate("document.querySelector('#case').classList.contains('gold')") and g.evaluate("TROJAN.game.cells.filter(t=>t&&t.c===6).length") == 1
+    tap(g, "GOLD LEVEL"); ready(g); assert g.evaluate("document.querySelector('#case').classList.contains('gold')") and g.evaluate("TROJAN.game.cells.filter(t=>t&&t.c===6).length") == 1
     # Swipe a gold tile into a match: everything in it turns gold, then breaks.
     g.evaluate("""()=>{const q=TROJAN.game,set=(i,c)=>{const t=q.cells[i],v=TROJAN.view.get(t.id);t.c=v.c=c;t.lock=v.lock=t.sp=v.sp=0};q.cells.forEach((t,i)=>{if(t)set(i,(i%7+(i/7|0)*2)%4)});set(30,4);set(31,4);set(25,6);q.goals[0].n=99999;q.goals[0].left=TROJAN.hud.goals[0].left=99999;}""")
     swipe(g, 25, 32); g.wait_for_timeout(560); gilt = g.evaluate("[...TROJAN.view.values()].filter(v=>v.gildAt).length"); shot(g, "gold-match"); assert gilt >= 3, gilt; ready(g)
@@ -61,8 +61,11 @@ with sync_playwright() as p:
         before = g.evaluate("TROJAN.game.moves"); swipe(g, *g.evaluate("TROJAN.game.best()")); g.wait_for_function(f"TROJAN.game.moves==={before - 1}"); g.wait_for_function("!TROJAN.busy", timeout=40000)
         assert g.evaluate("TROJAN.hud.goals.every((q,i)=>q.left===TROJAN.game.goals[i].left)") and g.evaluate("TROJAN.hud.score===TROJAN.game.score"), "readout and engine disagree"
     g.evaluate(win); g.wait_for_function("TROJAN.scene==='menu'", timeout=40000); assert words(g) == ["NEXT LEVEL", "MAP", "REPLAY"], words(g); asked(g, "next rung: beat 0x000F"); g.wait_for_timeout(600); shot(g, "gold-won")
-    d = saved(g); assert d["gold"] == 1 and d["goldStars"]["0"] in (1, 2, 3) and d["top"] == 8; assert gold(g) == [False] * 4 or gold(g)[1] is False
-    tap(g, "NEXT LEVEL"); ready(g); assert g.evaluate("TROJAN.hud.n") == 8 and not g.evaluate("document.querySelector('#case').classList.contains('gold')"); g.context.close()
+    d = saved(g); assert d["gold"] == 1 and d["goldStars"]["0"] in (1, 2, 3) and d["top"] == 0 and gold(g) == [True, False, False, False]; g.evaluate("TROJAN.home()"); assert "GOLD LEVEL" not in words(g); g.evaluate("TROJAN.level(0)"); ready(g)
+    assert g.evaluate("TROJAN.hud.n") == 0 and not g.evaluate("document.querySelector('#case').classList.contains('gold')"); g.context.close()
+    # Beating the main level beside the next rung offers it on the win screen. No gold in the main level itself.
+    g = start(save=SAVE(15, gold=1, goldStars={"0": 2}), ngx=YES); g.wait_for_timeout(400); g.evaluate("TROJAN.level(15)"); ready(g); assert not g.evaluate("TROJAN.game.cells.some(t=>t&&t.c===6)")
+    g.evaluate(win); g.wait_for_function("TROJAN.scene==='menu'", timeout=40000); assert words(g) == ["NEXT LEVEL", "GOLD LEVEL", "EXIT"], words(g); assert gold(g) == [True, True, False, False]; tap(g, "GOLD LEVEL"); ready(g); assert g.evaluate("TROJAN.hud.n") == 65537; g.context.close()
     # Losing a gold level, then the climb order, the off switch, and it all surviving a reload.
     g = start(save=SAVE(40, gold=1, goldStars={"0": 2}), ngx=YES, calm=True); g.wait_for_timeout(400); assert gold(g) == [True, True, False, False]
     rung(g, 2, 23); assert "climb NGX:0x0001 first" in g.evaluate("TROJAN.ui.note"); rung(g, 1, 15); ready(g); assert g.evaluate("TROJAN.hud.n") == 65537
