@@ -33,6 +33,12 @@ export default defineConfig(() => {
     optimizeDeps: {
       include: ['react', 'react-dom', 'react-dom/client', 'lucide-react'],
     },
+    // Two pages: the original game, and the new terminal version at /terminal.html
+    build: {
+      rollupOptions: {
+        input: {main: path.resolve(__dirname, 'index.html'), terminal: path.resolve(__dirname, 'terminal.html')},
+      },
+    },
     resolve: {
       dedupe: ['react', 'react-dom'],
       alias: {

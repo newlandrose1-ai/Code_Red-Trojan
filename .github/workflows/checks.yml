@@ -32,3 +32,8 @@ jobs:
         run: .venv/bin/python tests/live_save_and_flow.py
       - name: Screens test
         run: .venv/bin/python tests/ux_smoke.py
+      # The terminal version at /terminal.html
+      - name: Terminal version, rules and levels
+        run: node tests/trojan_engine.mjs
+      - name: Terminal version, played in a browser
+        run: .venv/bin/python tests/trojan_smoke.py

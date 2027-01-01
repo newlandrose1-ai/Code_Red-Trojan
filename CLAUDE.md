@@ -38,3 +38,8 @@ GitHub runs `.github/workflows/checks.yml` on every push to any branch: type che
 - Ask before deleting or rewriting working code or art, adding a dependency or cost, deploying, or touching payments, player data or keys.
 - The art is Hamish's own. Do not replace or regenerate it.
 - Work on a branch and let Hamish merge.
+
+## The terminal version (branch `terminal-1`)
+- A fresh start on the game at `/terminal.html`. Its code is in `src/trojan/`. Read TERMINAL.md first.
+- The original game in `index.html` stays untouched until Hamish decides to swap.
+- It saves to `codered_terminal_v1` and never touches `codered_save_v1`.
