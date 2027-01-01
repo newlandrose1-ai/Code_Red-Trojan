@@ -39,7 +39,10 @@ with sync_playwright() as p:
     click('#ux-meshnet-command');active('meshnet');snap('09-map-fit');click('#ux-map-plus');snap('10-map-zoom');click('#ux-map-fit')
     # locked node feedback then available breach
     click('.mesh-node[data-node-id="b2"]');snap('11-map-locked');click('#mesh-card-close')
-    click('.mesh-node[data-node-id="b1"]');active('node');snap('12-node');click('#node-breach-btn');active('breach');snap('13-breach')
+    click('.mesh-node[data-node-id="b1"]');active('node');snap('12-node')
+    # Seeded board: on a random one the first match wins outright about 1 time in 20, and then there is no turn 2 to wait for.
+    page.evaluate("()=>{let k=20270101;Math.random=()=>((k=(Math.imul(k,1664525)+1013904223)>>>0)/4294967296)}")
+    click('#node-breach-btn');active('breach');snap('13-breach')
     click('#ux-breach-help');snap('14-tile-guide');click('#ux-breach-help');click('#ux-breach-hint');snap('15-hint')
     h=page.locator('.ux-hint');assert h.count()==2
     # Tap both hinted tiles, normal turn gameplay resolves.

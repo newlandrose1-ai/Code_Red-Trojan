@@ -36,6 +36,8 @@ Run `npm run build`, then `python3 tests/repairs_smoke.py`. It is not in the Git
 Sentinel about 41% (183), Guardian about 39% (89). A bot that always takes its best match lost about 15% of boss runs.
 Bots are a guide, not players. Bosses may need another nudge after human play.
 
+`tests/ux_smoke.py` used a random board and failed about 1 run in 20, because a lucky first match can win Bunker PC outright. It now uses a fixed board. The one-turn win itself is still in the game, same odds as before.
+
 **Not tested:** real people, a real phone, NGX on (gold tiles make matches easier).
 
 ## Known problems, not fixed yet
