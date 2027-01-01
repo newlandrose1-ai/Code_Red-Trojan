@@ -94,7 +94,7 @@ with sync_playwright() as p:
         save = ev("localStorage.getItem('codered_save_v1')")
         for _ in range(8):
             if ev("S().ended"): break
-            ev("seen.length=0"); ev("S().fwHp=Math.max(S().fwHp,S().fwHpMax);BreachBoard.setDuelDecay(0);S().trace=0")
+            ev("seen.length=0"); ev("S().fwHp=S().fwHpMax=9999;BreachBoard.setDuelDecay(0);S().trace=0")
             if not ev("play()"): break
             page.wait_for_function("_done||S().ended"); counts.append(len(ev("lines('site7')")))
         assert counts and max(counts) <= 1 and counts[0] == 1, (node, counts)

@@ -58,17 +58,42 @@ Base game, no NGX. No rules, balance, rewards or save format changed.
 
 **Not tested:** anyone listening to it. The hum's level and tuning were measured, not heard. Also no real phone or screen reader.
 
+## Phase 4: Data commands (branch `data-phase-4`, built on phase 3)
+
+Base game, no NGX. Save format, node difficulty and rewards are unchanged.
+
+**Built and browser-tested** (`python3 tests/data_smoke.py`)
+- Three commands in the button row above the board. They cost no turn and spend Data matched in this fight.
+  Banked Data is never touched. Unspent Data is banked as before, so spending lowers the payout and the Data record.
+- PING (10): shows the next three firewall moves. Beats the Intercom's lie. No use in duels, where the swap is already lit, so it refuses and does not charge.
+- KILL (40, then +20 each use in that fight): cancels the next firewall move or swap.
+- FLUSH (20): tap a row to reroll it. Never a free match, always leaves a legal match there. Zero-days, gold and sealed cells stay.
+- Prices are in `CONFIG.COMMANDS`. SITE 7 has lines for each. The turn counter moved up beside the node name to make room.
+- A reload keeps what was bought and spent. Fights saved before this update still resume.
+
+**Bot results** (casual bot, phase 2 skill builds; the second bot also uses KILL above half danger):
+
+| | Runs each | No commands | With KILL |
+|---|---|---|---|
+| Blast Door | 144 | 22% lost | 16% lost |
+| Sentinel | about 80 | 52% lost | 32% lost |
+| Guardian | 74 | 45% lost | 32% lost |
+
+The bots never used PING or FLUSH, so their worth is untested. With fewer skills (s3m2, s4m3) bosses beat the bot 60-70% of the time. That was also true in phase 2.
+
+**Not tested:** real people, a real phone, NGX on.
+
 ## Decisions
+- Mirror (Layer 04, r2): a stealth or zero-day five-match dodging its copying is a deliberate reward, and SITE 7 reacts (Hamish, 1 January 2027).
 - 1987 on the boot screen is deliberate (Hamish, 1 January 2027). SITE 7 refers to it and never explains it.
 
 ## Known problems, not fixed yet
-- Data cannot be spent on anything.
-- Mirror (Layer 04, r2) does not adapt on a turn with a stealth five-match, or a zero-day one, because those skip the
-  firewall's queue. Also in the live game. See open questions.
+- Banked Data (the total on the home screen) still buys nothing. See open questions.
+- A lucky first match can win a fight outright. Measured at the Blast Door: 5 of 80 first turns, all 150 HP gone.
 
 ## Planned order
-1. Data commands
-2. Infection after a loss, then ROOT mode (NGX candidate)
+1. Infection after a loss
+2. ROOT mode (NGX candidate)
 
 ## Open questions for Hamish
-- Mirror: should a stealth five-match dodge its adapting (a reward for a big match), or is that a bug?
+- What is banked Data for?

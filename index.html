@@ -5316,6 +5316,17 @@
     #ux-combat-log,#ux-breach-guide,#l3-modifier-status,.mastery-box {
       border:1px solid var(--accent-mid);border-left:3px solid var(--accent-mid);border-radius:0;background:#000;color:var(--accent-text);box-shadow:inset 0 0 0 2px #000,inset 0 0 0 3px rgba(var(--accent-rgb),.08)
     }
+    .breach-topbar {display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+    #ux-turn-count {flex-shrink:0}
+    .ux-breach-tools {gap:6px}
+    #app .ux-breach-tools button {flex:1 1 0;min-width:0;padding:4px 2px;letter-spacing:0;white-space:nowrap}
+    .cmd-btn small {display:block;font-size:11px;line-height:1.1;color:var(--tile-data)}
+    .cmd-btn[data-ready="false"] {opacity:.55}
+    #app .ux-breach-tools #cmd-flush[aria-pressed="true"] {border-color:var(--ux-amber);color:#000;background:var(--ux-amber);text-shadow:none}
+    #cmd-flush[aria-pressed="true"] small {color:#000}
+    #app #breach-board[data-flush="on"] {outline:2px dashed var(--ux-amber);outline-offset:3px}
+    .cmd-key {margin-top:8px;border-top:1px solid var(--accent-mid);padding-top:8px}
+    #breach-telegraph {white-space:pre-line}
     /* Three lines, newest at the bottom. Older text is clipped, never the newest. */
     #ux-combat-log {font-family:var(--font-mono);font-size:11px;line-height:16px;letter-spacing:.02em;text-shadow:var(--console-bloom);height:62px;min-height:0;padding:6px 9px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;flex-shrink:0;text-transform:none}
     #ux-combat-log > div {flex-shrink:0;overflow-wrap:anywhere}
@@ -5399,6 +5410,7 @@
     .node-card-kicker,.result-card-kicker,.term-row-label {font-size:11px;letter-spacing:.1em;}
     .result-stat-label {font-size:10px;letter-spacing:.015em;white-space:normal;}
     .breach-node-label {font-size:12px;letter-spacing:.09em;}
+    @media(max-width:359px){.breach-node-label{letter-spacing:.02em;}}
     .breach-meter-label {font-size:12px;letter-spacing:.03em;}
     #ux-turn-count,.skill-node-status,.skill-node-cost,.skills-detail-cost,.mastery-record-meta {font-size:11px;}
     .ux-swatch-name {font-size:10px;letter-spacing:.02em;}
@@ -5427,7 +5439,7 @@
     #mutation-hud[hidden],#mutation-activate[hidden] {display:none!important}
     #mutation-hud[data-used="true"] {color:var(--ux-amber)}
     #mutation-status {min-width:0;overflow-wrap:anywhere}
-    #breach-telegraph {white-space:normal;overflow-wrap:anywhere;}
+    #breach-telegraph {white-space:pre-line;overflow-wrap:anywhere;}
     @media(max-width:359px){#breach-telegraph{font-size:12px;letter-spacing:0;}}
     #mutation-activate {min-width:90px;flex-shrink:0}
     #mutation-loadout {font:11px/1.45 var(--font-mono);margin:0;}
@@ -5639,6 +5651,7 @@
         <div class="breach-shell">
           <div class="breach-topbar">
             <span class="breach-node-label" id="breach-node-name">BREACH // LAYER 01</span>
+            <span id="ux-turn-count">TURN 01</span>
           </div>
 
           <div class="breach-meters">
@@ -5678,9 +5691,9 @@
           </div>
 
           <div id="breach-telegraph" aria-live="polite">NEXT: SCAN</div><div id="l3-modifier-status" aria-live="polite" hidden></div>
-          <div class="ux-breach-tools"><span id="ux-turn-count">TURN 01</span><button id="ux-breach-hint" type="button">HINT</button><button id="ux-breach-help" type="button" aria-expanded="false">TILE GUIDE</button></div>
+          <div class="ux-breach-tools"><button id="cmd-ping" class="cmd-btn" type="button">PING<small></small></button><button id="cmd-kill" class="cmd-btn" type="button">KILL<small></small></button><button id="cmd-flush" class="cmd-btn" type="button" aria-pressed="false">FLUSH<small></small></button><button id="ux-breach-hint" type="button">HINT</button><button id="ux-breach-help" type="button" aria-expanded="false" aria-label="Tile guide">GUIDE</button></div>
           <div id="mutation-hud" hidden><span id="mutation-status" aria-live="polite"></span><button id="mutation-activate" type="button" hidden>ACTIVATE</button></div>
-          <div id="ux-breach-guide" hidden><b>LINK THREE</b> · Swap adjacent tiles to create a line of 3+. <div class="ux-tile-key"><span style="--key:#ff3b3b">EXPLOIT · DAMAGE</span><span style="--key:#3b7bff">STEALTH · LOWER TRACE / DECAY</span><span style="--key:#35d94a">DATA · REWARD</span><span style="--key:#ff8a1f">PAYLOAD · AUTO CHARGE</span><span style="--key:#ff3bd4">ZERO-DAY · WILD / CANCEL</span><span style="--key:#ffd24a" id="ux-gold-key" hidden>GOLD · WILD</span></div><span>Match 4+ to collect shards. Invalid swaps cost no turn.</span></div>
+          <div id="ux-breach-guide" hidden><b>LINK THREE</b> · Swap adjacent tiles to create a line of 3+. <div class="ux-tile-key"><span style="--key:#ff3b3b">EXPLOIT · DAMAGE</span><span style="--key:#3b7bff">STEALTH · LOWER TRACE / DECAY</span><span style="--key:#35d94a">DATA · BUYS COMMANDS</span><span style="--key:#ff8a1f">PAYLOAD · AUTO CHARGE</span><span style="--key:#ff3bd4">ZERO-DAY · WILD / CANCEL</span><span style="--key:#ffd24a" id="ux-gold-key" hidden>GOLD · WILD</span></div><span>Match 4+ to collect shards. Invalid swaps cost no turn.</span><div class="cmd-key"><b>COMMANDS</b> · Spend Data from this fight. No turn used. What you don't spend gets banked.<br><b>PING</b> shows the next three firewall moves.<br><b>KILL</b> cancels the next one. Costs more each time.<br><b>FLUSH</b> rerolls a row and always leaves a match there.</div></div>
 
           <div class="breach-crt-wrap">
             <svg
@@ -6610,6 +6623,14 @@
           ]
         },
 
+        /* Commands you buy mid-fight with the Data matched in that fight. Never touches banked Data.
+           rise: how much dearer it gets each time you use it in the same fight. */
+        COMMANDS: {
+          ping: { cost: 10, rise: 0, turns: 3 },
+          kill: { cost: 40, rise: 20 },
+          flush: { cost: 20, rise: 0 }
+        },
+
         /* SITE 7's voice. Every line lives here so it can be rewritten without touching code.
            Keep each under 46 characters: it has to fit beside BACK on a 320px phone.
            Nobody explains 1987. {turn} is the current turn. */
@@ -6658,6 +6679,10 @@
           ],
           bigHit: ["ow.", "that was load-bearing.", "who taught you that.", "rude."],
           cancelled: ["i was about to do something.", "you interrupted me.", "fine. next turn."],
+          ping: ["why would you ask me that.", "you could have just waited.", "i don't like being counted."],
+          kill: ["that process had a name.", "you can't keep doing that.", "i will remember which one you stopped."],
+          flush: ["i had those in order.", "put them back.", "you missed one."],
+          mirrorSkip: ["i was copying that.", "too big. i lost my place.", "do it again. slower."],
           fwLow: ["wait.", "we can talk about this.", "you don't want what is behind this."],
           phase: ["that was only the first lock.", "good. it is awake now."],
           win: ["take it. i have others.", "you can have that one.", "you forgot to sign out.", "see you at the next one."],
@@ -7816,7 +7841,7 @@
         if (name !== "breach" && typeof clearDuelDecayEffects === "function") {
           clearDuelDecayEffects();uxClearHint();delete appEl.dataset.uxDanger;
         }
-        if (name !== "breach") Hum.stop();
+        if (name !== "breach") { Hum.stop(); flushMode(false); }
         if (name==="hero") uxUpdateHero();
         appEl.dataset.campaignLayer=name==="hero"?highestUnlockedLayer(currentState):activeLayerId;
         if (name === "meshnet" && typeof onShowMeshnet === "function") {
@@ -9134,7 +9159,7 @@
       function sweepCol(bs=breachState){return bs?.trait==="sweep"?(bs.turnNumber*2+1)%BOARD_SIZE:-1;}
       function lockdownMult(bs=breachState){return bs?.trait==="lockdown"?1+.25*Math.floor((bs.turnNumber-1)/3):1;}
       function crosstalkLie(move,bs=breachState){
-        if(bs?.trait!=="crosstalk"||bs.turnNumber%2)return null;
+        if(bs?.trait!=="crosstalk"||bs.turnNumber%2||pingActive(bs))return null;
         return move==="traceSpike"?"scan":"traceSpike";
       }
       /* Extra trace the player's own first match would cost on this device. */
@@ -9158,6 +9183,7 @@
         }
         if(bs?.trait==="watch")return bs.traitLast?"MOTION SENSOR · "+CONFIG.TILES[bs.traitLast].label+" AGAIN = +"+WATCH_TRACE+" TRACE":"MOTION SENSOR · DO NOT REPEAT YOURSELF";
         if(bs?.trait==="sweep")return "SWEEP · MATCH THROUGH COLUMN "+(sweepCol(bs)+1)+" = +"+SWEEP_TRACE+" TRACE";
+        if(bs?.trait==="crosstalk"&&pingActive(bs))return "PING HOLDS THE LINE · NEXT IS TRUE";
         if(bs?.trait==="crosstalk")return bs.turnNumber%2?"LINE CLEAR · NEXT IS TRUE":"CROSSTALK · NEXT IS LYING. EXPECT THE OTHER ONE";
         if(bs?.trait==="lockdown")return "LOCKDOWN · FIREWALL HITS ×"+lockdownMult(bs).toFixed(2)+" · RISES ON TURN "+(Math.floor((bs.turnNumber-1)/3)*3+4);
         return "";
@@ -11205,13 +11231,14 @@
             }
           }
         }
-        renderPayloadPips();uxSetDanger();l3RenderStatus();renderMutationHUD();
+        renderPayloadPips();uxSetDanger();l3RenderStatus();renderMutationHUD();renderCommands();
         if(!powerupTelegraphText && breachTelegraphEl && !breachTelegraphEl.classList.contains("is-cancelled")){
           const raw=breachState.telegraphedMove;
           const lie=crosstalkLie(raw),move=CONFIG.FIREWALL.moves[lie||(breachState.citadelNoHarden&&raw==="harden"?"weakScan":raw)];
           if(breachState.isDuel)breachTelegraphEl.textContent="NEXT: FIREWALL SWAP · RAISES DECAY";
           else if(move){breachTelegraphEl.textContent="NEXT: "+move.label+(move.trace?" · +"+Math.round(move.trace*breachState.traceGainMult)+" TRACE":move.shield?" · SHIELD":"")+(lie?" ?":"");}
         }
+        if(!powerupTelegraphText&&breachTelegraphEl&&pingActive())breachTelegraphEl.textContent+="\nTHEN: "+(pingMoves().slice(1).join(", ")||"PING ENDS");
       }
 
       function applyDamageToFirewall(amount, piercesShield) {
@@ -11278,6 +11305,108 @@
         selectedCell=null;uxClearHint();renderBoard();renderBreachHUD();
         uxLog(d.name.toUpperCase()+" · "+detail);showToast(d.name.toUpperCase()+" · "+detail);SFX.tap();
         uxStoreCheckpoint();uxResetHint();return true;
+      }
+      /* ---------- DATA COMMANDS ----------
+         Base game. Paid from breachState.dataEarned, so nothing here touches the save, and the
+         session checkpoint already carries the balance. None of them use a turn. */
+      let flushArmed=false;
+      function pingActive(bs=breachState){return Boolean(bs&&!bs.isDuel&&bs.pingUntil>=bs.turnNumber);}
+      function commandCost(id,bs=breachState){const d=CONFIG.COMMANDS[id];return d.cost+d.rise*(bs?.commandUses?.[id]||0);}
+      function moveText(id){
+        const m=CONFIG.FIREWALL.moves[breachState.citadelNoHarden&&id==="harden"?"weakScan":id];
+        return m.label+(m.trace?" +"+Math.round(m.trace*breachState.traceGainMult):"");
+      }
+      /* The real moves from now until the ping runs out, this turn's first. */
+      function pingMoves(){
+        const bs=breachState,out=[moveText(bs.telegraphedMove)],delay=bs.firstMoveDelayTurns||0;
+        for(let k=1;k<=bs.pingUntil-bs.turnNumber;k++){
+          const step=Math.max(0,k-delay);
+          out.push(step&&bs.modifier?.adaptive?"COPIES YOU":moveText(bs.queue[(bs.queueIndex+step)%bs.queue.length]));
+        }
+        return out;
+      }
+      function commandBlocked(id,ignoreBusy){
+        const bs=breachState;
+        if(!bs||bs.ended)return "NO LINK";
+        if(boardBusy&&!ignoreBusy)return "RESOLVING";
+        if(id==="ping"&&bs.isDuel)return "ITS SWAP IS ALREADY LIT";
+        if(id==="ping"&&pingActive())return "PING STILL RUNNING";
+        if(id==="kill"&&(bs.firewallSwapCancelled||bs.telegraphCancelled||bs.phantomCancelFirst||bs.firstMoveDelayTurns>0))return "NEXT MOVE ALREADY STOPPED";
+        const cost=commandCost(id);
+        return bs.dataEarned<cost?"NEEDS "+cost+" DATA. YOU HAVE "+bs.dataEarned:"";
+      }
+      function flushMode(on){
+        flushArmed=Boolean(on);
+        uxEl("cmd-flush").setAttribute("aria-pressed",String(flushArmed));
+        if(flushArmed)breachBoardEl.dataset.flush="on";else delete breachBoardEl.dataset.flush;
+      }
+      function renderCommands(){
+        ["ping","kill","flush"].forEach(id=>{
+          const btn=uxEl("cmd-"+id),cost=commandCost(id),blocked=commandBlocked(id,true);
+          btn.querySelector("small").textContent=cost;
+          btn.dataset.ready=String(!blocked);
+          btn.setAttribute("aria-label",id+", "+cost+" data");
+        });
+      }
+      function payCommand(id){
+        const cost=commandCost(id),bs=breachState;
+        bs.dataEarned-=cost;bs.commandUses=bs.commandUses||{};bs.commandUses[id]=(bs.commandUses[id]||0)+1;
+        /* A count-up still running would paint the old balance back over this one. */
+        if(dataAnimRaf){window.cancelAnimationFrame(dataAnimRaf);dataAnimRaf=0;}
+        dataAnimActive=false;siteCue=id;return cost;
+      }
+      function commandDone(){
+        selectedCell=null;uxClearHint();renderBoard();renderBreachHUD();SFX.tap();uxStoreCheckpoint();uxResetHint();return true;
+      }
+      function runCommand(id){
+        if(activeScreen!=="breach"||activePanel)return false;
+        if(id==="flush"&&flushArmed){flushMode(false);showToast("FLUSH CANCELLED · NOTHING SPENT");return false;}
+        const blocked=commandBlocked(id);
+        if(blocked){if(blocked!=="RESOLVING"){uxLog("> "+id+" .. DENIED","cmd");showToast(id.toUpperCase()+" · "+blocked);}return false;}
+        if(id==="flush"){selectedCell=null;uxClearHint();renderBoard();flushMode(true);showToast("FLUSH · TAP THE ROW TO REROLL");return true;}
+        flushMode(false);
+        const cost=payCommand(id);
+        if(id==="ping"){
+          breachState.pingUntil=breachState.turnNumber+CONFIG.COMMANDS.ping.turns-1;
+          uxLog("> ping firewall .. -"+cost+" DATA","cmd");uxLog("< "+pingMoves().join(", "),"fw");
+        }else{
+          breachState.telegraphCancelled=true;
+          if(breachState.isDuel)breachState.firewallSwapCancelled=true;
+          uxLog("> kill "+(breachState.isDuel?"firewall_swap":CONFIG.FIREWALL.moves[breachState.telegraphedMove].label.toLowerCase().replace(/\s+/g,"_"))+" .. -"+cost+" DATA","cmd");
+        }
+        return commandDone();
+      }
+      /* New tiles in one row. Never a free match, always at least one legal match through that row.
+         Zero-days, gold and sealed cells stay put. */
+      function rowHasMove(row){
+        for(let r=Math.max(0,row-1);r<=row;r++)for(let c=0;c<BOARD_SIZE;c++)for(const [dr,dc] of [[0,1],[1,0]]){
+          const a={r,c},b={r:r+dr,c:c+dc};
+          if(b.r>=BOARD_SIZE||b.c>=BOARD_SIZE||(a.r!==row&&b.r!==row)||!l3SwapAllowed(a,b))continue;
+          const swap=()=>{const t=board[a.r][a.c];board[a.r][a.c]=board[b.r][b.c];board[b.r][b.c]=t;};
+          swap();const hit=findMatches(board,new Set([a.r+","+a.c,b.r+","+b.c])).length>0;swap();
+          if(hit)return true;
+        }
+        return false;
+      }
+      function flushRow(row){
+        if(!flushArmed)return false;
+        flushMode(false);
+        const blocked=commandBlocked("flush");if(blocked)return false;
+        if(jamRow()===row){showToast("ROW JAMMED · NOTHING SPENT");return false;}
+        const old=board[row].slice(),keep=old.map((t,c)=>t.type==="zeroday"||t.type==="gold"||l3IsQuarantined(row,c));
+        let ok=false;
+        for(let n=0;n<400&&!ok&&keep.includes(false);n++){
+          board[row]=old.map((t,c)=>{
+            if(keep[c])return t;
+            const pool=BASE_TILE_TYPES.filter(x=>x!==t.type);return makeTile(pool[Math.floor(Math.random()*pool.length)]);
+          });
+          ok=findMatches(board).length===0&&rowHasMove(row);
+        }
+        if(!ok){board[row]=old;renderBoard();showToast("ROW "+(row+1)+" WON'T FLUSH · NOTHING SPENT");return false;}
+        const cost=payCommand("flush");
+        if(breachState.isDuel)breachState.intendedFirewallSwap=pickFirewallDuelSwap(board);
+        uxLog("> flush row "+(row+1)+" .. -"+cost+" DATA","cmd");
+        return commandDone();
       }
       function mutationPreventLoss(){
         if(breachState?.mutation!=="last_stand"||breachState.mutationUsed||mutationPressure()<mutationCapacity())return false;
@@ -11441,6 +11570,8 @@
         }
         if (breachState.queueAlreadyAdvanced) {
           breachState.queueAlreadyAdvanced = false;
+          /* A five-match that skips the queue also dodges Mirror. Deliberate: a reward for the big match. */
+          if (breachState.modifier?.adaptive) siteCue = "mirrorSkip";
           breachState.turnNumber += 1;l4RefreshTurn();
           renderBreachHUD();
           return;
@@ -12469,6 +12600,7 @@
       }
 
       function attemptSwap(a, b, onComplete) {
+        if (flushArmed) { flushRow(a.r); return false; }
         if (boardBusy || (breachState && breachState.ended)) return false;
         const dist = Math.abs(a.r - b.r) + Math.abs(a.c - b.c);
         if (dist !== 1) return false;
@@ -12599,6 +12731,7 @@
           if (!Number.isFinite(r) || !Number.isFinite(c)) return;
 
           uxClearHint();boardCursor={r,c};
+          if(flushArmed){flushRow(r);return;}
           if(l3IsQuarantined(r,c)){selectedCell=null;renderBoard();uxLog("QUARANTINED · MATCH BESIDE THE MARKED CELL.");uxResetHint();return;}
           if (!selectedCell) {
             selectedCell = { r: r, c: c };
@@ -12629,6 +12762,7 @@
           if (activeScreen !== "breach" || !e) return;
           if (e.key === "Escape") {
             if (e.preventDefault) e.preventDefault();
+            if (flushArmed) { runCommand("flush"); return; }
             performBackNavigation(false);
             return;
           }
@@ -12659,6 +12793,7 @@
             if (e.preventDefault) e.preventDefault();
             if (boardBusy || (breachState && breachState.ended)) return;
             const cur = { r: boardCursor.r, c: boardCursor.c };
+            if(flushArmed){flushRow(cur.r);return;}
             if(l3IsQuarantined(cur.r,cur.c)){selectedCell=null;renderBoard();uxLog("QUARANTINED · MATCH BESIDE THE MARKED CELL.");uxResetHint();return;}
             if (!selectedCell) {
               selectedCell = cur;
@@ -13638,6 +13773,9 @@
         dropAndRefill: dropAndRefill,
         attemptSwap: attemptSwap,
         swapAllowed: l3SwapAllowed,
+        runCommand: runCommand,
+        flushRow: flushRow,
+        commandCost: commandCost,
         siteSay: siteSay,
         siteTurn: siteTurn,
         hum: Hum,
@@ -14441,6 +14579,8 @@
           if(!Number.isFinite(cp.breach.fwHp)||cp.breach.fwHp<=0||cp.breach.fwHp>n.hp||!Number.isFinite(cp.breach.turnNumber))return null;
           if(cp.breach.trait!=null&&cp.breach.trait!==n.trait)return null;
           if(cp.breach.traitLast!=null&&!Object.prototype.hasOwnProperty.call(CONFIG.TILES,cp.breach.traitLast))return null;
+          if(cp.breach.pingUntil!=null&&!Number.isInteger(cp.breach.pingUntil))return null;
+          if(cp.breach.commandUses!=null&&Object.values(cp.breach.commandUses).some(x=>!Number.isInteger(x)||x<0))return null;
           if(!cp.scores||!cp.match||!Number.isFinite(cp.shards))return null;
           if(cp.breach.metrics!==undefined){
             const m=cp.breach.metrics;
@@ -14457,7 +14597,7 @@
       function uxClearCheckpoint() { try{sessionStorage.removeItem(UX_CHECKPOINT_KEY);}catch(_err){} }
       function uxStoreCheckpoint() {
         if(!breachState||breachState.ended||boardBusy||!Array.isArray(board)||board.some(row=>row.some(t=>!t)))return;
-        renderMutationHUD();
+        renderMutationHUD();renderCommands();
         try {
           sessionStorage.setItem(UX_CHECKPOINT_KEY,JSON.stringify({v:1,profile:uxProfileKey(),breach:breachState,grid:board.map(row=>row.map(t=>t.type)),scores:totalHookScores,match:lastMatchSummary,shards:totalShardsEarned}));
         }catch(_err){}
@@ -14523,14 +14663,14 @@
          line at the top, because the log can sit below the fold on a short phone.
          Lines rotate on their own counter and never touch Math.random or the save. */
       const siteNext={};
-      let siteHeat="calm",siteSaid=null,siteSpokeOn=0,siteFwLow=false,sitePhase=0,siteBig=false,siteCancel=false,siteTimer=null;
+      let siteHeat="calm",siteSaid=null,siteSpokeOn=0,siteFwLow=false,sitePhase=0,siteBig=false,siteCancel=false,siteCue=null,siteTimer=null;
       function siteLine(pool){
         const lines=CONFIG.SITE7[pool];
         if(siteNext[pool]===undefined)siteNext[pool]=Date.now()%lines.length;
         return lines[siteNext[pool]++%lines.length];
       }
       function siteReset(){
-        siteHeat="calm";siteSaid=null;siteSpokeOn=0;siteFwLow=false;siteBig=false;siteCancel=false;
+        siteHeat="calm";siteSaid=null;siteSpokeOn=0;siteFwLow=false;siteBig=false;siteCancel=false;siteCue=null;flushMode(false);
         sitePhase=breachState?.modifier?.phase||0;siteStopTyping();
         uxEl("ux-combat-log").textContent="";
         if(activeScreen==="breach")updateGlobalNav();
@@ -14562,11 +14702,12 @@
           if(own&&!again)siteSay(own);else siteSay(siteLine(again?"replay":"first"));
         }
         else if(low)pool="fwLow";
+        else if(siteCue)pool=siteCue;
         else if(siteBig)pool="bigHit";
         else if(siteCancel)pool="cancelled";
         else if(quiet>={calm:3,warn:2,critical:1}[heat])pool=heat;
         if(low)siteFwLow=true;
-        sitePhase=phase;siteBig=false;siteCancel=false;
+        sitePhase=phase;siteBig=false;siteCancel=false;siteCue=null;
         if(pool)siteSay(siteLine(pool));
       }
       function uxSetDanger() {
@@ -14691,6 +14832,7 @@
         uxEl("ux-map-replay").addEventListener("click",()=>{if(uxCapturedNode&&getLayerStateMap(uxCapturedNode.layerId,currentState)[uxCapturedNode.id]==="captured"){hideCapturedCard();openNodeScreen(uxCapturedNode.id);}});
         uxEl("ux-breach-help").addEventListener("click",()=>{uxGuideOpen=!uxGuideOpen;uxEl("ux-breach-guide").hidden=!uxGuideOpen;uxEl("ux-breach-help").setAttribute("aria-expanded",String(uxGuideOpen));});
         uxEl("ux-breach-hint").addEventListener("click",uxShowHint);
+        ["ping","kill","flush"].forEach(id=>uxEl("cmd-"+id).addEventListener("click",()=>runCommand(id)));
         uxEl("mutation-activate").addEventListener("click",useMutation);
         uxEl("ux-result-next").addEventListener("click",e=>{const id=e.currentTarget.dataset.nodeId;if(id)openNodeScreen(id);});
         uxEl("ux-result-retry").addEventListener("click",()=>{if(!lastBreachResult)return;openNodeScreen(lastBreachResult.nodeId);});
