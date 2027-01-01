@@ -25,7 +25,7 @@ with sync_playwright() as p:
     def cp():return page.evaluate("JSON.parse(sessionStorage.getItem('codered_breach_checkpoint_v1'))")
     def snap(n):page.wait_for_timeout(260);page.screenshot(path=out/(n+".png"),scale="css");print(n,flush=True)
     def node(n,replay=False):
-        click(f'.mesh-node[data-node-id="{n}"]')
+        click("#ux-map-fit");click(f'.mesh-node[data-node-id="{n}"]')
         if replay:click("#ux-map-replay")
         screen("node");click("#node-breach-btn");screen("breach")
     def win():r=page.evaluate('BreachBoard.endBreach("WIN")');screen("result");return r

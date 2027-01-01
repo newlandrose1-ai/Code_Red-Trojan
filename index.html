@@ -5364,6 +5364,14 @@
     .wf-world .wf-cable.is-live {stroke:rgba(var(--accent-rgb),.3)}
     .wf-world .wf-gate polygon {stroke:var(--ux-amber);fill:#140b02}
     .wf-leaf {transition:transform .6s steps(8)}
+    .wf-car {transition:transform .65s steps(14)}
+    .wf-world .wf-car polygon {stroke:var(--phosphor);fill:#062015}
+    .wf-world .wf-car .wf-slat {stroke:var(--phosphor)}
+    #meshnet-viewport[data-wire="true"][data-layer="03"] {background-image:repeating-linear-gradient(0deg,rgba(var(--accent-rgb),.05) 0 1px,transparent 1px 7px);background-size:auto}
+    .board-iron {display:none;fill:none;stroke:var(--accent-mid);stroke-width:1.5}
+    .board-iron .lit {fill:var(--accent);stroke:none}
+    .board-iron .solid {fill:#03100a}
+    #app[data-campaign-layer="01"] .board-iron--01,#app[data-campaign-layer="02"] .board-iron--02,#app[data-campaign-layer="03"] .board-iron--03,#app[data-campaign-layer="04"] .board-iron--04 {display:block}
     .wf-leaf--up {transform-box:fill-box;transform-origin:50% 0}
     .wf-gate.is-open .wf-leaf--up {transform:scaleY(.16)}
     .wf-world .wf-slat {stroke:var(--ux-amber);opacity:.6}
@@ -5387,10 +5395,12 @@
     .mesh-lock {position:absolute;transform:translate(-50%,-50%);min-width:52px;min-height:44px;border:0;background:transparent;color:var(--ux-amber);font-family:var(--console-display);font-size:12px;letter-spacing:.06em;text-shadow:0 0 4px #000,0 0 4px #000;padding:0}
     #meshnet-viewport[data-wire="true"] .mesh-node-label {background:rgba(0,6,3,.82);padding:1px 4px;width:max-content;max-width:108px}
     #meshnet-viewport[data-wire="true"][data-fit="true"] .mesh-node-label {max-width:66px}
+    #meshnet-viewport[data-wire="true"][data-fit="true"][data-layer="03"] .mesh-node-label {max-width:84px}
+    #meshnet-viewport[data-wire="true"] .is-label-up .mesh-node-label {top:auto;bottom:100%}
     .mesh-node.is-here::before {content:"";position:absolute;inset:-5px;border:1px solid var(--ux-amber);clip-path:polygon(0 0,28% 0,28% 100%,72% 100%,72% 0,100% 0,100% 28%,0 28%,0 72%,100% 72%,100% 100%,0 100%);pointer-events:none}
     #mesh-upload {position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:5;border:1px solid var(--accent-mid);background:#000;color:var(--phosphor);font-family:var(--console-display);font-size:13px;padding:6px 10px;white-space:nowrap}
     :root[data-ux-motion="reduced"] .wf-packets,:root[data-ux-performance="low"] .wf-packets {animation:none!important}
-    @media (prefers-reduced-motion:reduce) {.wf-packets {animation:none!important}.wf-leaf {transition:none}}
+    @media (prefers-reduced-motion:reduce) {.wf-packets {animation:none!important}.wf-leaf,.wf-car {transition:none}}
     /* Tall cards scroll. Cut them off below the header instead of sliding behind its text. */
     #screen-node,#screen-result {clip-path:inset(calc(80px + env(safe-area-inset-top,0px)) 0 0 0)}
     #node-bribe-btn {border-color:var(--ux-amber);color:var(--ux-amber);background:transparent}
@@ -5807,6 +5817,11 @@
                 stroke="var(--accent)"
                 stroke-width="1.35"
               />
+              <!-- Ironwork per layer, outside the tiles. The CRT outline above stays on every layer. -->
+              <g class="board-iron board-iron--01"><path class="solid" d="M-8 46V4L-1 -3H46L41 2H5L0 7V40Z"/><rect class="lit" x="-5" y="33" width="2" height="2"/><rect class="lit" x="-5" y="13" width="2" height="2"/><path class="solid" d="M368 46V4L361 -3H314L319 2H355L360 7V40Z"/><rect class="lit" x="363" y="33" width="2" height="2"/><rect class="lit" x="363" y="13" width="2" height="2"/><path class="solid" d="M-8 314V356L-1 363H46L41 358H5L0 353V320Z"/><rect class="lit" x="-5" y="325" width="2" height="2"/><rect class="lit" x="-5" y="345" width="2" height="2"/><path class="solid" d="M368 314V356L361 363H314L319 358H355L360 353V320Z"/><rect class="lit" x="363" y="325" width="2" height="2"/><rect class="lit" x="363" y="345" width="2" height="2"/><path class="solid" d="M-9 92H1V126H-9Z"/><path d="M-9 103H1M-9 115H1"/><path class="solid" d="M-9 234H1V268H-9Z"/><path d="M-9 245H1M-9 257H1"/><path class="solid" d="M359 158H368V202H359Z"/><path d="M364 166V194"/></g>
+              <g class="board-iron board-iron--02"><path d="M-11 15L180 -3L371 15V22"/><path d="M-11 15V22"/><path d="M-8 362H368"/><path d="M-10 366V358L-7 355L-4 358V366"/><path d="M364 366V358L367 355L370 358V366"/><path d="M4 366V361"/><path d="M16 366V361"/><path d="M28 366V361"/><path d="M40 366V361"/><path d="M52 366V361"/><path d="M64 366V361"/><path d="M76 366V361"/><path d="M88 366V361"/><path d="M100 366V361"/><path d="M112 366V361"/><path d="M124 366V361"/><path d="M136 366V361"/><path d="M148 366V361"/><path d="M160 366V361"/><path d="M172 366V361"/><path d="M184 366V361"/><path d="M196 366V361"/><path d="M208 366V361"/><path d="M220 366V361"/><path d="M232 366V361"/><path d="M244 366V361"/><path d="M256 366V361"/><path d="M268 366V361"/><path d="M280 366V361"/><path d="M292 366V361"/><path d="M304 366V361"/><path d="M316 366V361"/><path d="M328 366V361"/><path d="M340 366V361"/><path d="M352 366V361"/></g>
+              <g class="board-iron board-iron--03"><path class="solid" d="M-10 2H-1V358H-10Z"/><rect x="-7.5" y="14" width="4" height="7"/><rect x="-7.5" y="68" width="4" height="7"/><rect x="-7.5" y="122" width="4" height="7"/><rect x="-7.5" y="176" width="4" height="7"/><rect x="-7.5" y="230" width="4" height="7"/><rect x="-7.5" y="284" width="4" height="7"/><rect x="-7.5" y="338" width="4" height="7"/><path class="solid" d="M361 2H370V358H361Z"/><rect x="363.5" y="14" width="4" height="7"/><rect x="363.5" y="68" width="4" height="7"/><rect x="363.5" y="122" width="4" height="7"/><rect x="363.5" y="176" width="4" height="7"/><rect x="363.5" y="230" width="4" height="7"/><rect x="363.5" y="284" width="4" height="7"/><rect x="363.5" y="338" width="4" height="7"/><rect class="lit" x="150" y="360" width="4" height="4"/><rect class="lit" x="160" y="360" width="4" height="4"/><rect class="lit" x="170" y="360" width="4" height="4"/><rect x="180" y="360" width="4" height="4"/><rect x="190" y="360" width="4" height="4"/><rect x="200" y="360" width="4" height="4"/></g>
+              <g class="board-iron board-iron--04"><path d="M-6 44V8L4 0H44M316 0H356L366 8V44M366 316V352L356 360H316M44 360H4L-6 352V316"/><path d="M-10 50V7L2 -3H50M310 -3H358L370 7V50M370 310V353L358 363H310M50 363H2L-10 353V310"/><path d="M-9 150L-4 156L-9 162M369 150L364 156L369 162"/><path d="M-9 166L-4 172L-9 178M369 166L364 172L369 178"/><path d="M-9 182L-4 188L-9 194M369 182L364 188L369 194"/><path d="M-9 198L-4 204L-9 210M369 198L364 204L369 210"/></g>
             </svg>
 
             <div id="breach-board" role="grid" aria-label="6 by 6 breach tile grid"></div>
@@ -6497,8 +6512,50 @@
             entryNodeId:"c1", exitNodeId:"c8", prevLayerId:"02", nextLayerId:"04",
             unlockRequiresNode:{layerId:"02",nodeId:"u8"}, totalNodes:8, mirroredX:false,
             shieldCap:30, baseData:34, exitDataMultiplier:2, firstClearSP:1, exitFirstClearSP:2,
-            edges:[["c1","c2"],["c1","c3"],["c2","c4"],["c2","c5"],["c3","c4"],["c3","c5"],
-              ["c4","c6"],["c4","c7"],["c5","c6"],["c5","c7"],["c6","c8"],["c7","c8"]],
+            /* Three floors, one lift. Access Controller sends it down, Security Console sends it up.
+               The mail chute from Mail Archive to Records Vault skips the first trip. */
+            edges:[["c1","c2"],["c1","c3"],["c1","c4"],["c3","c5"],["c4","c6"],["c5","c6"],["c1","c7"],["c7","c8"]],
+            gates:[
+              {id:"down",name:"Basement Lift",edges:[["c1","c4"]],needs:"c2",voice:"gate03down"},
+              {id:"up",name:"Top Lift",edges:[["c1","c7"]],needs:"c6",voice:"gate03up"}
+            ],
+            /* Same fields as Layers 01 and 02, plus a lift car. home is where it waits; each gate says where it sends the car. */
+            map:{
+              w:900,h:1170,top:110,zoom:1.8,frame:"rack",
+              nodes:{c1:[450,740],c2:[170,640],c3:[730,640],c4:[170,1010],c5:[730,1010],c6:[450,1130],c7:[200,290],c8:[690,260]},
+              above:["c1"],
+              routes:{
+                "c1-c2":[[450,740],[170,740],[170,640]],
+                "c1-c3":[[450,740],[730,740],[730,640]],
+                "c1-c4":[[450,740],[450,930],[170,930],[170,1010]],
+                "c3-c5":[[730,640],[820,640],[820,640,70],[820,945,70],[820,945],[730,945],[730,1010]],
+                "c4-c6":[[170,1010],[170,1130],[450,1130]],
+                "c5-c6":[[730,1010],[730,1130],[450,1130]],
+                "c1-c7":[[450,740],[450,385],[200,385],[200,290]],
+                "c7-c8":[[200,290],[200,190],[560,190],[560,260],[690,260]]
+              },
+              gates:{
+                down:{at:[450,842],half:50,car:965,cable:[[170,640],[90,640],[90,815],[400,842]]},
+                up:{at:[450,460],half:50,car:215,cable:[[450,1130],[450,1065],[610,1065],[610,485],[500,466]]}
+              },
+              car:{x:410,w:80,d:52,h:54,home:560},
+              rooms:[["TOP FLOOR",40,130,820,330,155],["GROUND FLOOR",40,500,820,342,825],["BASEMENT",40,885,820,330,1200]],
+              lines:[
+                [[400,130],[400,1020],[500,1020],[500,130]],
+                [[690,160],[760,195],[790,260],[760,325],[690,360],[620,325],[590,260],[620,195],[690,160]],
+                [[560,1172],[700,1172]],[[200,1172],[340,1172]]
+              ],
+              box:[
+                [40,130,8,330,26],[852,130,8,330,26],[40,452,360,8,24],[500,452,360,8,24],
+                [62,190,44,70,82],[62,280,44,70,82],[62,370,44,60,82],[290,165,90,44,78],[300,290,60,44,78],[300,350,60,44,78],[530,320,40,90,70],
+                [596,160,22,22,104],[764,160,22,22,104],[596,345,22,22,104],[764,345,22,22,104],[815,200,30,180,60],
+                [40,500,360,8,40],[500,500,360,8,40],[40,500,8,342,26],[852,500,8,342,26],[40,834,360,8,24],[500,834,360,8,24],
+                [62,530,90,38,58],[240,585,14,80,34],[275,585,14,80,34],[310,585,14,80,34],[650,525,150,30,86],[520,655,60,40,32],[325,770,54,40,32],
+                [40,885,360,8,40],[500,885,360,8,40],[40,885,8,330,26],[852,885,8,330,26],[40,1207,820,8,24],
+                [60,910,40,60,66],[60,985,40,60,66],[245,900,100,38,54],[345,1085,46,90,40],[520,1085,46,90,40],[640,905,80,34,60],[630,980,40,60,60],[790,1020,46,60,60],[790,1095,46,60,60]
+              ],
+              tank:[[365,540,18,24,50],[545,540,18,24,50],[240,1060,24,0,70]]
+            },
             nodes:[
               {id:"c1",layerId:"03", pressure: 2.5,mastery:{kind:"turns",target:12,label:"Clear in 12 turns or fewer",bonus:12},index:1,name:"Reception Terminal",exit:false,duel:false,x:108,y:582,hp:150,shieldCap:20,queue:["scan","scan","harden"],dossier:"The lobby is deserted. A welcome message addresses a visitor who has not yet arrived.",archive:"WELCOME // Visitor 00. Access requested before arrival. The directory has been waiting."},
               {id:"c2",layerId:"03", pressure: 2.7,mastery:{kind:"markers",target:2,label:"Clear both matrix markers and win",bonus:12},index:2,name:"Access Controller",exit:false,duel:false,x:288,y:302,hp:160,shieldCap:24,queue:["scan","harden","scan"],matrix:["2,2","3,3"],dossier:"A Warden defends the board with a shield matrix. Match beside the marked cells to weaken it.",archive:"ACCESS LOG // The visitor signature was entered by an administrator. Approval date: redacted."},
@@ -6842,6 +6899,8 @@
             "i read your receipts when it's quiet."
           ],
           gate: ["i liked that door shut.", "you went the long way. good.", "it has been shut since 1987."],
+          gate03down: ["going down. nobody comes back up.", "the basement is where i keep things."],
+          gate03up: ["top floor. it knows you're coming.", "the lift remembers who used it last."],
           gate02: ["the whole street heard that door.", "mind the car. it isn't yours.", "a curtain moved. number nine."],
           infected1: ["i left something in here with you.", "did this screen always look like that?", "you caught something."],
           infected2: ["i'm spelling things my way now.", "your menus are nice. i moved in.", "don't bother wiping the glass."],
@@ -7907,7 +7966,7 @@
           siteStopTyping();
           delete document.getElementById("screen-tip").dataset.voice;
           document.getElementById("screen-tip").textContent = SCREEN_TIPS[!activePanel && activeScreen === "breach" && getNodeById(selectedNodeId)?.duel ? "duel" : activePanel || activeScreen] || "";
-          const shutGate = !activePanel && activeScreen === "meshnet" && getLayerStateMap(activeLayerId, currentState)[getActiveLayerConfig().entryNodeId] === "captured" && (getActiveLayerConfig().gates || []).find(g => !gateIsOpen(getActiveLayerConfig(), g, getLayerStateMap(activeLayerId, currentState)));
+          const shutGate = !activePanel && activeScreen === "meshnet" && getLayerStateMap(activeLayerId, currentState)[getActiveLayerConfig().entryNodeId] === "captured" && gateToOpen(getActiveLayerConfig(), getLayerStateMap(activeLayerId, currentState));
           if (shutGate) document.getElementById("screen-tip").textContent = shutGate.name + " shut. Trace its amber cable to the panel.";
           infectedHelp(key);
         } else {
@@ -8629,6 +8688,16 @@
       const flat=(x,y,z=0)=>[x+z*.3,y-z*.75];
       const pts=list=>list.map(([x,y])=>x.toFixed(1)+","+y.toFixed(1)).join(" ");
       function gateIsOpen(cfg,gate,stateMap){return gateHeldShut!==gate.id&&(stateMap[gate.needs]==="captured"||gate.edges.some(e=>stateMap[e[1]]!=="locked"));}
+      /* The shut gate worth talking about: the last one whose panel is open to attack, else the first. */
+      function gateToOpen(cfg,stateMap){
+        const shut=(cfg.gates||[]).filter(g=>!gateIsOpen(cfg,g,stateMap));
+        return shut.filter(g=>stateMap[g.needs]==="open").pop()||shut[0];
+      }
+      /* Where the lift car stands: at the last gate that has opened, else home. */
+      function carStop(cfg,stateMap){
+        const sent=cfg.gates.filter(g=>gateIsOpen(cfg,g,stateMap)).pop();
+        return sent?cfg.map.gates[sent.id].car:cfg.map.car.home;
+      }
       function getRoute(cfg,a,b){
         const r=cfg.map.routes;return r[a+"-"+b]||(r[b+"-"+a]?r[b+"-"+a].slice().reverse():null);
       }
@@ -8680,11 +8749,15 @@
             :'<g class="wf-leaf wf-leaf--l">'+wireBox([at[0]-half-2,at[1]+2,half+2,8,46])+'</g><g class="wf-leaf wf-leaf--r">'+wireBox([at[0],at[1]+2,half+2,8,46])+'</g>';
           solids.push([at[1]+12,'<g class="wf-gate'+(gateIsOpen(cfg,g,stateMap)?" is-open":"")+'" data-gate="'+g.id+'">'+leaves+'</g>']);
         });
+        if(map.car){
+          const {x,w,d,h}=map.car,y=carStop(cfg,stateMap),mid=x+w/2;
+          solids.push([y+d,'<g class="wf-car" data-y="'+y+'">'+wireBox([x,y,w,d,h])+line([[mid,y+d],[mid,y+d,h]],"wf-slat")+'</g>']);
+        }
         solids.sort((a,b)=>a[0]-b[0]);
         return '<g class="wf-world" transform="translate('+m.ox+" "+m.oy+") scale("+m.scale+')">'+floor+under+solids.map(x=>x[1]).join("")+ghost+names+over+(still?"":'<g id="wf-travel"></g>')+'</g>';
       }
       /* The same floor plan, framed on one device. Used for the window on the device and result cards. */
-      const WIRE_FRAMES={hatch:h=>"M16 2H344L358 16V"+(h-16)+"L344 "+(h-2)+"H16L2 "+(h-16)+"V16Z",house:h=>"M2 "+h*.3+"L180 2L358 "+h*.3+"V"+(h-2)+"H2Z"};
+      const WIRE_FRAMES={hatch:h=>"M16 2H344L358 16V"+(h-16)+"L344 "+(h-2)+"H16L2 "+(h-16)+"V16Z",rack:h=>"M2 2H358V"+h*.2+"H350V"+h*.34+"H358V"+h*.66+"H350V"+h*.8+"H358V"+(h-2)+"H2V"+h*.8+"H10V"+h*.66+"H2V"+h*.34+"H10V"+h*.2+"H2Z",house:h=>"M2 "+h*.3+"L180 2L358 "+h*.3+"V"+(h-2)+"H2Z"};
       function deviceScene(node,h){
         const cfg=getLayerConfig(node.layerId);if(!cfg.map)return "";
         const w=360,scale=.62,[x,y]=cfg.map.nodes[node.id],shape=WIRE_FRAMES[cfg.map.frame](h),clip="wf-frame-"+h;
@@ -8761,6 +8834,8 @@
         startTravel(cfg.map.gates[gate.id].cable,"OVERRIDE",()=>{
           gateHeldShut=null;
           meshEdgesSvg.querySelector('.wf-gate[data-gate="'+gate.id+'"]')?.classList.add("is-open");
+          const car=meshEdgesSvg.querySelector(".wf-car");
+          if(car)car.style.transform="translateY("+(carStop(cfg,getLayerStateMap(cfg.id,currentState))-car.dataset.y)+"px)";
           document.querySelector('.mesh-lock[data-gate-id="'+gate.id+'"]')?.remove();
           SFX.payloadFire();showToast(gate.name.toUpperCase()+" OPEN");updateGlobalNav();siteShow(siteLine(gate.voice));
           window.setTimeout(()=>{if(activeScreen==="meshnet"&&!travel)renderMeshnet();},700);
@@ -8920,6 +8995,7 @@
           btn.setAttribute("data-node-id", node.id);
           btn.setAttribute("data-state", nodeState);
           if(recommended===node)btn.classList.add("is-recommended");
+          if(layerCfg.map?.above?.includes(node.id))btn.classList.add("is-label-up");
           if(layerCfg.map&&meshAt[layerCfg.id]===node.id)btn.classList.add("is-here");
           btn.setAttribute("aria-label", node.name + " (" + nodeState + (recommended===node?", recommended":"") + ")");
           btn.style.left = pos.x + "px";

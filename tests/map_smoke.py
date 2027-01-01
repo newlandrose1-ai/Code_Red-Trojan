@@ -49,22 +49,25 @@ with sync_playwright() as p:
         todo += [caps | {n} for n in IDS if old[n] == "open"]
     print("old saves", len(seen))
 
-    # The Suburb: same checks. Doorbell, Router and Cable Box wait for the Garage Door, and old saves lose nothing.
-    US = [f"u{i}" for i in range(1, 9)]; B8 = {n: "captured" for n in IDS}
-    load = "([s,b,u])=>{s=structuredClone(s);s.nodes=b;s.layers['02']=u;State.save(s);return State.get().layers['02']}"
-    for old_links in (None, [(a.replace("b", "u"), c.replace("b", "u")) for a, c in OLD]):
-        seen, todo = set(), [frozenset()]
-        while todo:
-            caps = todo.pop()
-            if caps in seen: continue
-            seen.add(caps)
-            was = {n: "captured" if n in caps else "open" if old_links and (n == "u1" or any(c == n and a in caps for a, c in old_links)) else "locked" for n in US}
-            now = g.evaluate(load, [fresh, B8, was]); opened = [n for n in US if (was if old_links else now)[n] == "open"]
-            assert opened or len(caps) == 8, caps
-            if old_links: assert all(now[n] == was[n] for n in US if was[n] != "locked"), (was, now)
-            elif "u4" not in caps: assert now["u6"] == now["u7"] == now["u8"] == "locked", caps
-            todo += [caps | {n} for n in opened]
-        assert frozenset(US) in seen; print("suburb", "old saves" if old_links else "orders", len(seen))
+    # The other mapped layers: same checks. `locks` is what each panel holds back.
+    US = [f"u{i}" for i in range(1, 9)]; CS = [f"c{i}" for i in range(1, 9)]; B8 = {n: "captured" for n in IDS}; U8 = {n: "captured" for n in US}
+    load = "([s,b,l,u,me])=>{s=structuredClone(s);s.nodes=b;Object.assign(s.layers,l);s.layers[me]=u;State.save(s);return State.get().layers[me]}"
+    for layer, ids, before, locks in (("02", US, {}, [({"u4"}, ["u6", "u7", "u8"])]), ("03", CS, {"02": U8}, [({"c2"}, ["c4"]), ({"c3"}, ["c5"]), ({"c6"}, ["c7", "c8"]), ({"c7"}, ["c8"])])):
+        L = ids[0][0]
+        for old_links in (None, [(a.replace("b", L), c.replace("b", L)) for a, c in OLD]):
+            seen, todo = set(), [frozenset()]
+            while todo:
+                caps = todo.pop()
+                if caps in seen: continue
+                seen.add(caps)
+                was = {n: "captured" if n in caps else "open" if old_links and (n == ids[0] or any(c == n and a in caps for a, c in old_links)) else "locked" for n in ids}
+                now = g.evaluate(load, [fresh, B8, before, was, layer]); opened = [n for n in ids if (was if old_links else now)[n] == "open"]
+                assert opened or len(caps) == 8, caps
+                if old_links: assert all(now[n] == was[n] for n in ids if was[n] != "locked"), (was, now)
+                else:
+                    for need, held in locks: assert need <= caps or all(now[n] == "locked" for n in held), (caps, now)
+                todo += [caps | {n} for n in opened]
+            assert frozenset(ids) in seen; print(layer, "old saves" if old_links else "orders", len(seen))
     g.context.close()
     g = start(save={**fresh, "nodes": dict(zip(IDS, ["captured", "captured", "open", "captured", "open", "open", "open", "locked"]))})
     assert nodes(g)["b7"] == "open"; g.evaluate("showScreen('meshnet')"); assert g.locator(".mesh-lock").count() == 0; g.context.close()
@@ -105,8 +108,22 @@ with sync_playwright() as p:
     if SHOTS: g.screenshot(path=f"{SHOTS}/map-roller.png")
     scr(g, "node"); assert "DOORBELL" in g.locator("#node-title").inner_text().upper()
     win(g, "u6"); win(g, "u8"); assert g.evaluate("Meshnet.isLayerUnlocked('03')")
-    g.evaluate("Meshnet.switchLayer('03');openNodeScreen('c1')"); assert g.locator(".wf-view").count() <= 1 and g.locator("#ux-node-device.is-scene").count() == 0
+    # The Mainframe lift: home, down to the basement, then up to the top floor.
+    g.evaluate("Meshnet.switchLayer('03');showScreen('meshnet')"); car = lambda: float(g.locator("#meshnet-edges .wf-car").get_attribute("data-y")); home = car()
+    for n, nxt in (("c1", "c2"), ("c2", "c4")): win(g, n); assert g.locator("#ux-result-next").get_attribute("data-node-id") == nxt, n
+    g.locator("#ux-result-next").click(); scr(g, "meshnet"); g.wait_for_selector('#meshnet-edges .wf-gate.is-open[data-gate="down"]', state="attached"); g.wait_for_timeout(300)
+    assert "translateY" in g.locator("#meshnet-edges .wf-car").get_attribute("style") and "BASEMENT LIFT OPEN" in g.locator("#toast").inner_text()
+    if SHOTS: g.screenshot(path=f"{SHOTS}/map-lift.png")
+    scr(g, "node"); g.evaluate("showScreen('meshnet')"); assert car() > home; win(g, "c4"); g.locator("#result-return-btn").click(); scr(g, "meshnet")
+    assert "Top Lift shut" in g.locator("#screen-tip").inner_text(); win(g, "c6"); g.locator("#result-return-btn").click(); scr(g, "meshnet")
+    g.wait_for_selector('#meshnet-edges .wf-gate.is-open[data-gate="up"]', state="attached"); g.wait_for_timeout(900); assert car() < home
+    win(g, "c7"); win(g, "c8"); assert g.evaluate("Meshnet.isLayerUnlocked('04')")
+    g.evaluate("Meshnet.switchLayer('04');openNodeScreen('r1')"); assert g.locator("#ux-node-device.is-scene").count() == 0
     g.evaluate("showScreen('meshnet')"); assert g.locator("#meshnet-edges .wf-world").count() == 0; g.context.close()
+    # The mail chute reaches the top without the first lift trip.
+    g = start(save={**fresh, "nodes": B8, "layers": {**fresh["layers"], "02": U8}}, motion="reduced")
+    for n in ("c1", "c3", "c5", "c6"): win(g, n)
+    g.evaluate("showScreen('meshnet')"); g.wait_for_timeout(900); assert car() < home and g.locator(".mesh-lock").count() == 1; g.context.close()
 
     # Reduced motion: no run, straight there, gate already open.
     g = start(motion="reduced")
@@ -114,19 +131,31 @@ with sync_playwright() as p:
     g.locator("#result-return-btn").click(); scr(g, "meshnet"); assert g.locator("#meshnet-edges .wf-gate.is-open").count() == 1 and g.locator("#mesh-upload").is_hidden()
     g.locator("#ux-map-focus").click(); g.locator('.mesh-node[data-node-id="b7"]').click(); scr(g, "node"); g.context.close()
 
-    # A save that opens on Layer 02 starts zoomed. One that opens on Layer 03, the old map, starts at FIT. Resuming a Bunker fight from it comes back to the zoomed Bunker.
+    # A save that opens on Layer 02 starts zoomed. One that opens on Layer 04, the old map, starts at FIT. Resuming a Bunker fight from it comes back to the zoomed Bunker.
     g = start(save={**fresh, "nodes": {n: "captured" for n in IDS}}); fit = "document.getElementById('meshnet-viewport').dataset.fit"
     g.evaluate("showScreen('meshnet')"); assert g.evaluate("Meshnet.getActiveLayer()") == "02" and g.evaluate(fit) == "false"
     g.evaluate("Meshnet.switchLayer('01')")
     g.evaluate("openNodeScreen('b2');BreachBoard.startBreach();showScreen('breach')"); g.wait_for_timeout(300); g.reload(); g.locator("#boot-gate").click()
     g.get_by_role("button", name="RESUME").first.click(); scr(g, "breach"); g.evaluate("showScreen('meshnet')"); assert g.evaluate("Meshnet.getActiveLayer()") == "01" and g.evaluate(fit) == "false"; g.context.close()
 
-    g = start(save={**fresh, "nodes": B8, "layers": {**fresh["layers"], "02": {n: "captured" for n in US}}})
-    g.evaluate("showScreen('meshnet')"); assert g.evaluate("Meshnet.getActiveLayer()") == "03" and g.evaluate(fit) == "true"; g.context.close()
+    g = start(save={**fresh, "nodes": B8, "layers": {**fresh["layers"], "02": U8, "03": {n: "captured" for n in CS}}})
+    g.evaluate("showScreen('meshnet')"); assert g.evaluate("Meshnet.getActiveLayer()") == "04" and g.evaluate(fit) == "true"; g.context.close()
 
     # Small screens: every device on screen at FIT, 44px, no labels cut by the edge or touching.
-    for w, h, layer in ((390, 844, "01"), (360, 740, "01"), (320, 568, "01"), (390, 844, "02"), (360, 740, "02"), (320, 568, "02")):
-        g = start(w, h, save={**fresh, "nodes": B8} if layer == "02" else None); g.locator("#ux-meshnet-command").click(); scr(g, "meshnet"); g.wait_for_timeout(350)
+    saves = {"01": None, "02": {**fresh, "nodes": B8}, "03": {**fresh, "nodes": B8, "layers": {**fresh["layers"], "02": U8}}}
+    saves["04"] = {**saves["03"], "layers": {**saves["03"]["layers"], "03": {n: "captured" for n in CS}}}
+    for w, h, layer in [(w, h, l) for w, h in ((390, 844), (360, 740), (320, 568)) for l in saves]:
+        g = start(w, h, save=saves[layer])
+        # Board ironwork: this layer's only, clear of the rows above and below, nothing pushed sideways.
+        g.evaluate("l=>{showScreen('meshnet');openNodeScreen(({'01':'b','02':'u','03':'c','04':'r'})[l]+'1');BreachBoard.startBreach();showScreen('breach')}", layer); scr(g, "breach"); g.wait_for_timeout(250)
+        f = g.evaluate("""()=>{const r=e=>e.getBoundingClientRect(),on=[...document.querySelectorAll('.board-iron')].filter(e=>getComputedStyle(e).display!=='none'),b=r(on[0]),s=document.getElementById('screen-breach');
+          const btn=r(document.getElementById('cmd-ping')),pay=[...s.querySelectorAll('*')].find(e=>e.children.length===0&&e.textContent.trim()==='PAYLOAD').getBoundingClientRect();
+          return {n:on.length,c:on[0].className.baseVal,left:b.left,right:innerWidth-b.right,above:b.top-btn.bottom,below:pay.top-b.bottom,wide:s.scrollWidth-s.clientWidth}}""")
+        if SHOTS: g.screenshot(path=f"{SHOTS}/board-{layer}-{w}.png")
+        print("board", layer, w, {k: round(v, 1) for k, v in f.items() if k not in "nc"})
+        assert f["n"] == 1 and layer in f["c"] and f["left"] >= 0 and f["right"] >= 0 and f["above"] >= 0 and f["below"] >= 0 and f["wide"] <= 0, f
+        if layer == "04": g.context.close(); continue
+        g.evaluate("showScreen('hero')"); g.locator("#ux-meshnet-command").click(); scr(g, "meshnet"); g.wait_for_timeout(350)
         if SHOTS: g.screenshot(path=f"{SHOTS}/map-zoom-{layer}-{w}.png")
         g.locator("#ux-map-fit").click()
         r = g.evaluate("""()=>{const q=s=>[...document.querySelectorAll(s)].map(e=>{const r=e.getBoundingClientRect();return [e.textContent,r.left,r.top,r.right,r.bottom]});

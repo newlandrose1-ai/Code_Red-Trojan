@@ -19,7 +19,7 @@ with sync_playwright() as p:
     def click(s):page.locator(s).click(timeout=7000)
     def snap(name):page.wait_for_timeout(250);page.screenshot(path=out/(name+".png"),scale="css");print(name,flush=True)
     def start_node(id,replay=False):
-        click(f'.mesh-node[data-node-id="{id}"]')
+        click("#ux-map-fit");click(f'.mesh-node[data-node-id="{id}"]')
         if replay:click("#ux-map-replay")
         screen("node")
         click("#node-breach-btn");screen("breach")

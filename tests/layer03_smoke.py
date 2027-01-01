@@ -41,7 +41,7 @@ with sync_playwright() as p:
         click("#boot-gate")
         page.wait_for_timeout(2900);screen("hero")
     def node(n):
-        click(f'.mesh-node[data-node-id="{n}"]');screen("node")
+        click("#ux-map-fit");click(f'.mesh-node[data-node-id="{n}"]');screen("node")
     def begin():
         page.evaluate("()=>{let k=20270101;Math.random=()=>((k=(Math.imul(k,1664525)+1013904223)>>>0)/4294967296)}")
         click("#node-breach-btn");screen("breach")
@@ -162,9 +162,9 @@ with sync_playwright() as p:
     snap("07-modifier-resumed")
     fixture_win();map_return()
     # Traverse one of two actual routes to the exit; the other stays optional.
-    for id in ["c4","c6"]:
+    for id in ["c4","c6","c7"]:
         node(id);begin();fixture_win();map_return()
-    assert state()["layers"]["03"]["c5"]=="open" and state()["layers"]["03"]["c7"]=="open"
+    assert state()["layers"]["03"]["c5"]=="open" and state()["layers"]["03"]["c8"]=="open"
     node("c8");snap("08-sentinel-dossier");begin()
     assert bs()["modifier"]["phase"]==1
     snap("09-sentinel-phase-one")
@@ -204,7 +204,7 @@ with sync_playwright() as p:
     click("#ux-meshnet-command");screen("meshnet")
     assert page.evaluate("Meshnet.getActiveLayer()")=="04"
     click("#mesh-entry-gate-btn");assert page.evaluate("Meshnet.getActiveLayer()")=="03"
-    click('.mesh-node[data-node-id="c8"]');click("#ux-map-replay");screen("node");begin()
+    click("#ux-map-fit");click('.mesh-node[data-node-id="c8"]');click("#ux-map-replay");screen("node");begin()
     oldsp=state()["sp"]
     page.evaluate("""()=>{const s=State.get();s.snippets=CONFIG.VAULT.snippets.map(x=>x.id);s.shards=2;State.save(s);BreachBoard.getBreachState().shardsEarned=3;}""")
     r=fixture_win()
