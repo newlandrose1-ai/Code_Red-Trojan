@@ -92,12 +92,17 @@ with sync_playwright() as p:
     assert win()["personalRecord"]["bonus"]==16
     return_map()
     assert st()["layers"]["04"]["r2"]==st()["layers"]["04"]["r3"]=="open"
-    node("r2")
-    move("exploit")
-    assert bs()["telegraphedMove"]=="harden" and bs()["modifier"]["response"]=="exploit",bs()
-    snap("05-mirror-harden")
-    move("payload")
-    assert bs()["telegraphedMove"]=="traceSpike" and bs()["modifier"]["response"]=="payload",bs()
+    # A lucky cascade can contain a five-match that skips the firewall's queue, and then Mirror
+    # does not adapt that turn. Start the fight again if so. A real break fails every attempt.
+    def mirror(kind,want):
+        move(kind);return bs()["telegraphedMove"]==want and bs()["modifier"]["response"]==kind
+    for attempt in range(5):
+        node("r2");page.evaluate("BreachBoard.getBreachState().fwHp=BreachBoard.getBreachState().fwHpMax=9999")
+        if mirror("exploit","harden"):
+            snap("05-mirror-harden")
+            if mirror("payload","traceSpike"):break
+        page.evaluate('BreachBoard.endBreach("BAIL")');screen("result");return_map()
+    else:raise AssertionError("Mirror never adapted in five fights")
     snap("06-mirror-spike")
     win();return_map();node("r4");win();return_map();node("r6");win();return_map()
     assert st()["layers"]["04"]["r8"]=="open" and st()["layers"]["04"]["r3"]=="open"

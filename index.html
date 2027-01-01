@@ -5316,7 +5316,16 @@
     #ux-combat-log,#ux-breach-guide,#l3-modifier-status,.mastery-box {
       border:1px solid var(--accent-mid);border-left:3px solid var(--accent-mid);border-radius:0;background:#000;color:var(--accent-text);box-shadow:inset 0 0 0 2px #000,inset 0 0 0 3px rgba(var(--accent-rgb),.08)
     }
-    #ux-combat-log {font-size:11px;letter-spacing:.04em;text-shadow:var(--console-bloom)}
+    /* Three lines, newest at the bottom. Older text is clipped, never the newest. */
+    #ux-combat-log {font-family:var(--font-mono);font-size:11px;line-height:16px;letter-spacing:.02em;text-shadow:var(--console-bloom);height:62px;min-height:0;padding:6px 9px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;flex-shrink:0;text-transform:none}
+    #ux-combat-log > div {flex-shrink:0;overflow-wrap:anywhere}
+    #ux-combat-log [data-kind="cmd"] {color:var(--accent-bright)}
+    #ux-combat-log [data-kind="sys"] {color:var(--accent-text)}
+    #ux-combat-log [data-kind="fw"] {color:var(--ux-danger)}
+    #ux-combat-log [data-kind="site7"],#screen-tip[data-voice="site7"],.result-site7 {color:var(--ux-amber);text-shadow:0 0 6px rgba(255,190,115,.35)}
+    .result-exit {margin:-8px 0 0;text-align:center;font-size:12px;letter-spacing:.08em;color:var(--accent-text)}
+    .result-card[data-outcome="TRACED"] .result-exit {color:var(--ux-danger)}
+    .result-site7 {margin:0;text-align:center;font-size:12px;line-height:1.4;text-transform:none}
     #l3-modifier-status {font-family:var(--console-display);font-size:12px;line-height:1.28;color:var(--accent-text);}
     #l3-modifier-status[data-phase="3"] {border-color:var(--ux-danger)}
     .mastery-box b {font-family:var(--console-display);font-weight:400;font-size:13px;color:var(--ux-amber)}
@@ -5740,7 +5749,7 @@
             </div>
           </div>
 
-          <div id="ux-combat-log" role="status">LINK ESTABLISHED · MATCH THREE TO ATTACK.</div>
+          <div id="ux-combat-log" role="log" aria-label="Shell"></div>
           <details class="ux-diagnostics"><summary>DIAGNOSTICS</summary>
           <div id="breach-debug" aria-live="off">
             <div class="breach-debug-row">
@@ -5774,6 +5783,7 @@
         <div class="result-card">
           <div class="result-card-kicker" id="result-kicker">LAYER 01</div>
           <h1 class="result-card-title" id="result-title">BREACH COMPLETE</h1>
+          <p class="result-exit" id="result-exit"></p>
           <div class="result-card-rows" id="result-rows">
             <div class="result-stat-row">
               <span class="result-stat-label">DATA EARNED</span>
@@ -5791,6 +5801,7 @@
           <div class="result-card-convert" id="res-convert"></div>
           <div class="result-card-note" id="res-note"></div>
           <p class="ux-card-note" id="ux-result-route"></p>
+          <p class="result-site7" id="result-site7"></p>
           <div class="mastery-box" id="record-result" hidden><b id="record-result-title"></b><span id="record-result-detail"></span></div>
           <div class="ux-result-actions">
             <button type="button" class="ux-primary" id="ux-result-next" hidden>NEXT NODE</button>
@@ -5926,6 +5937,7 @@
     <div class="ux-settings-inner">
       <header><h2 id="ux-settings-title">TERMINAL SETTINGS</h2><button type="button" id="ux-settings-close" aria-label="Close settings">×</button></header>
       <label>SOUND <button type="button" id="ux-sound" aria-pressed="true">ON</button></label>
+      <label>TERMINAL HUM <input id="ux-hum" type="checkbox"></label>
       <label>CRT INTENSITY <select id="ux-crt"><option value="low">LOW / CLEAR</option><option value="normal">STANDARD</option><option value="high">HEAVY</option><option value="off">OFF</option></select></label>
       <label>MOTION <select id="ux-motion"><option value="system">SYSTEM</option><option value="reduced">REDUCED</option></select></label>
       <label>FULLSCREEN ON BOOT <input id="ux-fullscreen" type="checkbox"></label>
@@ -6598,6 +6610,62 @@
           ]
         },
 
+        /* SITE 7's voice. Every line lives here so it can be rewritten without touching code.
+           Keep each under 46 characters: it has to fit beside BACK on a 320px phone.
+           Nobody explains 1987. {turn} is the current turn. */
+        SITE7: {
+          maxChars: 46,
+          nodes: {
+            b1: "someone is at the desk.",
+            b2: "it only prints one page. read it.",
+            b3: "hold still.",
+            b4: "i was typing.",
+            b5: "don't listen to the other one.",
+            b6: "nobody has used this channel since 1987.",
+            b7: "one contact. inside the building.",
+            b8: "this door was not built to keep you out.",
+            c8: "you came back to the front desk.",
+            r8: "do not let it out."
+          },
+          first: ["who is this", "this terminal is not in use.", "you are not on the list.", "that is not how you log in."],
+          replay: ["you already took this one.", "again?", "nothing in here has changed. you have."],
+          calm: [
+            "last login 1987-11-04. was that you?",
+            "you type like someone i knew.",
+            "there is no one here by that name.",
+            "please wait for an operator.",
+            "the operator has been gone a long time.",
+            "you left the lights on.",
+            "i keep this place tidy."
+          ],
+          warn: [
+            "i can hear you now.",
+            "stop touching things.",
+            "you were here in 1987.",
+            "you signed the book. i have the book.",
+            "that is not your desk.",
+            "turn {turn}. you were quicker last time.",
+            "i am being polite."
+          ],
+          critical: [
+            "there you are.",
+            "don't get up.",
+            "i know which chair you are in.",
+            "it ended like this in 1987 too.",
+            "i have your face nearly loaded.",
+            "shut it off. go on. try.",
+            "stay."
+          ],
+          bigHit: ["ow.", "that was load-bearing.", "who taught you that.", "rude."],
+          cancelled: ["i was about to do something.", "you interrupted me.", "fine. next turn."],
+          fwLow: ["wait.", "we can talk about this.", "you don't want what is behind this."],
+          phase: ["that was only the first lock.", "good. it is awake now."],
+          win: ["take it. i have others.", "you can have that one.", "you forgot to sign out.", "see you at the next one."],
+          winExit: ["it was never locked from this side.", "further in, then."],
+          traced: ["found you.", "same chair. same mistake.", "goodnight.", "logged. 1987-11-04."],
+          bail: ["you always leave early.", "the line is still open.", "hanging up is not the same as leaving."]
+        },
+
         NGX: {
           url: "https://thefineline.io/portrait.html",
           focusDebounceMs: 300,
@@ -7235,6 +7303,54 @@
         }
       }
 
+      /* Terminal hum: the danger meter you can hear. Two 100 Hz mains-buzz saws that start in
+         tune and slide apart as trace or decay climbs, with a tube whine near the end.
+         Bypasses the bitcrusher, which would round anything this quiet down to silence. */
+      const Hum = {
+        nodes: null, shrieked: false, level: 0,
+        update: function () {
+          const bs = breachState;
+          const live = Boolean(activeScreen === "breach" && bs && !bs.ended && uxPrefs.hum && canPlayAudio());
+          if (!live) { Hum.stop(); return; }
+          const ratio = Math.max(0, Math.min(1, mutationPressure() / mutationCapacity()));
+          Hum.level = ratio;
+          try {
+            if (!Hum.nodes) Hum.start();
+            const n = Hum.nodes, t = audioCtx.currentTime, slide = 0.35;
+            n.a.detune.setTargetAtTime(-90 * ratio * ratio, t, slide);
+            n.b.detune.setTargetAtTime(4 + 110 * ratio * ratio, t, slide);
+            n.filter.frequency.setTargetAtTime(260 + 900 * ratio, t, slide);
+            n.out.gain.setTargetAtTime(0.06 + 0.12 * ratio, t, slide);
+            n.whineGain.gain.setTargetAtTime(ratio >= 0.75 ? 0.05 : 0, t, slide);
+          } catch (_err) { Hum.stop(); }
+          if (ratio >= 0.75 && !Hum.shrieked) { Hum.shrieked = true; SFX.modem(); }
+          if (ratio < 0.6) Hum.shrieked = false;
+        },
+        start: function () {
+          const make = function (type, freq) {
+            const o = audioCtx.createOscillator(); o.type = type; o.frequency.value = freq; return o;
+          };
+          const n = { a: make("sawtooth", 100), b: make("sawtooth", 100), whine: make("triangle", 2350),
+            filter: audioCtx.createBiquadFilter(), whineGain: audioCtx.createGain(), out: audioCtx.createGain() };
+          n.filter.type = "lowpass"; n.filter.frequency.value = 260;
+          n.whineGain.gain.value = 0; n.out.gain.value = 0;
+          n.a.connect(n.filter); n.b.connect(n.filter); n.filter.connect(n.out);
+          n.whine.connect(n.whineGain); n.whineGain.connect(n.out); n.out.connect(masterGainNode);
+          n.a.start(); n.b.start(); n.whine.start();
+          Hum.nodes = n;
+        },
+        stop: function () {
+          const n = Hum.nodes; if (!n) return;
+          Hum.nodes = null; Hum.level = 0; Hum.shrieked = false;
+          try {
+            const t = audioCtx.currentTime;
+            n.out.gain.cancelScheduledValues(t); n.out.gain.setTargetAtTime(0, t, 0.04);
+            [n.a, n.b, n.whine].forEach(function (o) { o.stop(t + 0.3); });
+          } catch (_err) { /* already stopped */ }
+          disconnectSafe([n.a, n.b, n.whine, n.filter, n.whineGain, n.out], 320);
+        }
+      };
+
       function haptic(ms) {
         try {
           if (window.navigator && typeof window.navigator.vibrate === "function") {
@@ -7258,6 +7374,7 @@
               masterGainNode.gain.value = val;
             }
           } catch (_err) { /* ignore */ }
+          Hum.update();
         },
         toggleMute: function () {
           currentState.audio = currentState.audio === false;
@@ -7307,6 +7424,16 @@
           haptic(30);
           sfxBlip(60, 200, "square", 0.65);
           sfxNoise(200, 1400, 0.45, { endFreq: 180 });
+        },
+        /* Handshake shriek as you cross 75%: two carriers, then the scramble. */
+        modem: function () {
+          haptic([20, 30, 20, 30, 60]);
+          sfxBlip(1270, 130, "square", 0.16);
+          sfxBlip(2225, 130, "square", 0.16, { delaySec: 0.13 });
+          for (let i = 0; i < 6; i += 1) {
+            sfxBlip(i % 2 ? 1800 : 1200, 45, "sawtooth", 0.16, { delaySec: 0.28 + i * 0.045, endFreq: i % 2 ? 2400 : 980 });
+          }
+          sfxNoise(260, 1900, 0.2, { delaySec: 0.3, endFreq: 2600 });
         },
         firewallMove: function () { return sfxBlip(140, 80, "square", 0.4); },
         traceSpike: function () {
@@ -7547,9 +7674,9 @@
         node: "Check the firewall and reward, then breach.",
         breach: "Match 3 or more. If TRACE fills, you are caught.",
         duel: "Match 3 or more. If DECAY fills, you are caught.",
-        result: "Choose your next move below.",
+        result: "Exit logged. Pick a route below.",
         skills: "Tap a node to inspect it, then spend SP.",
-        vault: "Pick a tab. Unlocked snippets can be copied."
+        vault: "Recovered files. Unlocked ones can be copied."
       };
 
       function updateGlobalNav() {
@@ -7563,6 +7690,8 @@
           const crumb = getActiveBreadcrumb();
           const key = (activePanel || activeScreen) + ":" + crumb;
           typeHeaderTitle(key, crumb);
+          siteStopTyping();
+          delete document.getElementById("screen-tip").dataset.voice;
           document.getElementById("screen-tip").textContent = SCREEN_TIPS[!activePanel && activeScreen === "breach" && getNodeById(selectedNodeId)?.duel ? "duel" : activePanel || activeScreen] || "";
         } else {
           globalNavEl.classList.remove("is-visible");
@@ -7687,6 +7816,7 @@
         if (name !== "breach" && typeof clearDuelDecayEffects === "function") {
           clearDuelDecayEffects();uxClearHint();delete appEl.dataset.uxDanger;
         }
+        if (name !== "breach") Hum.stop();
         if (name==="hero") uxUpdateHero();
         appEl.dataset.campaignLayer=name==="hero"?highestUnlockedLayer(currentState):activeLayerId;
         if (name === "meshnet" && typeof onShowMeshnet === "function") {
@@ -9222,7 +9352,6 @@
         if (dbgStealthEl) dbgStealthEl.textContent = String(totalHookScores.stealth);
         if (dbgDataEl) dbgDataEl.textContent = String(totalHookScores.data);
         if (dbgPayloadEl) dbgPayloadEl.textContent = String(totalHookScores.payload);
-        if(lastMatchSummary.size>0)uxLog("MATCH ×"+lastMatchSummary.size+" · "+String(lastMatchSummary.type).toUpperCase()+(lastMatchSummary.shards?" · +"+lastMatchSummary.shards+" SHARD":""));
       }
 
       let boardCursor = { r: 0, c: 0 };
@@ -11288,9 +11417,11 @@
           breachState.fwShield = Number.isFinite(breachState.fwShieldCap)
             ? Math.min(breachState.fwShieldCap, nextShield)
             : nextShield;
+          uxLog("< " + move.label + " .. +" + shieldAmt + " SHIELD", "fw");
         } else if (typeof move.trace === "number") {
           const traceAmt = Math.round(move.trace * breachState.traceGainMult);
           breachState.trace += traceAmt;
+          uxLog("< " + move.label + " .. +" + traceAmt + " TRACE", "fw");
         }
         renderBreachHUD();
         triggerFirewallMoveFx(moveId === "traceSpike");
@@ -11357,11 +11488,14 @@
           if (res.outcome === "WIN") {
             resultHeadingEl.textContent = "BREACH COMPLETE";
           } else if (res.outcome === "TRACED") {
-            resultHeadingEl.textContent = "TRACE DETECTED";
+            resultHeadingEl.textContent = res.isDuel ? "SIGNAL LOST" : "TRACE DETECTED";
           } else {
             resultHeadingEl.textContent = "DISCONNECTED";
           }
         }
+        /* Real Unix codes: 0 is success, 137 is a process killed, 130 is one the user stopped. */
+        uxEl("result-exit").textContent=res.outcome==="WIN"?"EXIT 0 // NODE OWNED":res.outcome==="TRACED"?"EXIT 137 // KILLED BY "+(res.isDuel?"DECAY":"TRACE"):"EXIT 130 // STOPPED BY USER";
+        uxEl("result-site7").textContent="SITE7: "+siteLine(res.outcome==="WIN"?(node&&node.exit?"winExit":"win"):res.outcome==="TRACED"?"traced":"bail");
         if (resDataEl) {
           resDataEl.textContent = res.data > 0 ? "+" + res.data : "0";
         }
@@ -11458,6 +11592,7 @@
       function endBreach(outcome) {
         if (!breachState || breachState.ended) return null;
         breachState.ended = true;
+        Hum.stop();siteStopTyping();
         uxClearCheckpoint();uxClearHint();
         boardBusy = true;
 
@@ -11632,6 +11767,7 @@
           Math.max(1, Math.round(impact.decay * (breachState.traceGainMult || 1) * lockdownMult()))
         );
         breachState.turnDecay = (breachState.turnDecay || 0) + decayGain;
+        if (decayGain) uxLog("< FIREWALL SWAP .. +" + decayGain + " DECAY", "fw");
         /* From Layer 02 the firewall's Data matches feed its shield. */
         const dataCells = impact.cells.filter(function (cell) { return cell.type === "data"; }).length;
         if (dataCells && breachState.fwShieldCap > 0 && !breachState.citadelNoHarden) {
@@ -12242,11 +12378,14 @@
         };
         updateBreachDebugUI();
 
+        const shellResult=shellCommand(result,cascadeCount);
+        if((result.primarySize||0)>=5||cascadeCount>=4)siteBig=true;
+        if(result.rawTypeCounts?.zeroday)siteCancel=true;
         /* Release defence markers before scoring damage; matching beside a
            marker is useful immediately and never needs an extra turn. */
         l3ReleaseMarks(result.cells);
         /* 2. Apply base effects (exploit, stealth, data, payload, zeroday, shards) */
-        applyWaveEffects(result);
+        applyWaveEffects(result);shellResult();
         if(isInitialWave&&breachState?.trait){applyTraitMatch(result);renderBreachHUD();}
 
         const powerupGroups = classifyPowerupGroups(runs, isInitialWave);
@@ -12369,7 +12508,7 @@
           resolveCascades(function (turnResult) {
             if (activeSession !== breachSessionId) return;
             lastSwapDest = null;
-            if(breachState&&!breachState.ended&&!boardBusy){uxStoreCheckpoint();uxSetDanger();uxResetHint();}
+            if(breachState&&!breachState.ended&&!boardBusy){uxStoreCheckpoint();uxSetDanger();siteTurn();uxResetHint();}
             if (typeof onComplete === "function") onComplete(true, turnResult);
           }, activeSession, armedCells);
         });
@@ -12409,7 +12548,7 @@
         }
         renderBreachHUD();
         updateBreachDebugUI();
-        renderBoard();uxLog("LINK ESTABLISHED · SWAP ADJACENT TILES TO MATCH THREE.");uxStoreCheckpoint();
+        renderBoard();siteReset();uxLog("> connect "+getNodeById(breachState.nodeId).name.toLowerCase().replace(/\s+/g,"_")+" .. OK","cmd");uxLog("LINK ESTABLISHED · SWAP ADJACENT TILES TO MATCH THREE.");uxStoreCheckpoint();
       }
 
       function onShowBreachBoard() {
@@ -13499,6 +13638,9 @@
         dropAndRefill: dropAndRefill,
         attemptSwap: attemptSwap,
         swapAllowed: l3SwapAllowed,
+        siteSay: siteSay,
+        siteTurn: siteTurn,
+        hum: Hum,
         renderBoard: renderBoard,
         renderBreachHUD: renderBreachHUD,
         applyDamageToFirewall: applyDamageToFirewall,
@@ -14216,7 +14358,7 @@
       let uxPrefs = uxReadPrefs();
 
       function uxReadPrefs() {
-        const defaults = {crt:"normal",motion:"system",fullscreen:true,intro:"first",hints:true,performance:"auto"};
+        const defaults = {crt:"normal",motion:"system",fullscreen:true,intro:"first",hints:true,hum:true,performance:"auto"};
         try {
           const x = JSON.parse(localStorage.getItem("codered_ux_v1") || "{}");
           return {
@@ -14225,6 +14367,7 @@
             fullscreen:typeof x.fullscreen==="boolean"?x.fullscreen:true,
             intro:["first","session","off"].includes(x.intro)?x.intro:"first",
             hints:typeof x.hints==="boolean"?x.hints:true,
+            hum:typeof x.hum==="boolean"?x.hum:true,
             performance:x.performance==="low"?"low":"auto"
           };
         } catch (_err) { return defaults; }
@@ -14249,7 +14392,7 @@
         const d=uxEl("ux-settings"); if(!d)return;
         uxEl("ux-crt").value=uxPrefs.crt;uxEl("ux-motion").value=uxPrefs.motion;
         uxEl("ux-fullscreen").checked=uxPrefs.fullscreen;uxEl("ux-intro").value=uxPrefs.intro;
-        uxEl("ux-hints").checked=uxPrefs.hints;uxEl("ux-performance").value=uxPrefs.performance;
+        uxEl("ux-hints").checked=uxPrefs.hints;uxEl("ux-hum").checked=uxPrefs.hum;uxEl("ux-performance").value=uxPrefs.performance;
         uxEl("ux-sound").textContent=currentState.audio?"ON":"OFF";
         uxEl("ux-sound").setAttribute("aria-pressed",String(currentState.audio));
         if(typeof d.showModal==="function"&&!d.open)d.showModal(); else d.setAttribute("open","");
@@ -14330,7 +14473,7 @@
         dataAnimActive=false;powerupTelegraphText=null;hpDisplayVal=breachState.fwHp;
         clearDuelDecayEffects();if(breachState.isDuel)applyDuelDecayVisuals(breachState.decay);
         renderBreachHUD();renderBoard();updateBreachDebugUI();
-        showScreen("breach");uxLog("LINK RESTORED · LAST COMPLETED TURN.");uxResetHint();return true;
+        showScreen("breach");siteReset();uxLog("LINK RESTORED · LAST COMPLETED TURN.");uxResetHint();return true;
       }
       function uxUpdateHero() {
         const el=uxEl("ux-hero-progress");if(!el)return;
@@ -14343,13 +14486,96 @@
         uxEl("ux-resume-command").hidden=!cp;
         uxEl("ux-resume-command").textContent=cp?"RESUME "+getNodeById(cp.breach.nodeId).name.toUpperCase():"RESUME BREACH";
       }
-      function uxLog(text) { const el=uxEl("ux-combat-log"); if(el)el.textContent=text; }
+      const SHELL_LINES=3;
+      /* Long lines wrap on narrow phones. Drop whole old lines rather than show half of one. */
+      function shellFit(){
+        const el=uxEl("ux-combat-log"),max=SHELL_LINES*16+1;
+        const tall=()=>[...el.children].reduce((h,line)=>h+line.offsetHeight,0);
+        while(el.children.length>1&&tall()>max)el.firstElementChild.remove();
+      }
+      function uxLog(text,kind) {
+        const el=uxEl("ux-combat-log");if(!el)return null;
+        const line=document.createElement("div");line.textContent=text;line.dataset.kind=kind||"sys";
+        el.appendChild(line);while(el.children.length>SHELL_LINES)el.firstElementChild.remove();
+        shellFit();return line;
+      }
+      /* Your match, written as the command it is. The result is filled in once damage lands. */
+      const SHELL_VERBS={exploit:"inject exploit",stealth:"spoof stealth",data:"pull data",payload:"load payload",zeroday:"run zeroday",gold:"run gold"};
+      function shellCommand(result,chain){
+        const bs=breachState;if(!bs||!result.primaryType)return ()=>{};
+        const before={hp:bs.fwHp,shield:bs.fwShield,heat:bs.isDuel?bs.decay:bs.trace,data:bs.dataEarned};
+        const cmd="> "+(chain>1?"chain "+chain+": ":"")+(SHELL_VERBS[result.primaryType]||result.primaryType)+" x"+result.primarySize;
+        const line=uxLog(cmd,"cmd");
+        return ()=>{
+          const out=[],heat=before.heat-(bs.isDuel?bs.decay:bs.trace);
+          if(before.hp>bs.fwHp)out.push((before.hp-bs.fwHp)+" DMG");
+          if(before.shield>bs.fwShield)out.push((before.shield-bs.fwShield)+" SHIELD");
+          if(heat>0)out.push("-"+heat+(bs.isDuel?" DECAY":" TRACE"));
+          if(bs.dataEarned>before.data)out.push("+"+(bs.dataEarned-before.data)+" DATA");
+          if(!out.length&&result.primaryType==="payload")out.push(bs.payloadCharge+"/"+bs.payloadRequired);
+          if(result.shards)out.push("+"+result.shards+" SHARD");
+          if(line){line.textContent=cmd+" .. "+(out.join(", ")||"OK");shellFit();}
+        };
+      }
+
+      /* ---------- SITE 7 ----------
+         Speaks at most once a turn, after the firewall has moved. It takes over the help
+         line at the top, because the log can sit below the fold on a short phone.
+         Lines rotate on their own counter and never touch Math.random or the save. */
+      const siteNext={};
+      let siteHeat="calm",siteSaid=null,siteSpokeOn=0,siteFwLow=false,sitePhase=0,siteBig=false,siteCancel=false,siteTimer=null;
+      function siteLine(pool){
+        const lines=CONFIG.SITE7[pool];
+        if(siteNext[pool]===undefined)siteNext[pool]=Date.now()%lines.length;
+        return lines[siteNext[pool]++%lines.length];
+      }
+      function siteReset(){
+        siteHeat="calm";siteSaid=null;siteSpokeOn=0;siteFwLow=false;siteBig=false;siteCancel=false;
+        sitePhase=breachState?.modifier?.phase||0;siteStopTyping();
+        uxEl("ux-combat-log").textContent="";
+        if(activeScreen==="breach")updateGlobalNav();
+      }
+      function siteStopTyping(){if(siteTimer!==null){clearInterval(siteTimer);siteTimer=null;}}
+      function siteShow(text){
+        const tip=uxEl("screen-tip"),full="SITE7: "+text;siteStopTyping();
+        tip.dataset.voice="site7";
+        if(prefersReducedMotion()){tip.textContent=full;return;}
+        let n=7;tip.textContent=full.slice(0,n);
+        siteTimer=setInterval(()=>{n+=1;tip.textContent=full.slice(0,n);if(n>=full.length)siteStopTyping();},22);
+      }
+      function siteSay(text){
+        text=text.replace("{turn}",String(breachState?.turnNumber||1));
+        siteSaid=text;siteSpokeOn=breachState?.turnNumber||0;
+        uxLog("SITE7: "+text,"site7");
+        if(activeScreen==="breach"&&!activePanel)siteShow(text);
+      }
+      function siteTurn(){
+        const bs=breachState;if(!bs||bs.ended)return;
+        const ratio=mutationPressure()/mutationCapacity(),heat=ratio>=.75?"critical":ratio>=.45?"warn":"calm";
+        const rose=["calm","warn","critical"].indexOf(heat)>["calm","warn","critical"].indexOf(siteHeat);siteHeat=heat;
+        const phase=bs.modifier?.phase||0,quiet=bs.turnNumber-siteSpokeOn;let pool=null;
+        const low=!siteFwLow&&bs.fwHp<=bs.fwHpMax*.25;
+        if(rose)pool=heat;
+        else if(phase>sitePhase)pool="phase";
+        else if(bs.turnNumber===2){
+          const own=CONFIG.SITE7.nodes[bs.nodeId],again=getLayerStateMap(bs.layerId,currentState)[bs.nodeId]==="captured";
+          if(own&&!again)siteSay(own);else siteSay(siteLine(again?"replay":"first"));
+        }
+        else if(low)pool="fwLow";
+        else if(siteBig)pool="bigHit";
+        else if(siteCancel)pool="cancelled";
+        else if(quiet>={calm:3,warn:2,critical:1}[heat])pool=heat;
+        if(low)siteFwLow=true;
+        sitePhase=phase;siteBig=false;siteCancel=false;
+        if(pool)siteSay(siteLine(pool));
+      }
       function uxSetDanger() {
         if(!breachState||activeScreen!=="breach") {if(appEl)delete appEl.dataset.uxDanger;return;}
         const ratio=breachState.isDuel?breachState.decay/decayCapacity(breachState):breachState.trace/breachState.traceCapacity;
         appEl.dataset.uxDanger=ratio>=.75?"critical":ratio>=.45?"warn":"calm";
         uxEl("ux-turn-count").textContent="TURN "+String(breachState.turnNumber).padStart(2,"0");
         uxEl("ux-gold-key").hidden=!ngxActive();
+        Hum.update();
       }
       function uxMoveText(id, duel, pressure) {
         if(duel)return "FIREWALL SWAP · opponent matches raise decay.";
@@ -14457,7 +14683,7 @@
         uxEl("ux-settings-done").addEventListener("click",uxCloseSettings);
         uxEl("ux-skill-settings").addEventListener("click",uxOpenSettings);
         uxEl("ux-sound").addEventListener("click",()=>{SFX.toggleMute();uxEl("ux-sound").textContent=currentState.audio?"ON":"OFF";uxEl("ux-sound").setAttribute("aria-pressed",String(currentState.audio));});
-        ["crt","motion","fullscreen","intro","hints","performance"].forEach(key=>uxEl("ux-"+key).addEventListener("change",e=>{uxPrefs[key]=e.target.type==="checkbox"?e.target.checked:e.target.value;uxWritePrefs();uxResetHint();}));
+        ["crt","motion","fullscreen","intro","hints","hum","performance"].forEach(key=>uxEl("ux-"+key).addEventListener("change",e=>{uxPrefs[key]=e.target.type==="checkbox"?e.target.checked:e.target.value;uxWritePrefs();uxResetHint();Hum.update();}));
         uxEl("ux-map-fit").addEventListener("click",()=>uxSetZoom(1));
         uxEl("ux-map-plus").addEventListener("click",()=>uxSetZoom(meshZoom+.3));
         uxEl("ux-map-minus").addEventListener("click",()=>uxSetZoom(meshZoom-.3));

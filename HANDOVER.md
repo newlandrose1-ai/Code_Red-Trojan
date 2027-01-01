@@ -40,13 +40,35 @@ Bots are a guide, not players. Bosses may need another nudge after human play.
 
 **Not tested:** real people, a real phone, NGX on (gold tiles make matches easier).
 
+## Phase 3: SITE 7's voice (branch `voice-phase-3`, built on phase 2)
+
+Base game, no NGX. No rules, balance, rewards or save format changed.
+
+**Built and browser-tested** (`python3 tests/voice_smoke.py`)
+- The line under the board is a three-line shell log: your match as a command with its result, then the firewall's reply.
+- SITE 7 speaks at most once a turn, in amber, in the log and in the help line beside BACK. It talks more as danger rises.
+  The normal help stays up for turn one and returns when you leave the fight.
+- Every line is in `CONFIG.SITE7` in `index.html`. Keep each under 46 characters so it fits a 320px phone; the test checks.
+  Claude drafted them. Hamish to rewrite any that are off.
+- Results show real Unix exit codes: 0 won, 137 killed, 130 quit. Losing a duel now says SIGNAL LOST, not TRACE DETECTED.
+- Terminal hum: two tones drift out of tune as trace or decay climbs, with a whine and a modem shriek at 75%.
+  Generated in code, no audio files. Switch in Settings (`hum` in `codered_ux_v1`, on by default). Mute stops it too.
+
+`tests/layer04_smoke.py` failed about 1 run in 13 because of the Mirror behaviour below. It now retries a skipped fight.
+
+**Not tested:** anyone listening to it. The hum's level and tuning were measured, not heard. Also no real phone or screen reader.
+
+## Decisions
+- 1987 on the boot screen is deliberate (Hamish, 1 January 2027). SITE 7 refers to it and never explains it.
+
 ## Known problems, not fixed yet
 - Data cannot be spent on anything.
+- Mirror (Layer 04, r2) does not adapt on a turn with a stealth five-match, or a zero-day one, because those skip the
+  firewall's queue. Also in the live game. See open questions.
 
 ## Planned order
-1. Voice: shell log, exit codes, CRT hum
-2. Data commands
-3. Infection after a loss, then ROOT mode (NGX candidate)
+1. Data commands
+2. Infection after a loss, then ROOT mode (NGX candidate)
 
 ## Open questions for Hamish
-- The boot screen says 1987 and CODE_RED is set in 1998. Deliberate?
+- Mirror: should a stealth five-match dodge its adapting (a reward for a big match), or is that a bug?
