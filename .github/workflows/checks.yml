@@ -45,3 +45,5 @@ jobs:
         run: node tests/trojan_lock.mjs
       - name: Terminal version, slow phones
         run: .venv/bin/python tests/trojan_speed.py
+      - name: Terminal version, 100 levels and prestige
+        run: .venv/bin/python tests/trojan_prestige.py

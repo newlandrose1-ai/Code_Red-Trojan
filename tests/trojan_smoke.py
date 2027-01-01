@@ -44,7 +44,7 @@ with sync_playwright() as p:
 
     # Play the first levels with swipes only, straight through NEXT LEVEL.
     tap(g, "NEW GAME"); ready(g); shot(g, "level-0"); turns = 0
-    for n in range(3):
+    for n in range(1, 4):
         for attempt in range(5):
             while g.evaluate("TROJAN.scene") == "play":
                 before = g.evaluate("TROJAN.game.moves"); a, c = g.evaluate("TROJAN.game.best()"); swipe(g, a, c); turns += 1
@@ -57,14 +57,14 @@ with sync_playwright() as p:
             if words(g)[0] == "NEXT LEVEL": break
             tap(g, "RETRY"); ready(g)
         assert words(g) == ["NEXT LEVEL", "REPLAY", "EXIT"] and saved(g)["top"] == n + 1 and saved(g)["stars"][str(n)] in (1, 2, 3)
-        if n == 0: g.wait_for_timeout(700); shot(g, "won")
+        if n == 1: g.wait_for_timeout(700); shot(g, "won")
         tap(g, "NEXT LEVEL"); ready(g); assert g.evaluate("TROJAN.hud.n") == n + 1
     print("played 3 levels in", turns, "swipes"); assert g.evaluate("localStorage.getItem('codered_save_v1')") == OLD
     # A swap that does nothing costs nothing. Two taps work as well as a swipe.
     bad = g.evaluate("(()=>{const q=TROJAN.game;for(let i=0;i<62;i++)if(i%7<6&&q.cells[i]&&q.cells[i+1]&&!q.legal(i,i+1))return [i,i+1]})()"); m = g.evaluate("TROJAN.game.moves")
     swipe(g, *bad); g.wait_for_timeout(300); assert g.evaluate("TROJAN.game.moves") == m; ready(g)
     g.keyboard.press("ArrowRight"); g.keyboard.press("Escape"); g.wait_for_function("TROJAN.scene==='menu'"); assert words(g)[0] == "CONTINUE"
-    g.reload(); g.wait_for_function("window.TROJAN&&TROJAN.blocks"); assert words(g)[0] == "CONTINUE" and g.evaluate("TROJAN.save.top") == 3; g.context.close()
+    g.reload(); g.wait_for_function("window.TROJAN&&TROJAN.blocks"); assert words(g)[0] == "CONTINUE" and g.evaluate("TROJAN.save.top") == 4; g.context.close()
 
     # Losing: retry, then a hand after the second loss.
     g = start(save={"v": 1, "top": 40, "stars": {str(i): 1 + i % 3 for i in range(40)}, "score": 9000}, calm=True)
@@ -78,8 +78,8 @@ with sync_playwright() as p:
     g.evaluate("TROJAN.ui.scroll=5*56"); g.wait_for_timeout(200); tap(g, "Level 5, 3 of 3"); ready(g); assert g.evaluate("TROJAN.hud.n") == 5; g.context.close()
 
     # Broken save, last level, no WebGL.
-    g = start(save={"v": 1, "top": 9e9, "stars": "x", "score": -4}); assert g.evaluate("TROJAN.save.top") == 65535 or g.evaluate("TROJAN.save.top") == 0
-    g.evaluate("TROJAN.level(65535)"); ready(g); g.context.close()
+    g = start(save={"v": 1, "top": 9e9, "stars": "x", "score": -4}); assert g.evaluate("TROJAN.save.top") in (65500, 1)
+    g.evaluate("TROJAN.level(65500)"); ready(g); g.context.close()
     g = start(webgl=False); assert g.locator("#plain").count() == 1; tap(g, "NEW GAME"); ready(g); swipe(g, *g.evaluate("TROJAN.game.best()")); g.wait_for_function("TROJAN.game.moves<TROJAN.game.level.moves"); g.context.close()
 
     # Sizes: menu blocks are big enough, on screen and apart. The board fits with room for the readout.

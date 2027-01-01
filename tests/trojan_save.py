@@ -58,9 +58,12 @@ with sync_playwright() as p:
     for junk in ("{", "null", run(), run(n=5000), run(n=65536), run(n=-1), run(n="a")):
         g = start(save=SAVE(29), extra={RUN: junk}); assert words(g)[0] == "CONTINUE", junk; g.context.close()
     # A gold level in progress only comes back for an owner.
-    g = start(save=SAVE(20, gold=1, goldStars={"0": 2}), ngx=YES); g.wait_for_timeout(400); g.evaluate("TROJAN.level(65537)"); ready(g); m = g.evaluate("TROJAN.game.moves"); g.evaluate("TROJAN.swap(...TROJAN.game.best())"); g.wait_for_function(f"TROJAN.game.moves==={m - 1}"); kept = g.evaluate("k=>localStorage.getItem(k)", RUN)
+    g = start(save=SAVE(21, gold=1, goldStars={"0": 2}), ngx=YES); g.wait_for_timeout(400); g.evaluate("TROJAN.level(65537)"); ready(g); m = g.evaluate("TROJAN.game.moves"); g.evaluate("TROJAN.swap(...TROJAN.game.best())"); g.wait_for_function(f"TROJAN.game.moves==={m - 1}"); kept = g.evaluate("k=>localStorage.getItem(k)", RUN)
     again(g); assert words(g)[0] == "RESUME"; tap(g, "RESUME"); ready(g); assert g.evaluate("TROJAN.game.level.gold"); g.context.close()
-    g = start(save=SAVE(20, gold=1, goldStars={"0": 2}), extra={RUN: kept}); g.wait_for_timeout(500); assert words(g)[0] == "CONTINUE"; g.context.close()
+    g = start(save=SAVE(21, gold=1, goldStars={"0": 2}), extra={RUN: kept}); g.wait_for_timeout(500); assert words(g)[0] == "CONTINUE"; g.context.close()
+
+    # The same after a prestige that skipped rungs: gold 1 of the new run is still remembered.
+    g = start(save=SAVE(105), ngx=YES); g.wait_for_timeout(400); g.evaluate("TROJAN.level(TROJAN.GOLD_BASE+10)"); ready(g); m = g.evaluate("TROJAN.game.moves"); g.evaluate("TROJAN.swap(...TROJAN.game.best())"); g.wait_for_function(f"TROJAN.game.moves==={m - 1}"); again(g); assert words(g)[0] == "RESUME"; g.context.close()
 
     # Save codes: copy on one phone, load on another.
     g = start(save=SAVE(40, gold=3, goldStars={"0": 3, "1": 1, "2": 2})); g.context.grant_permissions(["clipboard-read", "clipboard-write"]); codes(g); g.wait_for_timeout(500); shot(g, "code")
@@ -68,7 +71,7 @@ with sync_playwright() as p:
     g = start(save=SAVE(5)); codes(g); tap(g, "LOAD CODE"); g.wait_for_function("document.querySelector('#say').textContent.includes('nothing new')")
     for bad in ("", "hello", code[:-3], code[:20] + ("A" if code[20] != "A" else "B") + code[21:]):
         before = saved(g); g.locator("#code").fill(bad); tap(g, "LOAD CODE"); g.wait_for_function("document.querySelector('#say').textContent.includes('bad code')"); assert saved(g) == before, bad; g.evaluate("document.querySelector('#say').textContent=''")
-    g.locator("#code").fill(code[:30] + "\n " + code[30:]); tap(g, "LOAD CODE"); g.wait_for_function("document.querySelector('#say').textContent.includes('0x0028')"); d = saved(g)
+    g.locator("#code").fill(code[:30] + "\n " + code[30:]); tap(g, "LOAD CODE"); g.wait_for_function("document.querySelector('#say').textContent.includes('level 40')"); d = saved(g)
     assert (d["top"], d["gold"], d["score"], d["stars"]["38"], d["goldStars"]["0"]) == (40, 3, 5000, 3, 3); assert g.evaluate("[0,1,2].map(TROJAN.goldOpen)") == [False] * 3, "a code must never unlock NGX"
     again(g); assert g.evaluate("TROJAN.save.top") == 40; tap(g, "CONTINUE"); ready(g); assert g.evaluate("TROJAN.hud.n") == 40 and g.evaluate("document.querySelector('#code').hidden"); g.context.close()
     # An older code never takes anything away. Copying still works where the clipboard is blocked.

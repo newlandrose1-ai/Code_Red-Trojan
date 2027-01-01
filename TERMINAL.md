@@ -1,13 +1,14 @@
 # The terminal version: handover
 
-A fresh start on CODE_RED: TROJAN, at `/terminal.html`. Endless match-3 inside a CRT, with menus made of generated code.
+A fresh start on CODE_RED: TROJAN, at `/terminal.html`. Match-3 inside a CRT, 100 levels a run, then prestige, with menus made of generated code.
 Live since 1 January 2027 at https://coderedtrojan.thefineline.io/terminal, linked from thefineline.io/games. The original game stays at the root address.
-Branch `terminal-4-fortify` is the next update and is not live yet. 
+Fortify is live. Branches `terminal-5-speed` and `terminal-6-prestige` are the next update and are not live yet.
+
 ## Built and tested
 - **Menus.** Three blocks of made-up code in three languages, new every time. The word in green is the button, and the whole block is tappable.
 - **Board.** 7 by 9, full width, with the original flat tile art, gaps and thin bowed frame. Locked tiles wear a red wireframe cage. Swipe, tap two tiles, or use the arrow keys.
 - **Special tiles.** Four in a row makes a line blaster, a cross or L makes a bomb, five in a row makes ROOT. Swap two together for bigger blasts.
-- **65,536 levels**, 0x0000 to 0xFFFF. Each is worked out from its number, so it is the same for everyone. Goals: purge a colour, decrypt cells, unlock chains.
+- **Levels.** 100 in a run (see prestige below), cut from a strip of 65,536. Each is worked out from its number, so it is the same for everyone. Goals: purge a colour, decrypt cells, unlock chains.
   A bot plays each level seven times when it loads, and its middle result sets the move count. Every tenth level is hard, the one after it is easy.
 - **Losing** costs nothing. No lives, no timers, nothing to buy. After two losses on a level, one free +5 moves.
 - **The glass.** Curve, scanlines, glow and colour split. The menus get the full effect. The board gets a much lighter one so the tiles stay crisp (`fx.calm` in `main.js`). Phones without WebGL get the flat picture. Touches are corrected for the curve.
@@ -17,8 +18,8 @@ Branch `terminal-4-fortify` is the next update and is not live yet.
 Run `node tests/trojan_engine.mjs` (rules, and 262 levels from across the range) and `python3 tests/trojan_smoke.py` (plays in a browser after `npm run build`).
 
 ## The map and the gold ladder (NGX), built and tested
-- **Map.** LEVELS is one long path you drag or fling. It climbs from 0x0000 at the bottom.
-- **Ladder.** A gold ladder runs up the right side with a level every eight main levels, 8,192 in all. The first rung is open as soon as you own NGX, and sits on the main menu until you climb it. Every other rung opens when you beat the main level beside it and the rung below. Main levels you have already beaten count.
+- **Map.** LEVELS is one long path you drag or fling. It climbs from level 1 to the PRESTIGE block above level 100.
+- **Ladder.** A gold ladder runs up the right side with ten rungs a run, one every ten main levels. The first rung is open as soon as you own NGX, and sits on the main menu until you climb it. Every other rung opens when you beat the main level beside it and the rung below. Main levels you have already beaten count.
 - **Gold levels.** A score to reach in 10 to 16 moves, and about three in four have a second job too. Gold monitor case, gold screen edge, gold code running behind the board.
 - **Gold tiles.** Same rules as the original: wild only in the swap that moves it, beside two real tiles of one colour, two on the board at most, 5% of new tiles. Each level also starts with one. The matched tiles turn gold, hold for most of a second, then shatter.
 - **Who gets in.** Portrait decides, as in the original. No other way in. Without NGX the ladder shows dimmed and locked, and tapping it explains NGX. Owners can switch it off in SYSTEM, which hides it.
@@ -38,8 +39,25 @@ Run `python3 tests/trojan_gold.py` for this part. It uses a fake Portrait.
 
 Run `python3 tests/trojan_save.py` and `node tests/trojan_lock.mjs` for this part.
 
+## 100 levels and prestige (branch `terminal-6-prestige`), built and tested
+- **A run is 100 levels.** Beat 100 and PRESTIGE appears on the win screen, the menu and the top of the map. It is the player's choice when to take it.
+- **Prestige** goes back to level 1 with the next 100 boards. Score and ratings are kept. Earlier runs cannot be replayed.
+- **How it shows.** Chevrons on the menu, map and in play: one each up to five, then five and the number. The screen also changes colour: green, cyan, violet, pink, bone, then round again. Gold stays NGX only and red stays locks only.
+- **Gold ladder.** Ten fresh rungs every run, the first one open. Rungs not climbed are left behind, so owners are warned first.
+- **Underneath**, level numbers keep counting (prestige 1, level 27 is number 127), so old saves and save codes carry over. Number 0, the old first level, is no longer used.
+- **Difficulty**, bot win rate for levels 1 to 50 / 51 to 100: first run 74% / 70%, prestige 1 68% / 68%, prestige 2 66% / 62%, then flat.
+
+Run `python3 tests/trojan_prestige.py` for this part.
+
+## Slow phones (branch `terminal-5-speed`), built and tested on a simulated phone only
+- Tiles and the gold background are drawn once and reused. The next level is worked out while the player is thinking. Still screens draw half as often.
+- The game times its own frames. Too slow, and it steps down: softer picture, lighter glass, flat picture with painted scanlines, lowest detail. It remembers for a week (`codered_terminal_speed_v1`).
+- If stepping down does not help (battery saver), it goes back to the full picture.
+
+Run `python3 tests/trojan_speed.py` for this part.
+
 ## Not tested
-A real NGX account on the live page. Portrait does answer it, checked signed out. Speed on a slow phone.
+A real NGX account on the live page. Portrait does answer it, checked signed out. Speed on a real slow phone.
 A real phone: speed, touch feel, heat, vibration. The sounds by ear. How hard it feels to a person.
 
 ## The files, in `src/trojan/`
@@ -51,6 +69,8 @@ A real phone: speed, touch feel, heat, vibration. The sounds by ear. How hard it
 
 - The board looks like the original, with only a light screen effect over it. Locks are red wireframe (Hamish, 1 January 2027).
 - NGX owners get the gold ladder, the first rung opens at purchase, and the rest wait on main levels (Hamish, 1 January 2027). This is an exception to "everything in NGX unlocks at purchase".
+
+- 100 levels, then prestige back to level 1 with something visible to show it (Hamish, 1 January 2027). This replaces the endless path.
 
 ## Open questions for Hamish
 - NGX wording on thefineline.io may need to mention that rungs after the first open as you play.
