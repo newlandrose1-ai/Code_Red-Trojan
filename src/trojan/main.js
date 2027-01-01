@@ -46,9 +46,12 @@ const runDone = () => place(save.top) === RUN_LENGTH && Boolean(save.stars[save.
 // Ten gold rungs beside every run, one for each ten levels. Rung k is number k % 10 in run k / 10.
 const gate = k => (k + 1) * RUNGS; // the main level beside rung k
 const reach = k => k % RUNGS === 0 || Boolean(save.stars[gate(k)]); // the first rung of a run is always open to an owner
-const goldOpen = k => goldOn() && k <= LAST_GOLD && Math.floor(k / RUNGS) === prestige() && Boolean(save.goldStars[k] || ((k % RUNGS === 0 || save.goldStars[k - 1]) && reach(k)));
+const goldOpen = k => goldOn() && k <= LAST_GOLD && Math.floor(k / RUNGS) <= prestige() && Boolean(save.goldStars[k] || ((k % RUNGS === 0 || save.goldStars[k - 1]) && reach(k)));
 const nextRung = () => { for (let k = prestige() * RUNGS; k < (prestige() + 1) * RUNGS; k++) if (!save.goldStars[k]) return k; return null; };
 const rungsLeft = () => Array.from({ length: RUNGS }, (_, i) => prestige() * RUNGS + i).filter(k => !save.goldStars[k]).length;
+// Rungs skipped in earlier runs stay open to owners: the next one to climb in each of those runs, and how many in all.
+const leftBehind = () => { const next = []; let count = 0; if (goldOn()) for (let k = 0; k < prestige() * RUNGS; k++) if (!save.goldStars[k]) { count++; if (goldOpen(k) && Math.floor(next.at(-1) / RUNGS) !== Math.floor(k / RUNGS)) next.push(k); } return { next, count }; };
+const rungs = c => c + " gold rung" + (c === 1 ? "" : "s");
 const name = n => (isGold(n) ? "GOLD " + ((n - GOLD_BASE) % RUNGS + 1) : "LEVEL " + place(n));
 const canResume = () => Boolean(parked && (isGold(parked.n) ? goldOpen(parked.n - GOLD_BASE) : runOf(parked.n) === prestige()));
 const firstRung = () => !Object.keys(save.goldStars).length && goldOpen(prestige() * RUNGS);
@@ -241,17 +244,21 @@ function home() {
   ], GREEN, "home");
 }
 // The block offered once level 100 is beaten.
-const again = () => (save.top >= LAST_LEVEL ? { word: "THE END", act: () => map() } : { word: "PRESTIGE", note: "back to level 1. new boards.", act: askPrestige });
-function askPrestige() {
-  const left = goldOn() ? rungsLeft() : 0; if (!left) { goPrestige(); return; } // nothing to lose, so nothing to ask
-  menu([["PRESTIGE " + (prestige() + 1), GREEN, 20], [left + " gold rung" + (left > 1 ? "s" : "") + " not climbed yet.", GILT], ["prestige leaves them behind.", BONE]], [
-    { word: "NOT YET", note: "go and climb them", act: () => map() }, { word: "PRESTIGE", note: "leave them. start again.", act: goPrestige },
-  ]);
+const again = () => (save.top >= LAST_LEVEL ? { word: "THE END", act: () => map() } : { word: "PRESTIGE", note: "back to level 1. new boards.", act: goPrestige });
+// Gold rungs skipped in earlier runs, one run at a time so a hard one never blocks the rest.
+function oldRungs(at = 0) {
+  const { next, count } = leftBehind(); if (!next.length) { map(); return; }
+  const k = next[at % next.length], r = Math.floor(k / RUNGS), n = GOLD_BASE + k;
+  menu([["LEFT BEHIND", GILT, 20], [rungs(count) + " from earlier runs.", BONE], [r ? "this one is from prestige " + r + "." : "this one is from your first run.", DIM]], [
+    { word: "GOLD LEVEL", note: name(n) + ": " + goalText(makeLevel(n)), act: () => level(n) },
+    ...(next.length > 1 ? [{ word: "OTHER RUN", note: "rungs from a different run", act: () => oldRungs((at % next.length) + 1) }] : []), { word: "MAP", act: () => map() },
+  ], GILT);
 }
 function goPrestige() {
   if (!runDone() || save.top >= LAST_LEVEL) { home(); return; }
-  save.top++; keep(); unpark(); repaint(); SFX.win(); SFX.degauss(); grow(2.4); if (!calm()) { fx.power = 0; fx.wobble = 1; fx.split = 0.009; } // the whole screen reboots in the new colour
-  menu([["PRESTIGE " + prestige(), GREEN, 24], ["back to level 1. new boards. same you.", BONE]], [
+  save.top++; keep(); if (parked && !isGold(parked.n)) unpark(); repaint(); SFX.win(); SFX.degauss(); grow(2.4); if (!calm()) { fx.power = 0; fx.wobble = 1; fx.split = 0.009; } // the whole screen reboots in the new colour
+  const { count } = leftBehind();
+  menu([["PRESTIGE " + prestige(), GREEN, 24], ["back to level 1. new boards. same you.", BONE], ...(count ? [[rungs(count) + " still waiting. see the map.", GILT]] : [])], [
     { word: "LEVEL 1", note: goalText(makeLevel(save.top)), act: () => level(save.top) }, { word: "MAP", act: () => map() }, { word: "EXIT", act: home },
   ], GREEN, "rank");
 }
@@ -321,6 +328,7 @@ function placeNodes() {
     if (n <= save.top) want.set("m" + d, [pathX(d) - 6, mapY(d) - 25, 84, 50, "Level " + d + (save.stars[n] ? ", " + save.stars[n] + " of 3" : ""), () => { SFX.run(); level(n); }]);
     if (d % RUNGS === 0 && ladderShown()) { const k = n / RUNGS - 1; want.set("g" + k, [railX() - 30, mapY(d) - 27, 62, 54, "Gold rung " + d / RUNGS + (goldOpen(k) ? (save.goldStars[k] ? ", " + save.goldStars[k] + " of 3" : "") : ", locked"), () => tapRung(k)]); }
   }
+  const { count } = leftBehind(); if (count) want.set("old", [106, vh - 66, vw - 212, 54, rungs(count) + " left behind", () => { SFX.run(); oldRungs(); }]);
   for (const [id, b] of ui.nodes) if (!want.has(id)) { b.remove(); ui.nodes.delete(id); }
   for (const [id, [x, y, w, h, label, act]] of want) {
     let b = ui.nodes.get(id); if (!b) { b = button(label, x, 0, w, h, () => { if (!ui.dragged) act(); }); ui.nodes.set(id, b); }
@@ -367,6 +375,7 @@ function drawMap(dt) {
   text("$ cat /dev/levels", 20, 36, 13, BONE); text("level " + here + " of 100", 20, 56, 12, DIM); chevrons(vw / 2 + 12, 52, prestige(), 22);
   if (ladderShown()) { text("NGX", vw - 20, 40, 18, own ? GILT : GILT2, BIG, "right"); text(own ? (next === null ? "all climbed" : "rung " + (next % RUNGS + 1) + "/10") : "locked", vw - 20, 56, 11, own ? GILT2 : GILT3, CODE, "right"); }
   text("EXIT", 57, vh - 32, 18, GREEN, BIG, "center"); if (Math.abs(ui.scroll - place(save.top) * STEP) > vh * 0.45) text("JUMP", vw - 57, vh - 32, 18, GREEN, BIG, "center");
+  const { count } = leftBehind(); if (count) { text(count + (count === 1 ? " RUNG" : " RUNGS"), vw / 2, vh - 38, 18, GILT, BIG, "center"); text("left behind", vw / 2, vh - 22, 11, GILT2, CODE, "center"); }
   if (ui.note && now - ui.noteAt < 2600) { g.font = "12px " + CODE; const w = Math.min(vw - 30, g.measureText(ui.note).width + 24); g.fillStyle = GILT; g.fillRect((vw - w) / 2, vh - FOOT - 36, w, 28); text(ui.note, vw / 2, vh - FOOT - 18, 12, "#241800", CODE, "center"); }
 }
 // Gold levels dress the whole monitor: the case, the glass edge, and code running behind the board.
@@ -508,6 +517,13 @@ async function win(mine) {
   const rating = ["rating " + "+".repeat(stars).padEnd(3, ".") + "   score " + game.score + "   spare moves " + spare, BONE];
   if (L.gold) {
     const main = runDone() ? again() : { word: "NEXT LEVEL", note: name(save.top) + ": " + goalText(makeLevel(save.top)), act: () => level(save.top) };
+    if (k < prestige() * RUNGS) { // a rung from an earlier run: offer the next one left behind, this run's first
+      const { next, count } = leftBehind(), same = next.findIndex(q => Math.floor(q / RUNGS) === Math.floor(k / RUNGS)), more = next[Math.max(0, same)];
+      menu([[name(n) + " OWNED", GILT, 20], rating, [count ? rungs(count) + " still behind you." : "nothing left behind.", GILT]], [
+        ...(next.length ? [{ word: "GOLD LEVEL", gold: true, note: name(GOLD_BASE + more) + ": " + goalText(makeLevel(GOLD_BASE + more)), act: () => level(GOLD_BASE + more) }] : []), main, { word: "MAP", act: () => map() },
+      ], GILT);
+      return;
+    }
     menu([[name(n) + " OWNED", GILT, 20], rating, rung ? ["", DIM] : up === null ? ["ladder climbed. all ten.", GILT] : ["next rung: beat level " + place(gate(up)), GILT]], [rung || main, { word: "MAP", act: () => map() }, rung ? main : { word: "REPLAY", act: () => level(n) }], GILT);
     return;
   }

@@ -2,7 +2,7 @@
 
 A fresh start on CODE_RED: TROJAN, at `/terminal.html`. Match-3 inside a CRT, 100 levels a run, then prestige, with menus made of generated code.
 Live since 1 January 2027 at https://coderedtrojan.thefineline.io/terminal, linked from thefineline.io/games. The original game stays at the root address.
-Fortify is live. Branches `terminal-5-speed` and `terminal-6-prestige` are the next update and are not live yet.
+Fortify is live. Slow phone work and prestige went live the same day.
 
 ## Built and tested
 - **Menus.** Three blocks of made-up code in three languages, new every time. The word in green is the button, and the whole block is tappable.
@@ -43,7 +43,7 @@ Run `python3 tests/trojan_save.py` and `node tests/trojan_lock.mjs` for this par
 - **A run is 100 levels.** Beat 100 and PRESTIGE appears on the win screen, the menu and the top of the map. It is the player's choice when to take it.
 - **Prestige** goes back to level 1 with the next 100 boards. Score and ratings are kept. Earlier runs cannot be replayed.
 - **How it shows.** Chevrons on the menu, map and in play: one each up to five, then five and the number. The screen also changes colour: green, cyan, violet, pink, bone, then round again. Gold stays NGX only and red stays locks only.
-- **Gold ladder.** Ten fresh rungs every run, the first one open. Rungs not climbed are left behind, so owners are warned first.
+- **Gold ladder.** Ten fresh rungs every run, the first one open. Rungs skipped in earlier runs stay open to owners: a gold button at the bottom of the map leads to them (Hamish, 1 January 2027).
 - **Underneath**, level numbers keep counting (prestige 1, level 27 is number 127), so old saves and save codes carry over. Number 0, the old first level, is no longer used.
 - **Difficulty**, bot win rate for levels 1 to 50 / 51 to 100: first run 74% / 70%, prestige 1 68% / 68%, prestige 2 66% / 62%, then flat.
 

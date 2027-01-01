@@ -55,10 +55,20 @@ with sync_playwright() as p:
     g.evaluate(win); has(g, "NEXT LEVEL"); assert n(g) == [1, 102]; g.evaluate("TROJAN.map()"); g.wait_for_timeout(300)
     assert [g.get_by_role("button", name=re.compile(f"^Level {i}(,|$)")).count() for i in (1, 2, 3)] == [1, 1, 0]; g.context.close()
 
-    # An owner with rungs left is warned before they go. The next run has its own ten rungs, first one open.
-    g = start(save=FULL(100, gold=2, goldStars={"0": 2, "1": 2}), ngx=YES); g.wait_for_timeout(400); tap(g, "PRESTIGE"); has(g, "NOT YET"); g.wait_for_timeout(600); shot(g, "prestige-warn"); assert n(g) == [0, 100]
-    tap(g, "NOT YET"); g.wait_for_function("TROJAN.scene==='map'"); g.evaluate("TROJAN.ui.scroll=101*56"); g.wait_for_timeout(200); tap(g, "Prestige"); has(g, "NOT YET"); tap(g, "PRESTIGE"); has(g, "LEVEL 1"); assert n(g) == [1, 101]
-    assert g.evaluate("[0,9,10,11,20].map(TROJAN.goldOpen)") == [False, False, True, False, False]; rung(g, 0, 10); ready(g); assert g.evaluate("TROJAN.hud.n") == 65546; g.evaluate(win); has(g, "NEXT LEVEL"); assert saved(g)["goldStars"]["10"]; g.context.close()
+    # Rungs skipped before a prestige stay open to an owner. The new run has its own ten, first one open.
+    g = start(save=FULL(100, gold=2, goldStars={"0": 2, "1": 2}), ngx=YES); g.wait_for_timeout(400); tap(g, "PRESTIGE"); has(g, "LEVEL 1"); g.wait_for_timeout(600); shot(g, "prestige-left"); assert n(g) == [1, 101] and "8 gold rungs still waiting" in g.evaluate("document.querySelector('#say').textContent")
+    assert g.evaluate("[0,2,3,9,10,11,20].map(TROJAN.goldOpen)") == [True, True, False, False, True, False, False]; tap(g, "MAP"); has(g, "8 gold rungs left behind"); g.wait_for_timeout(300); shot(g, "left-map"); tap(g, "8 gold rungs left behind"); has(g, "GOLD LEVEL"); g.wait_for_timeout(600); shot(g, "left"); assert words(g) == ["GOLD LEVEL", "MAP"]
+    tap(g, "GOLD LEVEL"); ready(g); assert g.evaluate("TROJAN.hud.n") == 65538; g.evaluate(win); has(g, "NEXT LEVEL"); assert words(g) == ["GOLD LEVEL", "NEXT LEVEL", "MAP"] and saved(g)["goldStars"]["2"] and n(g) == [1, 101]; tap(g, "GOLD LEVEL"); ready(g); assert g.evaluate("TROJAN.hud.n") == 65539
+    # Stop half way through an old rung and it is still there after a reload.
+    m = g.evaluate("TROJAN.game.moves"); g.evaluate("TROJAN.swap(...TROJAN.game.best())"); g.wait_for_function(f"TROJAN.game.moves==={m - 1}"); g.reload(); g.wait_for_function("window.TROJAN&&TROJAN.blocks"); has(g, "RESUME"); tap(g, "RESUME"); ready(g); assert g.evaluate("TROJAN.hud.n") == 65539
+    rung(g, 0, 10); ready(g); assert g.evaluate("TROJAN.hud.n") == 65546; g.evaluate(win); has(g, "NEXT LEVEL"); assert saved(g)["goldStars"]["10"]; g.context.close()
+    # Two earlier runs: swap between them, so one hard rung never blocks the rest. Climb the last and the button goes.
+    g = start(320, 568, save=SAVE(205, gold=19, goldStars={str(i): 1 for i in range(19) if i != 9}), ngx=YES); g.wait_for_timeout(400); g.evaluate("TROJAN.map()"); has(g, "2 gold rungs left behind"); g.wait_for_timeout(300); shot(g, "left-320")
+    r = g.evaluate("[...document.querySelectorAll('#taps button')].map(e=>{const r=e.getBoundingClientRect();return [e.ariaLabel,r.left,r.top,r.right,r.bottom]})"); assert not [(a[0], c[0]) for k, a in enumerate(r) for c in r[k + 1:] if min(a[3], c[3]) - max(a[1], c[1]) > 1 and min(a[4], c[4]) - max(a[2], c[2]) > 1], r
+    tap(g, "2 gold rungs left behind"); has(g, "OTHER RUN"); tap(g, "OTHER RUN"); g.wait_for_function("document.querySelector('#say').textContent.includes('prestige 1')"); tap(g, "GOLD LEVEL"); ready(g); assert g.evaluate("TROJAN.hud.n") == 65555
+    g.evaluate(win); has(g, "NEXT LEVEL"); tap(g, "GOLD LEVEL"); ready(g); assert g.evaluate("TROJAN.hud.n") == 65545; g.evaluate(win); has(g, "NEXT LEVEL"); assert words(g) == ["NEXT LEVEL", "MAP"], words(g); tap(g, "MAP"); g.wait_for_timeout(300); assert g.locator('[aria-label*="left behind"]').count() == 0; g.context.close()
+    # No NGX, no old rungs.
+    g = start(save=SAVE(205), ngx=NO); g.wait_for_timeout(400); g.evaluate("TROJAN.map()"); g.wait_for_timeout(300); assert g.locator('[aria-label*="left behind"]').count() == 0 and g.evaluate("[0,10,20].map(TROJAN.goldOpen)") == [False] * 3; g.context.close()
 
     # Saves from before prestige carry over: level 250 is prestige 2, level 50. So does a brand new one.
     g = start(save=SAVE(250)); assert n(g) == [2, 250] and words(g)[0] == "CONTINUE"; tap(g, "CONTINUE"); ready(g); assert g.evaluate("TROJAN.hud.n") == 250; g.context.close()
