@@ -3765,27 +3765,13 @@
       min-width: 0;
     }
 
-    .skills-ngx-dev-btn {
+    .skills-ngx-retry {
       appearance: none;
       background: transparent;
-      border: 1px dashed var(--accent-dim);
-      border-radius: 2px;
-      color: var(--accent-mid);
+      border: 0;
       font-family: inherit;
-      font-size: 9px;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      height: 32px;
-      min-height: 32px;
-      padding: 0 8px;
       cursor: pointer;
-      white-space: nowrap;
-      flex: 0 0 auto;
-    }
-
-    .skills-ngx-dev-btn.is-dev-on {
-      border-color: var(--accent);
-      color: var(--accent);
+      padding: 0;
     }
 
     .skills-audio-btn,
@@ -4589,7 +4575,6 @@
     .skills-audio-btn,
     .skills-spend-btn,
     .skills-ngx-btn,
-    .skills-ngx-dev-btn,
     .skills-replay-intro-btn,
     .vault-copy-btn,
     .confirm-btn {
@@ -4951,8 +4936,7 @@
       .customise-swatch,
       .mesh-bar,
       .breach-crt-wrap,
-      .skills-ngx-dev-btn,
-      .skills-replay-intro-btn {
+        .skills-replay-intro-btn {
         border-color: var(--accent-mid) !important;
       }
     }
@@ -6261,7 +6245,6 @@
         },
 
         NGX: {
-          devKey: "codered_ngx_dev",
           url: "https://thefineline.io/portrait.html",
           focusDebounceMs: 300,
           crownShape: { id: "crown", label: "\u25C6 CROWN" },
@@ -6317,7 +6300,8 @@
             colour: CONFIG.VIRUS.defaultColour
           },
           ngx: {
-            enabled: false
+            enabled: true,
+            toggled: false
           }
         };
       }
@@ -6484,9 +6468,11 @@
           base.virus.colour = rawColour >= 0 && rawColour <= 2 ? rawColour : CONFIG.VIRUS.defaultColour;
         }
 
-        base.ngx = {
-          enabled: Boolean(raw.ngx && raw.ngx.enabled === true)
-        };
+        /* NGX auto-on: only an explicit toggle (toggled flag) can turn it
+           off; saves from before the flag never chose, so they migrate on. */
+        base.ngx = raw.ngx && raw.ngx.toggled === true
+          ? { enabled: raw.ngx.enabled === true, toggled: true }
+          : { enabled: true, toggled: false };
 
         return base;
       }
@@ -6494,7 +6480,7 @@
       /* ============================================================
          PATCH L — NGX SINGLE SOURCE OF TRUTH & OWNERSHIP RESOLVER
          ============================================================ */
-      const ngxState = { owned: false, enabled: false };
+      const ngxState = { owned: false, enabled: true, signedIn: null, status: "checking" };
       let ngxLastKnownOwned = null;
       let ngxLastActive = false;
       let ngxFocusTimer = null;
@@ -6504,57 +6490,29 @@
         return ngxState.owned === true && ngxState.enabled === true;
       }
 
-      function resolveNgxOwnership() {
-        /* Future production API swap (isolated to this function only):
+      async function resolveNgxOwnership() {
         try {
-          const res = await fetch("https://thefineline.io/api/entitlement", {
-            credentials: "include"
-          });
+          const res = await fetch("https://thefineline.io/api/entitlement", { credentials: "include" });
           if (!res.ok) return { owned: null, signedIn: false, source: "error" };
           const data = await res.json();
-          return {
-            owned: typeof data.owned === "boolean" ? data.owned : null,
-            signedIn: Boolean(data.signedIn),
-            source: "api"
-          };
+          return { owned: typeof data.ngx === "boolean" ? data.ngx : null, signedIn: Boolean(data.signedIn), source: "api" };
         } catch (_err) {
           return { owned: null, signedIn: false, source: "offline" };
         }
-        CORS deployment note:
-          Access-Control-Allow-Origin: <exact game origin, not *>
-          Access-Control-Allow-Credentials: true
-        */
-        try {
-          const search = window.location && typeof window.location.search === "string"
-            ? window.location.search
-            : "";
-          if (typeof URLSearchParams === "function" && new URLSearchParams(search).get("ngx") === "1") {
-            return { owned: true, signedIn: true, source: "url" };
-          }
-          if (/(?:^|[?&])ngx=1(?:&|$)/.test(search)) {
-            return { owned: true, signedIn: true, source: "url" };
-          }
-        } catch (_err) {
-          /* Ignore URL parse errors */
-        }
-        try {
-          if (window.localStorage && window.localStorage.getItem(CONFIG.NGX.devKey) === "1") {
-            return { owned: true, signedIn: true, source: "dev" };
-          }
-        } catch (_err) {
-          /* Ignore storage errors */
-        }
-        return { owned: false, signedIn: false, source: "none" };
       }
 
       function applyNgxOwnershipAnswer(answer) {
         if (answer && (answer.owned === true || answer.owned === false)) {
           ngxState.owned = answer.owned;
           ngxLastKnownOwned = answer.owned;
+          ngxState.signedIn = answer.signedIn === true;
+          ngxState.status = answer.owned ? "owned" : (ngxState.signedIn ? "not-owned" : "signed-out");
         } else {
           ngxState.owned = ngxLastKnownOwned !== null ? ngxLastKnownOwned : false;
+          ngxState.status = ngxState.owned ? "owned" : "error";
         }
-        ngxState.enabled = Boolean(currentState && currentState.ngx && currentState.ngx.enabled === true);
+        ngxState.enabled = !(currentState && currentState.ngx && currentState.ngx.toggled === true && currentState.ngx.enabled !== true);
+        if (ngxState.signedIn === true) schedulePortraitRecordsSync();
         return ngxState.owned;
       }
 
@@ -6596,6 +6554,7 @@
           uxSaveStatus(false);
         }
         HUD.update(currentState);
+        schedulePortraitRecordsSync();
         if (activeScreen === "meshnet") renderMeshnet();
         if (typeof updateHeroVirusVisuals === "function") {
           updateHeroVirusVisuals(currentState);
@@ -6606,11 +6565,56 @@
         return currentState;
       }
 
+      /* Portrait records: structured card + max-merge numerics, signed-in
+         only, debounced, silent on any failure. */
+      let portraitRecordsTimer = null;
+      let portraitRecordsLastSent = "";
+      function portraitRecordsPayload() {
+        const captured = function (map) {
+          return Object.keys(map || {}).filter(function (k) { return map[k] === "captured"; }).length;
+        };
+        const nodesCaptured = captured(currentState.nodes) +
+          captured(currentState.layers && currentState.layers["02"]);
+        const layerReached = Math.max(1, Math.floor(currentState.layer || 1),
+          captured(currentState.layers && currentState.layers["02"]) > 0 ? 2 : 1);
+        const snippets = Math.min(18, (currentState.snippets || []).length);
+        const card = {
+          layer: layerReached, nodesCaptured: nodesCaptured,
+          snippets: snippets, snippetsTotal: 18,
+          data: Math.max(0, Math.floor(currentState.data || 0)),
+          date: new Date().toISOString().slice(0, 10)
+        };
+        return {
+          game: "CODE_RED: TROJAN",
+          records: { layer: card.layer, nodesCaptured: card.nodesCaptured, snippets: card.snippets, data: card.data },
+          cards: { trojanBest: card }
+        };
+      }
+      function schedulePortraitRecordsSync() {
+        if (ngxState.signedIn !== true) return;
+        if (portraitRecordsTimer !== null) window.clearTimeout(portraitRecordsTimer);
+        portraitRecordsTimer = window.setTimeout(function () {
+          portraitRecordsTimer = null;
+          if (ngxState.signedIn !== true) return;
+          const payload = portraitRecordsPayload();
+          const sig = JSON.stringify(payload.records);
+          if (sig === portraitRecordsLastSent) return;
+          portraitRecordsLastSent = sig;
+          try {
+            fetch("https://thefineline.io/api/records", {
+              method: "POST", credentials: "include",
+              headers: { "content-type": "application/json" },
+              body: JSON.stringify(payload)
+            }).catch(function () { portraitRecordsLastSent = ""; });
+          } catch (_err) { portraitRecordsLastSent = ""; }
+        }, 1500);
+      }
+
       function reset() {
         uxClearCheckpoint();
         currentState = freshState();
         lastFreeShape = CONFIG.VIRUS.defaultShape;
-        ngxState.enabled = false;
+        ngxState.enabled = true;
         try {
           window.localStorage.removeItem(CONFIG.SAVE_KEY);
         } catch (_err) {
@@ -13138,38 +13142,19 @@
           });
         }
 
-        /* Patch L: focus/visibility debounced ownership re-check & G shortcut for NGX DEV */
+        /* Patch L: focus/visibility debounced ownership re-check */
         window.addEventListener("focus", scheduleNgxFocusCheck);
         document.addEventListener("visibilitychange", function () {
           if (document.visibilityState === "visible") {
             scheduleNgxFocusCheck();
           }
         });
-        document.addEventListener("keydown", function (e) {
-          if (!e || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
-          const t = e.target;
-          const tag = t && t.tagName ? String(t.tagName).toUpperCase() : "";
-          if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (t && t.isContentEditable)) {
-            return;
-          }
-          if (String(e.key || "").toUpperCase() === "G") {
-            toggleNgxDev();
-          }
-        });
       }
 
       /* ============================================================
-         PATCH L — NGX LAYER APPLICATION, SKILLS SETTINGS ROW & DEV TOGGLE
+         PATCH L — NGX LAYER APPLICATION, SKILLS SETTINGS ROW
          ============================================================ */
       const skillsNgxRowEl = document.getElementById("skills-ngx-row");
-
-      function isNgxDevFlagOn() {
-        try {
-          return Boolean(window.localStorage && window.localStorage.getItem(CONFIG.NGX.devKey) === "1");
-        } catch (_err) {
-          return false;
-        }
-      }
 
       function renderSkillsNgxRow() {
         if (!skillsNgxRowEl) return;
@@ -13191,31 +13176,37 @@
             toggleNgxEnabled();
           });
           left.appendChild(toggleBtn);
+        } else if (ngxState.status === "error" || ngxState.status === "checking") {
+          const locked = document.createElement("span");
+          locked.className = "skills-ngx-locked";
+          locked.textContent = ngxState.status === "checking"
+            ? "\u25C6 NGX \u2014 CHECKING\u2026" : "\u25C6 NGX \u2014 CHECK FAILED";
+          left.appendChild(locked);
+          if (ngxState.status === "error") {
+            const retry = document.createElement("button");
+            retry.type = "button";
+            retry.className = "skills-ngx-link skills-ngx-retry";
+            retry.textContent = "RETRY";
+            retry.addEventListener("click", function () { refreshNgxOwnership(); });
+            left.appendChild(retry);
+          }
         } else {
           const locked = document.createElement("span");
           locked.className = "skills-ngx-locked";
-          locked.textContent = "\u25C6 NGX \u2014 LOCKED";
+          locked.textContent = ngxState.status === "signed-out"
+            ? "\u25C6 NGX \u2014 SIGN IN" : "\u25C6 NGX \u2014 LOCKED";
           const link = document.createElement("a");
           link.className = "skills-ngx-link";
           link.href = CONFIG.NGX.url;
           link.target = "_blank";
           link.rel = "noopener";
-          link.textContent = "thefineline.io/portrait.html";
+          link.textContent = ngxState.status === "signed-out"
+            ? "Sign in at Portrait" : "Get NGX \u2014 Portrait";
           left.appendChild(locked);
           left.appendChild(link);
         }
 
-        const devBtn = document.createElement("button");
-        devBtn.type = "button";
-        devBtn.id = "skills-ngx-dev-btn";
-        devBtn.className = "skills-ngx-dev-btn" + (isNgxDevFlagOn() ? " is-dev-on" : "");
-        devBtn.textContent = "NGX DEV";
-        devBtn.addEventListener("click", function () {
-          toggleNgxDev();
-        });
-
         skillsNgxRowEl.appendChild(left);
-        skillsNgxRowEl.appendChild(devBtn);
       }
 
       const skillsReplayIntroBtnEl = document.getElementById("skills-replay-intro-btn");
@@ -13246,10 +13237,12 @@
           renderCustomisePanel();
         }
         renderSkillsNgxRow();
+        /* The Portrait answer arrives after boot; re-check RESUME against it. */
+        uxUpdateHero();
       }
 
-      function refreshNgxOwnership(overrideAnswer) {
-        const answer = overrideAnswer !== undefined ? overrideAnswer : resolveNgxOwnership();
+      async function refreshNgxOwnership(overrideAnswer) {
+        const answer = overrideAnswer !== undefined ? overrideAnswer : await resolveNgxOwnership();
         applyNgxOwnershipAnswer(answer);
         applyNgxLayer();
         return answer;
@@ -13262,45 +13255,26 @@
         ngxFocusTimer = window.setTimeout(function () {
           ngxFocusTimer = null;
           const prevActive = ngxActive();
-          const answer = resolveNgxOwnership();
+          resolveNgxOwnership().then(function (answer) {
           applyNgxOwnershipAnswer(answer);
           if (ngxActive() !== prevActive) {
             applyNgxLayer();
           } else {
             renderSkillsNgxRow();
           }
+          });
         }, CONFIG.NGX.focusDebounceMs);
       }
 
       function toggleNgxEnabled() {
-        const nextEnabled = !(currentState.ngx && currentState.ngx.enabled === true);
-        currentState.ngx = { enabled: nextEnabled };
+        const nextEnabled = !ngxState.enabled;
+        currentState.ngx = { enabled: nextEnabled, toggled: true };
         ngxState.enabled = nextEnabled;
         save(currentState);
         applyNgxLayer();
         SFX.tap();
         showToast(nextEnabled && ngxActive() ? "\u25C6 NGX ENABLED" : "\u25C6 NGX OFF");
         return nextEnabled;
-      }
-
-      function toggleNgxDev() {
-        const next = !isNgxDevFlagOn();
-        try {
-          if (window.localStorage) {
-            window.localStorage.setItem(CONFIG.NGX.devKey, next ? "1" : "0");
-          }
-        } catch (_err) {
-          /* Ignore storage errors */
-        }
-        if (next && !(currentState.ngx && currentState.ngx.enabled === true)) {
-          currentState.ngx = { enabled: true };
-          ngxState.enabled = true;
-          save(currentState);
-        }
-        refreshNgxOwnership();
-        SFX.tap();
-        showToast(next ? "NGX DEV ON" : "NGX DEV OFF");
-        return next;
       }
 
       /* Patch M: global nav tick on button presses + subtle 7s CRT flicker + initial mesh pan hint state */
@@ -13344,29 +13318,18 @@
       };
 
       window.NGX = {
-        getState: function () { return { owned: ngxState.owned, enabled: ngxState.enabled }; },
+        getState: function () { return { owned: ngxState.owned, enabled: ngxState.enabled, signedIn: ngxState.signedIn, status: ngxState.status }; },
         isActive: ngxActive,
         resolve: resolveNgxOwnership,
         refresh: refreshNgxOwnership,
-        setDev: function (flag) {
-          try {
-            if (window.localStorage) {
-              window.localStorage.setItem(CONFIG.NGX.devKey, flag ? "1" : "0");
-            }
-          } catch (_err) {
-            /* Ignore */
-          }
-          return refreshNgxOwnership();
-        },
         setEnabled: function (flag) {
-          currentState.ngx = { enabled: Boolean(flag) };
+          currentState.ngx = { enabled: Boolean(flag), toggled: true };
           ngxState.enabled = Boolean(flag);
           save(currentState);
           applyNgxLayer();
           return ngxActive();
         },
         toggleEnabled: toggleNgxEnabled,
-        toggleDev: toggleNgxDev,
         getLastFreeShape: function () { return lastFreeShape; },
         getEffectiveShape: function () { return getEffectiveVirusShape(currentState.virus.shape); },
         countGoldTiles: countGoldTiles,
@@ -13616,7 +13579,7 @@
          ============================================================ */
       load();
       if(isLayer02Unlocked())activeLayerId="02";
-      applyNgxOwnershipAnswer(resolveNgxOwnership());
+      resolveNgxOwnership().then(function (answer) { applyNgxOwnershipAnswer(answer); applyNgxLayer(); });
       ngxLastActive = ngxActive();
       applyAccentPalette(currentState.virus.colour);
       HUD.setLeft(CONFIG.LAYER.siteTitle);

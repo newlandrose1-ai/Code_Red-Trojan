@@ -3,16 +3,19 @@
 Mobile-first portrait match-3 with a CRT terminal look. **The whole game is in `index.html`** (about 500 KB). `src/App.tsx` is an empty shell, so do not build there. Search `index.html` for the function you need; do not read it whole.
 
 ## Before any deploy
-As of 1 January 2027, `resolveNgxOwnership()` here is a development stub and is not connected to Portrait. The live build at coderedtrojan.thefineline.io has the real check and records sync. Bring that code back into this repo before deploying from it.
+NGX ownership comes from Portrait (`https://thefineline.io/api/entitlement`). There is no developer unlock, so do not add one back; `tests/ngx_entitlement.py` checks this with a fake server.
+
+As of 1 January 2027 this repo and the live build have diverged in both directions. This repo has the UX overhaul; live has other changes that are not here. Compare them with Hamish before deploying from this repo.
 
 ## Commands
 ```
 npm install
 npm run lint         # typecheck
 npm run build        # into dist/
-python3 tests/ux_smoke.py   # browser test of dist/, needs Python Playwright
+python3 tests/ux_smoke.py          # browser test of dist/, needs Python Playwright
+python3 tests/ngx_entitlement.py   # NGX access test, same needs
 ```
-In a Claude cloud session, `pip install playwright` in a venv, then run the test with `CHROMIUM_EXECUTABLE=/opt/pw-browsers/chromium`.
+In a Claude cloud session, `pip install playwright` in a venv, then run the tests with `CHROMIUM_EXECUTABLE=/opt/pw-browsers/chromium`.
 
 ## Rules
 - Read UX-OVERHAUL.md before changing screens or navigation.
