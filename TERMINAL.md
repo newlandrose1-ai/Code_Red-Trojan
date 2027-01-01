@@ -56,7 +56,7 @@ Run `python3 tests/trojan_prestige.py` for this part.
 
 Run `python3 tests/trojan_speed.py` for this part.
 
-## Analogue: an overheated projector (branch `terminal-8-projector`), built and tested
+## Analogue: an overheated projector (branch `terminal-8-projector`), live
 Hamish, 1 January 2027: less sherbet and candy, more software and analogue. A first go with a pained voice went live the same day and was wrong: it should be a machine, an overheated projector. No voices.
 - **Sound.** Fan, motor, film clattering through the gate, belt squeal, lamp pops, hot metal ticking, all through worn tape. No tunes or scales.
 - A small match is one frame clunking through. Each chain link loads the motor harder until the belt slips. Winning winds down and cools. Losing snaps the film and the loose end slaps round the reel.
@@ -68,8 +68,14 @@ Hamish, 1 January 2027: less sherbet and candy, more software and analogue. A fi
 
 Run `python3 tests/trojan_sound.py` for the sounds.
 
+## Search
+Open to search engines since 1 January 2027, at Hamish's word. Title, description and canonical address are in the head of `terminal.html`.
+
+## Checked by hand
+A real NGX account works on the live page (Hamish, 1 January 2027).
+
 ## Not tested
-A real NGX account on the live page. Portrait does answer it, checked signed out. Speed on a real slow phone.
+Speed on a real slow phone.
 A real phone: speed, touch feel, heat, vibration. The sounds by ear. How hard it feels to a person.
 
 ## The files, in `src/trojan/`
