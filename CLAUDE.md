@@ -5,7 +5,7 @@ Mobile-first portrait match-3 with a CRT terminal look. **The whole game is in `
 ## Before any deploy
 NGX ownership comes from Portrait (`https://thefineline.io/api/entitlement`). There is no developer unlock, so do not add one back; `tests/ngx_entitlement.py` checks this with a fake server.
 
-As of 1 January 2027 this repo and the live build have diverged in both directions. This repo has the UX overhaul; live has other changes that are not here. Compare them with Hamish before deploying from this repo.
+As of 1 January 2027 this repo and the live build have diverged in both directions. This repo has the UX overhaul; live has a different interface pass (PATCH O). The exact live page is saved on the `live-build-2027-01-01` branch. OPEN, Hamish to decide: which interface carries on. Pushing to main does not deploy; live is the Cloudflare Worker `codered-game-3`.
 
 ## Commands
 ```
