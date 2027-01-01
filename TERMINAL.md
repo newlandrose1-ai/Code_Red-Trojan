@@ -1,16 +1,16 @@
 # The terminal version: handover
 
 A fresh start on CODE_RED: TROJAN, at `/terminal.html`. Endless match-3 inside a CRT, with menus made of generated code.
-Branch `terminal-2-gold`, built on `terminal-1`. Nothing is merged and the live game is unchanged.
+Branch `terminal-3-clean-board`, built on `terminal-2-gold`. Nothing is merged and the live game is unchanged.
 
 ## Built and tested
 - **Menus.** Three blocks of made-up code in three languages, new every time. The word in green is the button, and the whole block is tappable.
-- **Board.** 7 by 9, full width, with the original tile art and a shine laid over it. Swipe, tap two tiles, or use the arrow keys.
+- **Board.** 7 by 9, full width, with the original flat tile art, gaps and thin bowed frame. Locked tiles wear a red wireframe cage. Swipe, tap two tiles, or use the arrow keys.
 - **Special tiles.** Four in a row makes a line blaster, a cross or L makes a bomb, five in a row makes ROOT. Swap two together for bigger blasts.
 - **65,536 levels**, 0x0000 to 0xFFFF. Each is worked out from its number, so it is the same for everyone. Goals: purge a colour, decrypt cells, unlock chains.
   A bot plays each level seven times when it loads, and its middle result sets the move count. Every tenth level is hard, the one after it is easy.
 - **Losing** costs nothing. No lives, no timers, nothing to buy. After two losses on a level, one free +5 moves.
-- **The glass.** Curve, scanlines, glow and colour split. Phones without WebGL get the flat picture. Touches are corrected for the curve.
+- **The glass.** Curve, scanlines, glow and colour split. The menus get the full effect. The board gets a much lighter one so the tiles stay crisp (`fx.calm` in `main.js`). Phones without WebGL get the flat picture. Touches are corrected for the curve.
 - **Sound.** All generated in the browser. Chains climb a scale.
 - SHAKE: OFF, or the phone's reduced motion setting, turns off shake, wobble and most particles.
 
@@ -38,6 +38,7 @@ A real phone: speed, touch feel, heat, vibration. The sounds by ear. How hard it
 - No skills and no code library (Hamish, 1 January 2027).
 - The tilt maze is a later idea, not now (Hamish, 1 January 2027).
 
+- The board looks like the original, with only a light screen effect over it. Locks are red wireframe (Hamish, 1 January 2027).
 - NGX owners get the gold ladder, the first rung opens at purchase, and the rest wait on main levels (Hamish, 1 January 2027). This is an exception to "everything in NGX unlocks at purchase".
 
 ## Open questions for Hamish

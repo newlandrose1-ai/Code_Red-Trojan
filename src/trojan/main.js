@@ -1,7 +1,7 @@
 import { Game, makeLevel, W, H, N, ROOT, GOLD, SP, LAST_LEVEL, GOLD_BASE, GOLD_EVERY, LAST_GOLD } from "./engine.js";
 import { codeBlocks, codeLine, hexLevel as hex4 } from "./codegen.js";
 import { GLYPHS, COLOURS, NAMES } from "./tiles.js";
-import { Tube, curve } from "./crt.js";
+import { Tube, curve, CURVE } from "./crt.js";
 import { SFX, unlock, setSound } from "./sfx.js";
 import { ngx, watchNgx, checkNgx, PORTRAIT } from "./ngx.js";
 
@@ -40,9 +40,10 @@ const tube = new Tube(glass, flat);
 if (!tube.ok) { flat.id = "plain"; glass.replaceWith(flat); }
 const face = () => (tube.gl ? glass : flat);
 const CODE = "ui-monospace, Menlo, Consolas, monospace", BIG = '"Trojan Raster", ' + CODE;
-const GREEN = "#3dff9a", BONE = "#c2dccf", DIM = "#7b9488", FAINT = "#4b5d54", AMBER = "#ffb257", GILT = "#ffd24a", GILT2 = "#a87a1e", GILT3 = "#5c4210";
+const GREEN = "#3dff9a", BONE = "#c2dccf", DIM = "#7b9488", FAINT = "#4b5d54", AMBER = "#ffb257", GILT = "#ffd24a", WIRE = "#ff2b3d", GILT2 = "#a87a1e", GILT3 = "#5c4210";
 let vw = 390, vh = 844, dpr = 1, now = 0, sprites = [];
-const fx = { time: 0, split: 0.0012, wobble: 0, glow: 0, power: calm() ? 1 : 0, lines: 1 };
+const fx = { time: 0, split: 0.0012, wobble: 0, glow: 0, power: calm() ? 1 : 0, lines: 1, calm: 0, bend: CURVE };
+// calm: 0 is the full glass the menus use, 1 is the light glass over the board, so the tiles stay crisp.
 const art = GLYPHS.map(svg => { const i = new Image(); i.src = "data:image/svg+xml;utf8," + encodeURIComponent(svg.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" ')); return i; });
 
 const bd = { x: 0, y: 0, s: 50, z: 1 }; // board position and tile size
@@ -50,13 +51,13 @@ function fit() {
   const box = $("tube").getBoundingClientRect();
   vw = Math.round(box.width); vh = Math.round(box.height); dpr = Math.min(2, devicePixelRatio || 1);
   for (const c of [flat, glass]) { c.width = vw * dpr; c.height = vh * dpr; }
-  bd.s = Math.floor(Math.min((vw - 14) / W, (vh - 214) / H));
+  bd.s = Math.floor(Math.min((vw - 26) / W, (vh - 214) / H));
   bd.z = Math.max(1, Math.min(1.35, (vh - bd.s * H - 8) / 214)); // the readout grows if the phone is tall
   const top = 136 * bd.z, foot = 78 * bd.z;
   bd.x = Math.round((vw - bd.s * W) / 2); bd.y = Math.round(top + Math.max(0, (vh - top - foot - bd.s * H) / 2));
   cut(); if (ui.blocks) placeBlocks(); if (scene === "map") map(ui.scroll); rain.stale = true;
 }
-// Tiles are drawn once per size. The art is the original; the shine is laid over the top.
+// Tiles are drawn once per size: the original art, flat, with nothing laid over it.
 function cut() {
   const px = Math.max(8, Math.round(bd.s * dpr));
   const order = [0, 1, 2, 3, 4, "root", 5]; // the gold art belongs to gold tiles, so ROOT is a terminal # instead
@@ -69,8 +70,6 @@ function cut() {
     const img = art[pic];
     if (!img.complete || !img.naturalWidth) { q.fillStyle = COLOURS[c]; q.fillRect(0, 0, px, px); return k; }
     q.drawImage(img, 0, 0, px, px);
-    const shine = q.createLinearGradient(0, 0, px * 0.35, px); shine.addColorStop(0, "rgba(255,255,255,.34)"); shine.addColorStop(0.42, "rgba(255,255,255,.07)"); shine.addColorStop(0.43, "rgba(255,255,255,0)"); shine.addColorStop(1, "rgba(0,0,0,.28)");
-    q.fillStyle = shine; q.fillRect(0, 0, px, px);
     return k;
   });
 }
@@ -338,7 +337,7 @@ async function act(steps, mine) {
       const late = big ? Math.min(220, (Math.abs(X(i) - X(from)) + Math.abs(Y(i) - Y(from))) * 20) : 0;
       v.dieAt = now + late; longest = Math.max(longest, late);
     }
-    for (const i of s.unlocked) { const v = view.get(game.cells[i]?.id) || [...view.values()].find(q => q.lock && q.tx === X(i) && q.ty === Y(i)); if (v) v.lock = 0; burst(i, AMBER, 8); SFX.unlock(); }
+    for (const i of s.unlocked) { const v = view.get(game.cells[i]?.id) || [...view.values()].find(q => q.lock && q.tx === X(i) && q.ty === Y(i)); if (v) v.lock = 0; burst(i, WIRE, 10); SFX.unlock(); }
     for (const i of s.decrypted) { enc[i]--; burst(i, "#bfffe0", 5); SFX.decrypt(); }
     SFX.match(s.chain, s.cleared.length);
     for (const q of hud.goals) {
@@ -417,7 +416,7 @@ function drawHud() {
       if (done) text("// done", px, y, 12, GREEN); else text("// " + Math.floor((1 - q.left / q.n) * 100) + "%", px, y, 12, GILT); return;
     }
     if (q.type === "collect") { px += text("purge(", px, y, 12, done ? FAINT : DIM); g.globalAlpha = done ? 0.35 : 1; g.drawImage(sprites[q.c], px, y - 12, 15, 15); g.globalAlpha = 1; px += 20; px += text(NAMES[q.c] + ", ", px, y, 12, done ? FAINT : COLOURS[q.c]); }
-    else px += text(q.type + "(" + (q.type === "decrypt" ? "cells" : "chains") + ", ", px, y, 12, done ? FAINT : q.type === "unlock" ? AMBER : "#bfffe0");
+    else px += text(q.type + "(" + (q.type === "decrypt" ? "cells" : "chains") + ", ", px, y, 12, done ? FAINT : q.type === "unlock" ? "#ff6262" : "#bfffe0");
     px += text(done ? "0" : String(q.left), px, y + 1, 15 + q.bump * 7, done ? FAINT : "#ffffff", BIG); px += text(");", px + 1, y, 12, done ? FAINT : DIM); if (done) text("// done", px + 8, y, 12, GREEN);
   });
   hud.shown += (hud.score - hud.shown) * 0.16; hud.bump = Math.max(0, hud.bump - 0.06); const by = (bd.y + bd.s * H) / z;
@@ -429,11 +428,13 @@ function drawBoard(dt) {
   const s = bd.s; g.save(); g.translate(bd.x + (Math.random() - 0.5) * kick, bd.y + (Math.random() - 0.5) * kick);
   for (let i = 0; i < N; i++) {
     if (!game.mask[i]) continue; const x = X(i) * s, y = Y(i) * s;
-    g.fillStyle = game.level.gold ? ((X(i) + Y(i)) % 2 ? "rgba(18,12,2,.8)" : "rgba(28,19,4,.8)") : (X(i) + Y(i)) % 2 ? "#050d09" : "#08130d"; g.fillRect(x, y, s, s);
+    g.fillStyle = game.level.gold ? ((X(i) + Y(i)) % 2 ? "rgba(18,12,2,.8)" : "rgba(28,19,4,.8)") : "#000"; g.fillRect(x, y, s, s);
     if (enc[i]) { g.fillStyle = enc[i] > 1 ? "#9dffd6" : "#35b982"; g.fillRect(x + 1, y + 1, s - 2, s - 2); g.fillStyle = "#03110a"; for (let k = 2; k < s; k += 4) g.fillRect(x + 1, y + k, s - 2, 1); }
   }
+  // The board's own little screen: the thin bowed frame from the original.
+  const fw = s * W, fh = s * H, p = 5, bow = 9; g.beginPath(); g.moveTo(-p, -p + 2); g.quadraticCurveTo(fw / 2, -p - bow, fw + p, -p + 2); g.quadraticCurveTo(fw + p + bow, fh / 2, fw + p, fh + p - 2); g.quadraticCurveTo(fw / 2, fh + p + bow, -p, fh + p - 2); g.quadraticCurveTo(-p - bow, fh / 2, -p, -p + 2); g.closePath();
+  g.strokeStyle = game.level.gold ? "rgba(255,210,74,.18)" : "rgba(61,255,154,.16)"; g.lineWidth = 6; g.stroke(); g.strokeStyle = game.level.gold ? GILT2 : "#23945c"; g.lineWidth = 1.5; g.stroke();
   g.beginPath(); g.rect(-3, 0, s * W + 6, s * H + 3); g.save(); g.clip();
-  const sheen = (now / 14) % (s * 34);
   for (const [id, v] of view) {
     if (v.dieAt && now >= v.dieAt) { burst(Math.round(v.ty) * W + Math.round(v.tx), v.gildAt ? GILT : COLOURS[v.c], v.gildAt ? 20 : v.sp ? 12 : 7); view.delete(id); continue; }
     if (v.slide) { const k = Math.min(1, dt / 34); v.x += (v.tx - v.x) * k; v.y += (v.ty - v.y) * k; if (Math.abs(v.x - v.tx) + Math.abs(v.y - v.ty) < 0.02) { v.x = v.tx; v.y = v.ty; v.slide = false; } }
@@ -441,20 +442,20 @@ function drawBoard(dt) {
     else { v.y = v.ty; v.v = 0; }
     v.squash *= Math.exp(-dt / 70); v.pop *= Math.exp(-dt / 90);
     if (v.wait && now < v.wait && v.pop > 0.97) continue;
-    const i = v.ty * W + v.tx, dying = v.dieAt ? 1 : 0, picked = pick === i, inset = enc[i] && !v.v ? 0.8 : 0.95;
+    const i = v.ty * W + v.tx, dying = v.dieAt ? 1 : 0, picked = pick === i, inset = enc[i] && !v.v ? 0.78 : 0.89; // the original leaves a clear gap between tiles
     let w = s * inset * (1 + v.squash * 0.16 + v.pop * 0.4 + (picked ? 0.08 : 0)), h = s * inset * (1 - v.squash * 0.2 + v.pop * 0.4 + (picked ? 0.08 : 0)), x = (v.x + 0.5) * s, y = (v.y + 0.5) * s + v.squash * s * 0.08;
     if (v.nudgeAt) { const k = (now - v.nudgeAt) / 130; if (k >= 1) v.nudgeAt = 0; else { x += v.nudge[0] * s * Math.sin(k * 3.14); y += v.nudge[1] * s * Math.sin(k * 3.14); } }
     if (hint && hint.includes(i)) { const k = Math.sin(now / 110) * 0.07; x += (hint[0] === i ? X(hint[1]) - X(i) : X(hint[0]) - X(i)) * s * k; y += (hint[0] === i ? Y(hint[1]) - Y(i) : Y(hint[0]) - Y(i)) * s * k; }
     const gilt = v.gildAt && now >= v.gildAt ? Math.min(1, (now - v.gildAt) / 140) : 0;
     if (gilt) { const q = 1 + 0.16 * Math.sin(gilt * Math.PI) + 0.025 * Math.sin(now / 45) * (calm() ? 0 : 1); w *= q; h *= q; }
-    x -= w / 2; y -= h / 2; g.drawImage(sprites[gilt >= 0.5 ? GOLD : v.c], x, y, w, h);
+    x -= w / 2; y -= h / 2; const tuck = v.lock ? 0.13 : 0; g.drawImage(sprites[gilt >= 0.5 ? GOLD : v.c], x + w * tuck, y + h * tuck, w * (1 - 2 * tuck), h * (1 - 2 * tuck));
     if (gilt) { g.globalAlpha = gilt < 1 ? 0.9 * Math.sin(gilt * Math.PI) : 0.12 + 0.1 * Math.sin(now / 60 + i); g.fillStyle = "#fff6d0"; g.fillRect(x, y, w, h); g.globalAlpha = 1; }
     if (v.c === GOLD && !calm()) for (const [dx, dy, late] of [[0.8, 0.2, 200], [0.2, 0.78, 1300]]) if ((now + late + i * 90) % 2400 < 260) { g.fillStyle = "#fffbe6"; g.fillRect(x + w * dx - 1, y + h * dy - 5, 3, 11); g.fillRect(x + w * dx - 5, y + h * dy - 1, 11, 3); }
-    const band = sheen - (v.x + v.y) * s * 1.1; // one sweep of light across the whole board now and then
-    if (!calm() && band > 0 && band < s * 1.6) { g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.globalAlpha = 0.3; g.fillStyle = "#fff"; g.beginPath(); const q = x + band - s * 0.5; g.moveTo(q, y); g.lineTo(q + s * 0.22, y); g.lineTo(q - s * 0.18, y + h); g.lineTo(q - s * 0.4, y + h); g.fill(); g.restore(); }
     if (v.sp) special(v.sp, x, y, w, h);
     if (v.c === ROOT) { g.strokeStyle = "#ffffff"; g.lineWidth = 1 + 1.5 * (0.5 + 0.5 * Math.sin(now / 120)); g.strokeRect(x + 2, y + 2, w - 4, h - 4); }
-    if (v.lock) { g.strokeStyle = "#160c02"; g.lineWidth = 6; chain(x, y, w, h); g.strokeStyle = AMBER; g.lineWidth = 3; g.setLineDash([6, 3]); chain(x, y, w, h); g.setLineDash([]); }
+    if (v.lock) { // a red wireframe cage round a smaller tile, so its colour still reads
+      g.strokeStyle = "#000"; g.lineWidth = 4; cage(x, y, w, h); g.strokeStyle = WIRE; g.lineWidth = 1.8; g.setLineDash([6, 3]); cage(x, y, w, h); g.setLineDash([]); g.strokeRect(x, y, w, h);
+    }
     if (dying) { g.globalAlpha = 0.75; g.fillStyle = "#fff"; g.fillRect(x, y, w, h); g.globalAlpha = 1; }
     if (picked) { g.strokeStyle = "#fff"; g.lineWidth = 2.5; g.strokeRect(x, y, w, h); }
   }
@@ -480,7 +481,7 @@ function drawBoard(dt) {
   }
   g.globalAlpha = 1; g.restore();
 }
-const chain = (x, y, w, h) => { g.beginPath(); g.moveTo(x + 3, y + 3); g.lineTo(x + w - 3, y + h - 3); g.moveTo(x + w - 3, y + 3); g.lineTo(x + 3, y + h - 3); g.stroke(); };
+const cage = (x, y, w, h) => { g.beginPath(); g.moveTo(x, y); g.lineTo(x + w, y + h); g.moveTo(x + w, y); g.lineTo(x, y + h); g.stroke(); };
 function special(sp, x, y, w, h) {
   const p = calm() ? 0.5 : 0.5 + 0.5 * Math.sin(now / 100), cx = x + w / 2, cy = y + h / 2; g.fillStyle = "#fff";
   if (sp === SP.BOMB) { g.strokeStyle = "#fff"; g.lineWidth = 3; const k = 3 + p * 4; g.strokeRect(x + k, y + k, w - 2 * k, h - 2 * k); g.fillRect(cx - 5, cy - 5, 10, 10); return; }
@@ -493,7 +494,7 @@ function special(sp, x, y, w, h) {
 
 // ---------- Touch, mouse, keys ----------
 const cellAt = e => {
-  const r = face().getBoundingClientRect(), [u, v] = tube.ok ? curve((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height) : [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height];
+  const r = face().getBoundingClientRect(), [u, v] = tube.ok ? curve((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height, fx.bend) : [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height];
   const x = Math.floor((u * vw - bd.x) / bd.s), y = Math.floor((v * vh - bd.y) / bd.s), i = y * W + x; return x >= 0 && x < W && y >= 0 && y < H && game?.mask[i] ? i : -1;
 };
 let down = null, drag = null;
@@ -531,7 +532,8 @@ function frame(t) {
   requestAnimationFrame(frame); let dt = Math.min(40, t - before || 16); before = t; fx.time = (t / 1000) % 1000;
   if (freeze > 0) { freeze -= dt; dt = 0; }
   now += dt; for (let k = 0; k < jobs.length; k++) if (now >= jobs[k].at) { jobs.splice(k--, 1)[0].done(); }
-  kick *= Math.exp(-dt / 75); if (kick < 0.2) kick = 0; fx.split += (0.0012 - fx.split) * Math.min(1, dt / 130); fx.glow *= Math.exp(-dt / 190); fx.wobble *= Math.exp(-dt / 130); fx.power = Math.min(1, fx.power + dt / 260);
+  kick *= Math.exp(-dt / 75); if (kick < 0.2) kick = 0; const light = scene === "play" ? 1 : 0; fx.calm += (light - fx.calm) * Math.min(1, dt / 120); fx.bend = CURVE * (1 - fx.calm * 0.5);
+  fx.split += (0.0012 * (1 - fx.calm * 0.85) - fx.split) * Math.min(1, dt / 130); fx.glow *= Math.exp(-dt / 190); fx.wobble *= Math.exp(-dt / 130); fx.power = Math.min(1, fx.power + dt / 260);
   g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = "#010403"; g.fillRect(0, 0, vw, vh); g.textBaseline = "alphabetic";
   if (scene === "play") { if (!busy && !hint && now - idle > (hud.n === 0 ? 2200 : 6500)) hint = game.best(); if (game.level.gold) drawRain(dt); drawHud(); drawBoard(dt); } else if (scene === "map") drawMap(dt); else if (ui.blocks) drawMenu();
   tube.show(fx, vh);
@@ -542,4 +544,4 @@ document.fonts.load('20px "Trojan Raster"').catch(() => {}).then(() => {
   watchNgx(() => { if (scene === "map") map(ui.scroll); else if (scene === "menu" && ui.about && ui.chosen < 0) aboutNgx(); else if (scene === "menu" && ui.sys && ui.chosen < 0) system(); else if (scene === "menu" && ui.home && ui.chosen < 0 && ui.offer !== firstRung()) home(); });
 });
 // For tests and tinkering from the browser console.
-window.TROJAN = { save, home, level, map, ui, GOLD_BASE, goldOpen, swap, get scene() { return scene; }, get game() { return game; }, get busy() { return busy; }, get hud() { return hud; }, get view() { return view; }, get board() { return bd; }, get blocks() { return ui.blocks; }, makeLevel };
+window.TROJAN = { save, home, level, map, ui, fx, GOLD_BASE, goldOpen, swap, get scene() { return scene; }, get game() { return game; }, get busy() { return busy; }, get hud() { return hud; }, get view() { return view; }, get board() { return bd; }, get blocks() { return ui.blocks; }, makeLevel };
