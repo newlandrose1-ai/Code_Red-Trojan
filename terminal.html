@@ -19,11 +19,15 @@
     #tube canvas { display: block; width: 100%; height: 100%; }
     #taps button { position: absolute; background: transparent; border: 0; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
     #taps button:focus-visible { outline: 2px dashed #ffb257; outline-offset: -3px; }
+    #tube canvas#plain { position: absolute; inset: 0; }
+    #code { position: absolute; left: 18px; right: 18px; top: 92px; height: 122px; width: calc(100% - 36px); resize: none; padding: 10px; border: 1px solid #23945c; border-radius: 0; background: #020a06; color: #3dff9a; font: 16px/1.3 ui-monospace, Menlo, Consolas, monospace; word-break: break-all; -webkit-user-select: text; user-select: text; touch-action: auto; }
+    #code:focus { outline: 2px dashed #ffb257; outline-offset: 2px; }
+    #code[hidden] { display: none; }
     #say { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   </style>
 </head>
 <body>
-  <main id="case"><div id="tube"><canvas id="glass"></canvas><div id="taps"></div><div id="say" role="status"></div></div></main>
+  <main id="case"><div id="tube"><canvas id="glass"></canvas><div id="taps"></div><textarea id="code" hidden aria-label="Save code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea><div id="say" role="status"></div></div></main>
   <script type="module" src="/src/trojan/main.js"></script>
 </body>
 </html>

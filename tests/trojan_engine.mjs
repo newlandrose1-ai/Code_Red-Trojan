@@ -1,6 +1,7 @@
 // Checks the match rules and a spread of levels. Run: node tests/trojan_engine.mjs
 import assert from "node:assert/strict";
 import { Game, makeLevel, N, W, ROOT, GOLD, GOLD_BASE, LAST_GOLD, LAST_LEVEL, rng } from "../src/trojan/engine.js";
+import { writeCode, readCode, mergeSave } from "../src/trojan/savecode.js";
 const sane = (g, tag) => {
   for (let i = 0; i < N; i++) assert.equal(Boolean(g.cells[i]), Boolean(g.mask[i]), tag + " hole or gap at " + i);
   assert.equal(new Set(g.cells.filter(Boolean).map(t => t.id)).size, g.cells.filter(Boolean).length, tag + " duplicate tile");
@@ -33,6 +34,22 @@ assert.deepEqual([...new Set(s[0].gold)].sort(), [0, 1, 2]); assert.equal(s[0].c
 g = put(board(quiet), [[0, 3], [1, 3], [2, 1], [3, 3], [9, GOLD]]); s = g.play(9, 2); assert.equal(s[0].made[0].tile.sp, 1); assert.equal(s[0].made[0].tile.c, 3);
 g = put(board(quiet), [[0, 3], [1, GOLD], [2, 1], [9, GOLD]]); assert.ok(!g.legal(9, 2), "two gold and one colour is not a match");
 g = put(board(quiet), [[24, ROOT], [25, GOLD]]); s = g.play(24, 25); assert.ok(s[0].cleared.length > 10); sane(g, "root and gold");
+
+// Put a level down at any point and it comes back the same.
+for (const n of [0, 7, 40, 333, GOLD_BASE + 2, GOLD_BASE + 30]) {
+  const L = makeLevel(n), a = new Game(L, n + 1);
+  while (!a.won && a.moves) { a.play(...a.best(6)); const d = JSON.parse(JSON.stringify(a.pack())), b = Game.unpack(L, d, 9); assert.ok(b, "would not resume " + n); assert.deepEqual(b.pack(), d); assert.equal(b.won, a.won); }
+  const d = a.pack(); assert.equal(Game.unpack(L, { ...d, is: "old" }, 1), null); assert.equal(Game.unpack(L, { ...d, moves: 999 }, 1), null); assert.equal(Game.unpack(L, { ...d, cells: d.cells.slice(1) }, 1), null);
+}
+// Locks must never leave an opening board with nothing to do. These levels did, before it was fixed.
+for (const n of [125, 2572, 8718, 19240, 34746, 47790, 58541]) for (let k = 0; k < 400; k++) assert.ok(new Game(makeLevel(n), Math.imul(n + (k % 2 ? 999 : 5), 31) + k * 977).anyMove(), "stuck at the start " + n);
+// Save codes come back the same at every size, and any single wrong letter is refused.
+for (const [top, gold] of [[0, 0], [1, 0], [7, 1], [300, 20], [LAST_LEVEL, LAST_GOLD + 1]]) {
+  const sv = { top, gold, score: top * 1234567, stars: {}, goldStars: {} }; for (let i = 0; i <= top; i++) if (i % 5) sv.stars[i] = 1 + i % 3; for (let i = 0; i < gold; i++) sv.goldStars[i] = 1 + i % 3;
+  const code = writeCode(sv); assert.deepEqual(readCode(code), sv);
+  if (code.length < 500) for (let i = 0; i < code.length - 1; i++) { const c = code[i] === "A" ? "B" : "A", x = readCode(code.slice(0, i) + c + code.slice(i + 1)); assert.equal(x, null, "accepted a damaged code"); }
+  const mine = { top: 50, gold: 2, score: 1, stars: { 3: 3 }, goldStars: {} }; mergeSave(mine, readCode(code)); assert.ok(mine.top >= 50 && mine.gold >= 2 && mine.stars[3] === 3);
+}
 
 // Levels: same number, same level. Sample the whole range, plus the first 120 in full.
 const list = [...Array(+process.env.FIRST || 120).keys()].map(i => i + 1), r = rng(42);

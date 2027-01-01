@@ -33,6 +33,7 @@ export class Game {
     this.cells = new Array(N).fill(null);
     this.deal();
     for (const i of level.locks) if (this.cells[i]) this.cells[i].lock = 1;
+    if (!this.anyMove()) this.shuffle(); // the locks can take away the only move the deal left
   }
   tile(c, sp = 0) { return { id: this.nextId++, c, sp, lock: 0 }; }
   // Gold tiles only turn up in gold levels: a 5% chance per new tile, two on the board at most, as in the original game.
@@ -294,6 +295,22 @@ export class Game {
     }
     return { falls, spawns };
   }
+  // The board as plain data, so a level can be put down and picked up again.
+  pack() {
+    return { n: this.level.n, is: levelMark(this.level), moves: this.moves, score: this.score, enc: this.enc.slice(), left: this.goals.map(g => g.left), cells: this.cells.map(t => (t ? [t.c, t.sp, t.lock] : 0)) };
+  }
+  // Gives back the game, or null if the data is damaged or the level has changed since.
+  static unpack(level, d, seed) {
+    const whole = (v, most) => Number.isInteger(v) && v >= 0 && v <= most;
+    if (!d || d.is !== levelMark(level) || !whole(d.moves, level.moves) || !whole(d.score, 1e12)) return null;
+    if (![d.enc, d.cells, d.left].every(Array.isArray) || d.cells.length !== N || d.enc.length !== N || d.left.length !== level.goals.length) return null;
+    if (!d.enc.every((v, i) => whole(v, level.enc[i])) || !d.left.every((v, i) => whole(v, level.goals[i].n))) return null;
+    if (!d.cells.every((t, i) => (level.mask[i] ? Array.isArray(t) && whole(t[0], GOLD) && (t[0] < level.colours || t[0] === ROOT || (t[0] === GOLD && level.gold)) && whole(t[1], 3) && whole(t[2], 1) : t === 0))) return null;
+    const g = new Game(level, seed);
+    g.moves = d.moves; g.score = d.score; g.enc = d.enc.slice(); g.goals.forEach((q, i) => { q.left = d.left[i]; });
+    g.cells = d.cells.map(t => { if (!t) return null; const x = g.tile(t[0], t[1]); x.lock = t[2]; return x; });
+    return g.groups().length || (!g.won && g.moves && !g.anyMove()) ? null : g;
+  }
   // No moves left on the board: stir the plain tiles until there are.
   shuffle() {
     const at = []; this.cells.forEach((t, i) => { if (t && !t.lock && !t.sp && t.c !== ROOT) at.push(i); });
@@ -320,6 +337,8 @@ export class Game {
   }
 }
 
+const levelMark = L => [L.moves, L.colours, ...L.goals.map(g => g.type + (g.c ?? "") + g.n)].join("/");
+
 // ---------- Levels ----------
 // Board shapes. Each returns true where there is a hole.
 const SHAPES = [
@@ -339,6 +358,8 @@ const PATTERNS = [
   (r, c) => r >= 6, (r, c) => c === 0 || c === W - 1, (r, c) => (r + c) % 2 === 0, (r, c) => r >= 3 && r <= 5 && c >= 2 && c <= 4,
   (r, c) => r === c + 1 || r === W - c, (r, c) => r % 3 === 1, (r, c) => Math.abs(r - 4) + Math.abs(c - 3) === 3, (r, c) => r >= 2 && r <= 6 && c >= 1 && c <= 5 && (r === 2 || r === 6 || c === 1 || c === 5),
 ];
+// The bot lost these more than nine times in ten across 100 games, so they get a quarter more moves.
+const TOO_HARD = new Set([40, 2330, 22536, 32590, 34410, 37178, 42240, 53048, 56220, 58704, 59865, 62900, 64719]);
 const made = new Map();
 
 // Level n is always the same level, for everyone. Nothing is stored: it is worked out from the number.
@@ -351,6 +372,7 @@ export function makeLevel(n) {
   if (level.gold) { made.set(n, level); if (made.size > 40) made.delete(made.keys().next().value); return level; }
   for (let ask = 1.35; level.par < least && ask < 6; ask *= 1.35) level = draft(n, ask);
   for (let ask = 0.75; level.par > 30 && ask > 0.2; ask *= 0.75) level = draft(n, ask);
+  if (TOO_HARD.has(n)) level.moves = Math.ceil(level.moves * 1.25);
   made.set(n, level);
   if (made.size > 40) made.delete(made.keys().next().value);
   return level;

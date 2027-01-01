@@ -39,3 +39,7 @@ jobs:
         run: .venv/bin/python tests/trojan_smoke.py
       - name: Terminal version, NGX gold ladder
         run: .venv/bin/python tests/trojan_gold.py
+      - name: Terminal version, saves and recovery
+        run: .venv/bin/python tests/trojan_save.py
+      - name: Terminal version, levels have not changed
+        run: node tests/trojan_lock.mjs

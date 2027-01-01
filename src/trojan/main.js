@@ -3,6 +3,7 @@ import { codeBlocks, codeLine, hexLevel as hex4 } from "./codegen.js";
 import { GLYPHS, COLOURS, NAMES } from "./tiles.js";
 import { Tube, curve, CURVE } from "./crt.js";
 import { SFX, unlock, setSound } from "./sfx.js";
+import { writeCode, readCode, mergeSave } from "./savecode.js";
 import { ngx, watchNgx, checkNgx, PORTRAIT } from "./ngx.js";
 
 // ---------- Saved progress. Its own slot: the original game's save is never read or written. ----------
@@ -20,6 +21,16 @@ try {
 } catch { /* first run, or storage is off */ }
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { /* storage is off */ } };
 setSound(save.sound);
+// The level in progress, written after every move. Closing the game never gives a move back, and never loses a win.
+const RUN = "codered_terminal_run_v1";
+let parked = null;
+const park = () => { parked = { v: 1, cheated, ...game.pack() }; try { localStorage.setItem(RUN, JSON.stringify(parked)); } catch { /* storage is off */ } };
+const unpark = () => { parked = null; try { localStorage.removeItem(RUN); } catch { /* storage is off */ } };
+try {
+  const d = JSON.parse(localStorage.getItem(RUN));
+  const real = d?.v === 1 && Number.isInteger(d.n) && d.n >= 0 && (d.n <= save.top || (d.n >= GOLD_BASE && d.n - GOLD_BASE <= Math.min(save.gold, LAST_GOLD)));
+  if (real && Game.unpack(makeLevel(d.n), d, 1)) parked = d; else if (d) unpark();
+} catch { unpark(); }
 const calmQuery = matchMedia("(prefers-reduced-motion: reduce)");
 const calm = () => !save.motion || calmQuery.matches;
 
@@ -30,6 +41,7 @@ const hexLevel = n => (isGold(n) ? "NGX:" + hex4(n - GOLD_BASE) : hex4(n));
 const gate = k => k * GOLD_EVERY + GOLD_EVERY - 1; // the main level you must beat to reach rung k
 const reach = k => k === 0 || Boolean(save.stars[gate(k)]); // the first rung is open from the moment you own NGX
 const goldOpen = k => goldOn() && k <= LAST_GOLD && k <= save.gold && reach(k);
+const canResume = () => Boolean(parked && (!isGold(parked.n) || goldOpen(parked.n - GOLD_BASE)));
 const firstRung = () => goldOpen(0) && save.gold === 0;
 
 // ---------- Screen ----------
@@ -37,8 +49,11 @@ const $ = id => document.getElementById(id);
 const glass = $("glass"), taps = $("taps"), say = t => { $("say").textContent = t; };
 const flat = document.createElement("canvas"), g = flat.getContext("2d", { alpha: false });
 const tube = new Tube(glass, flat);
-if (!tube.ok) { flat.id = "plain"; glass.replaceWith(flat); }
-const face = () => (tube.gl ? glass : flat);
+flat.id = "plain";
+// No graphics, or the phone just took them away: show the flat picture until they come back.
+tube.changed = () => { if (tube.ok) flat.remove(); else glass.after(flat); };
+tube.changed();
+const face = () => $("tube");
 const CODE = "ui-monospace, Menlo, Consolas, monospace", BIG = '"Trojan Raster", ' + CODE;
 const GREEN = "#3dff9a", BONE = "#c2dccf", DIM = "#7b9488", FAINT = "#4b5d54", AMBER = "#ffb257", GILT = "#ffd24a", WIRE = "#ff2b3d", GILT2 = "#a87a1e", GILT3 = "#5c4210";
 let vw = 390, vh = 844, dpr = 1, now = 0, sprites = [];
@@ -48,6 +63,7 @@ const art = GLYPHS.map(svg => { const i = new Image(); i.src = "data:image/svg+x
 
 const bd = { x: 0, y: 0, s: 50, z: 1 }; // board position and tile size
 function fit() {
+  if (document.activeElement === $("code")) return; // the phone keyboard is up: leave the screen alone
   const box = $("tube").getBoundingClientRect();
   vw = Math.round(box.width); vh = Math.round(box.height); dpr = Math.min(2, devicePixelRatio || 1);
   for (const c of [flat, glass]) { c.width = vw * dpr; c.height = vh * dpr; }
@@ -92,11 +108,11 @@ function button(label, x, y, w, h, act) {
   b.addEventListener("click", () => { unlock(); act(); }); taps.append(b); return b;
 }
 function menu(head, items, tint = GREEN, tag = "") {
-  dress(tint === GILT);   scene = "menu"; taps.textContent = ""; run++;
-  const weights = [...items.keys()].map(i => (items.length > 3 ? 1 : i === 0 ? 1.35 : 0.8 + Math.random() * 0.45));
-  Object.assign(ui, { tint, about: tag === "about", sys: tag === "sys", home: tag === "home", head, items, weights, chosen: -1, born: now, blocks: null, lean: items.map(() => Math.random()), side: Math.random() < 0.5 });
+  dress(tint === GILT);   scene = "menu"; taps.textContent = ""; run++; $("code").hidden = tag !== "code";
+  const weights = [...items.keys()].map(i => (items.length > 3 || tag === "code" ? 1 : i === 0 ? 1.35 : 0.8 + Math.random() * 0.45));
+  Object.assign(ui, { tint, about: tag === "about", sys: tag === "sys", code: tag === "code", home: tag === "home", head, items, weights, chosen: -1, born: now, blocks: null, lean: items.map(() => Math.random()), side: Math.random() < 0.5 });
   const room = vh - 46 - head.length * 20 - 40, total = weights.reduce((a, b) => a + b, 0);
-  ui.blocks = codeBlocks(items.map(i => i.word), weights.map(w => Math.max(items.length > 3 ? 4 : 5, Math.floor((room * w / total - 42) / 15))), items.map(i => i.note));
+  ui.blocks = codeBlocks(items.map(i => i.word), weights.map(w => Math.max(items.length > 4 ? 3 : items.length > 3 || tag === "code" ? 4 : 5, Math.floor((room * w / total - 42) / 15))), items.map(i => i.note));
   placeBlocks(); say(head.map(h => h[0]).join(". "));
 }
 function placeBlocks() {
@@ -115,6 +131,7 @@ function placeBlocks() {
 }
 function choose(i) {
   if (ui.chosen >= 0) return;
+  ui.items[i].first?.(); // things a phone only allows straight from the tap
   ui.chosen = i; ui.cutAt = now; SFX.run(); grow(1); shake(4);
   const act = ui.items[i].act; wait(calm() ? 60 : 230).then(act);
 }
@@ -157,9 +174,10 @@ function drawMenu() {
 // ---------- Which menu ----------
 const goalText = L => L.goals.map(q => (q.type === "score" ? "score 0x" + q.n.toString(16).toUpperCase() : q.type === "collect" ? q.n + " " + NAMES[q.c] : q.type === "decrypt" ? q.n + " CELLS" : q.n + " LOCKS")).join(" + ");
 function home() {
-  ui.offer = firstRung(); // a new owner gets a way straight in, until they have climbed it
+  ui.was = firstRung() + "/" + canResume(); ui.offer = firstRung(); // a new owner gets a way straight in, until they have climbed it
   const old = save.top > 0 || save.stars[0];
   menu([["CODE_RED: TROJAN", GREEN, 20], [old ? hexLevel(save.top) + " of 0xFFFF  score " + save.score : "65536 levels. one of you."]], [
+    canResume() ? { word: "RESUME", gold: isGold(parked.n), note: hexLevel(parked.n) + ": " + parked.moves + " moves left", act: () => level(parked.n, parked) } :
     { word: old ? "CONTINUE" : "NEW GAME", note: old ? hexLevel(save.top) + ": " + goalText(makeLevel(save.top)) : "", act: () => level(save.top) },
     ...(ui.offer ? [{ word: "GOLD LEVEL", gold: true, note: "NGX is yours. first rung is open.", act: () => level(GOLD_BASE) }] : []),
     { word: "LEVELS", act: () => map() },
@@ -171,9 +189,32 @@ function system() {
     { word: save.sound ? "SOUND: ON" : "SOUND: OFF", act: () => { save.sound = !save.sound; setSound(save.sound); keep(); SFX.pick(); system(); } },
     { word: save.motion ? "SHAKE: ON" : "SHAKE: OFF", act: () => { save.motion = !save.motion; keep(); system(); } },
     ...(ngx.owned ? [{ word: save.ngx ? "NGX: ON" : "NGX: OFF", gold: true, act: () => { save.ngx = !save.ngx; keep(); system(); } }] : []),
+    { word: "SAVE CODE", act: () => codes() },
     { word: "BACK", act: home },
   ], GREEN, "sys");
 }
+// Progress as text: copy it out, or paste one in. The box holds your own code until you paste over it.
+function codes(said = "your progress, as text. keep a copy.", colour = BONE, kept) {
+  const box = $("code"); box.value = kept ?? writeCode(save);
+  const copied = { ok: null };
+  menu([["SAVE CODE", GREEN, 20], [said, colour], ...Array(7).fill(["", DIM])], [
+    { word: "COPY CODE", first: () => {
+      box.value = writeCode(save); copied.ok = new Promise(done => {
+        const old = () => { box.focus(); box.select(); let ok = false; try { ok = document.execCommand("copy"); } catch { /* not allowed */ } box.blur(); done(ok); };
+        if (navigator.clipboard?.writeText) navigator.clipboard.writeText(box.value).then(() => done(true), old); else old();
+      });
+    }, act: async () => { const ok = await copied.ok; if (scene !== "menu" || !ui.code) return; ok ? codes("copied. paste it somewhere safe.", GREEN) : codes("hold the box to copy it yourself.", AMBER); } },
+    { word: "LOAD CODE", act: () => {
+      const text = box.value, got = readCode(text); if (!got) { SFX.nope(); codes("bad code. nothing was changed.", "#ff6262", text); return; }
+      const before = writeCode(save); mergeSave(save, got); keep(); const more = writeCode(save) !== before; if (more) SFX.win();
+      codes(more ? "loaded. you are at " + hex4(save.top) + "." : "nothing new in that code.", more ? GREEN : AMBER);
+    } },
+    { word: "BACK", act: system },
+  ], GREEN, "code");
+}
+$("code").addEventListener("focus", e => { if (ui.chosen < 0) e.target.select(); });
+// Wait for a tap on a button to land before tidying up, or the button would move out from under the finger.
+$("code").addEventListener("blur", () => setTimeout(() => { const r = $("tube").getBoundingClientRect(); if (Math.round(r.width) !== vw || Math.round(r.height) !== vh) fit(); }, 400));
 // What a player without NGX sees when they tap the ladder. Nothing here is in the way of the free game.
 function aboutNgx() {
   const go = { word: ngx.status === "signed-out" ? "SIGN IN" : "GET NGX", note: ngx.status === "signed-out" ? "already own it? sign in to Portrait" : "$5 once, on your Portrait account", act: () => location.assign(PORTRAIT) };
@@ -186,7 +227,7 @@ function aboutNgx() {
 const STEP = 56, TOP = 78, FOOT = 74, BEND = [1, 0.66, 0.33, 0, 0, 0.33, 0.66, 1]; // the path swings right to meet the ladder
 const pathX = n => 46 + BEND[n % GOLD_EVERY] * (vw - 218), railX = () => vw - 46, mapY = n => vh * 0.62 - n * STEP + ui.scroll;
 function map(scroll = save.top * STEP) {
-  dress(false); scene = "map"; run++; taps.textContent = ""; Object.assign(ui, { blocks: null, scroll, fling: 0, dragged: false, note: "", born: now, nodes: new Map() });
+  $("code").hidden = true;   dress(false); scene = "map"; run++; taps.textContent = ""; Object.assign(ui, { blocks: null, scroll, fling: 0, dragged: false, note: "", born: now, nodes: new Map() });
   const key = (label, x, act) => button(label, x, vh - 66, 90, 54, () => { SFX.pick(); act(); });
   key("EXIT", 12, home); key("JUMP TO CURRENT", vw - 102, () => { ui.fling = 0; ui.goal = save.top * STEP; });
   ui.goal = null; say("Level map. You are at level " + save.top + (goldOn() ? ". Gold rungs climbed: " + save.gold : ""));
@@ -277,17 +318,18 @@ const X = i => i % W, Y = i => (i / W) | 0;
 const put = s => { log.push(s); if (log.length > 3) log.shift(); };
 const fresh = (t, i, y = Y(i)) => { const v = { t, c: t.c, sp: t.sp, lock: t.lock, x: X(i), y, tx: X(i), ty: Y(i), v: 0, squash: 0, pop: 0, size: 1 }; view.set(t.id, v); return v; };
 
-function level(n) {
-  const L = makeLevel(n); run++; dress(Boolean(L.gold));
-  game = new Game(L, (Math.random() * 2 ** 32) >>> 0); scene = "play"; taps.textContent = "";
-  view.clear(); parts.length = pops.length = beams.length = 0; enc = game.enc.slice(); pick = cursor = -1; queued = null; hint = null; cheated = false;
-  hud = { n, moves: game.moves, score: 0, shown: 0, bump: 0, goals: game.goals.map(q => ({ ...q, bump: 0 })) };
-  log = []; put("> connect " + hexLevel(n) + (L.gold ? " // GOLD" : L.hard ? " // HARD" : "") + " .. OK"); put(n === 0 ? "> swipe a tile. line up three." : n === 3 ? "> match on the lit cells to decrypt them." : n === 6 ? "> chained tiles will not move. match them." : L.gold ? "> gold is wild. swipe it into a pair." : "> par " + L.par + ". you get " + L.moves + ".");
+function level(n, from = null) {
+  $("code").hidden = true;
+  const L = makeLevel(n), back = from && Game.unpack(L, from, (Math.random() * 2 ** 32) >>> 0); run++; dress(Boolean(L.gold));
+  game = back || new Game(L, (Math.random() * 2 ** 32) >>> 0); scene = "play"; taps.textContent = "";
+  view.clear(); parts.length = pops.length = beams.length = 0; enc = game.enc.slice(); pick = cursor = -1; queued = null; hint = null; cheated = Boolean(back && from.cheated);
+  hud = { n, moves: game.moves, score: game.score, shown: game.score, bump: 0, goals: game.goals.map(q => ({ ...q, bump: 0 })) };
+  log = []; put("> connect " + hexLevel(n) + (L.gold ? " // GOLD" : L.hard ? " // HARD" : "") + " .. OK"); put(back ? "> picked up where you left off." : n === 0 ? "> swipe a tile. line up three." : n === 3 ? "> match on the lit cells to decrypt them." : n === 6 ? "> chained tiles will not move. match them." : L.gold ? "> gold is wild. swipe it into a pair." : "> par " + L.par + ". you get " + L.moves + ".");
   button("Quit to menu", vw - 76, 4, 72, 56, () => { SFX.pick(); home(); });
   game.cells.forEach((t, i) => { if (t) { const v = fresh(t, i, Y(i) - H - 1 - X(i) * 0.35 - Math.random() * 0.5); v.ty = Y(i); } });
   say("Level " + n + ". " + goalText(L) + " in " + game.moves + " moves");
   SFX.degauss(); if (!calm()) { fx.wobble = 1; fx.split = 0.008; }
-  busy = true; const mine = run; settled().then(() => { if (mine === run) { busy = false; idle = now; } });
+  busy = true; const mine = run; settled().then(() => { if (mine !== run) return; if (back && game.won) win(mine); else if (back && game.moves <= 0) lose(mine); else { busy = false; idle = now; } });
 }
 const settled = async () => { const mine = run; do await wait(16); while (mine === run && [...view.values()].some(v => v.v || v.y !== v.ty || v.x !== v.tx)); };
 
@@ -305,7 +347,7 @@ async function swap(a, b) {
   busy = true; SFX.swap();
   A.tx = X(b); A.ty = Y(b); B.tx = X(a); B.ty = Y(a); A.slide = B.slide = true;
   await wait(95); if (mine !== run) return;
-  const steps = game.play(a, b); hud.moves = game.moves;
+  const steps = game.play(a, b); hud.moves = game.moves; park();
   if (game.moves === 5 && !game.won) { SFX.low(); put("> warning: 5 moves left"); }
   await act(steps, mine); if (mine !== run) return;
   if (game.won) return win(mine);
@@ -373,7 +415,7 @@ async function win(mine) {
   const k = n - GOLD_BASE, was = goldOpen(save.gold);
   if (L.gold) { save.goldStars[k] = Math.max(save.goldStars[k] || 0, stars); save.gold = Math.max(save.gold, k + 1); }
   else { save.stars[n] = Math.max(save.stars[n] || 0, stars); save.top = Math.max(save.top, Math.min(LAST_LEVEL, n + 1)); }
-  save.score += game.score; keep();
+  save.score += game.score; keep(); unpark();
   const rung = goldOpen(save.gold) ? { word: "GOLD LEVEL", gold: true, note: hexLevel(GOLD_BASE + save.gold) + ": " + goalText(makeLevel(GOLD_BASE + save.gold)), act: () => level(GOLD_BASE + save.gold) } : null;
   losses = { n: -1, count: 0 }; SFX.win(); grow(1.2); shake(6); await wait(260); if (mine !== run) return;
   const rating = ["rating " + "+".repeat(stars).padEnd(3, ".") + "   score " + game.score + "   spare moves " + spare, BONE];
@@ -389,7 +431,7 @@ async function win(mine) {
 }
 async function lose(mine) {
   const n = hud.n, short = game.goals.filter(q => q.left > 0).map(q => q.left + " " + (q.type === "collect" ? NAMES[q.c] : q.type === "score" ? "POINTS" : q.type === "decrypt" ? "CELLS" : "LOCKS")).join(" + ");
-  losses = { n, count: losses.n === n ? losses.count + 1 : 1 }; SFX.lose(); put("> segfault"); fx.split = calm() ? fx.split : 0.009; await wait(620); if (mine !== run) return;
+  losses = { n, count: losses.n === n ? losses.count + 1 : 1 }; SFX.lose(); put("> segfault"); fx.split = calm() ? fx.split : 0.009; await wait(620); if (mine !== run) return; unpark();
   const help = losses.count >= 2 && !cheated;
   menu([["SEGFAULT", "#ff6262", 22], ["short by " + short, BONE]], [
     { word: "RETRY", note: hexLevel(n) + ": " + goalText(game.level), act: () => level(n) },
@@ -398,7 +440,7 @@ async function lose(mine) {
   ], game.level.gold ? GILT : GREEN);
 }
 function inject() {
-  dress(Boolean(game.level.gold));   cheated = true; run++; scene = "play"; taps.textContent = ""; game.moves = hud.moves = 5; put("> moves += 5"); busy = false; idle = now; SFX.degauss();
+  dress(Boolean(game.level.gold));   cheated = true; run++; scene = "play"; taps.textContent = ""; game.moves = hud.moves = 5; park(); put("> moves += 5"); busy = false; idle = now; SFX.degauss();
   button("Quit to menu", vw - 76, 4, 72, 56, () => { SFX.pick(); home(); });
 }
 
@@ -541,7 +583,7 @@ function frame(t) {
 addEventListener("resize", fit);
 document.fonts.load('20px "Trojan Raster"').catch(() => {}).then(() => {
   fit(); home(); requestAnimationFrame(frame);
-  watchNgx(() => { if (scene === "map") map(ui.scroll); else if (scene === "menu" && ui.about && ui.chosen < 0) aboutNgx(); else if (scene === "menu" && ui.sys && ui.chosen < 0) system(); else if (scene === "menu" && ui.home && ui.chosen < 0 && ui.offer !== firstRung()) home(); });
+  watchNgx(() => { if (scene === "map") map(ui.scroll); else if (scene === "menu" && ui.about && ui.chosen < 0) aboutNgx(); else if (scene === "menu" && ui.sys && ui.chosen < 0) system(); else if (scene === "menu" && ui.home && ui.chosen < 0 && ui.was !== firstRung() + "/" + canResume()) home(); });
 });
 // For tests and tinkering from the browser console.
 window.TROJAN = { save, home, level, map, ui, fx, GOLD_BASE, goldOpen, swap, get scene() { return scene; }, get game() { return game; }, get busy() { return busy; }, get hud() { return hud; }, get view() { return view; }, get board() { return bd; }, get blocks() { return ui.blocks; }, makeLevel };

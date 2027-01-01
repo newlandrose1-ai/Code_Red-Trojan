@@ -46,7 +46,7 @@ with sync_playwright() as p:
         assert gold(g) == [False] * 4, (answer, gold(g)); rung(g, 0, 7); g.wait_for_function("w=>document.querySelector(`[aria-label='${w}']`)", arg=word, timeout=5000)
         assert "BACK" in words(g) and g.evaluate("TROJAN.scene") == "menu"; g.wait_for_timeout(500)
         if word == "GET NGX": shot(g, "ngx-info")
-        tap(g, "BACK"); g.wait_for_function("TROJAN.scene==='map'"); g.evaluate("TROJAN.home()"); tap(g, "SYSTEM"); g.wait_for_function("document.querySelector('[aria-label=BACK]')"); assert len(words(g)) == 3; g.context.close()
+        tap(g, "BACK"); g.wait_for_function("TROJAN.scene==='map'"); g.evaluate("TROJAN.home()"); tap(g, "SYSTEM"); g.wait_for_function("document.querySelector('[aria-label=BACK]')"); assert words(g) == ["SOUND: ON", "SHAKE: ON", "SAVE CODE", "BACK"]; g.context.close()
 
     # A brand new owner: the first rung is open at once and offered on the main menu. The second still has to be earned.
     g = start(ngx=YES); g.wait_for_function("document.querySelector('[aria-label=\"GOLD LEVEL\"]')"); g.wait_for_timeout(600); shot(g, "new-owner")
@@ -78,7 +78,7 @@ with sync_playwright() as p:
         g = start(w, h, save=SAVE(27, gold=2, goldStars={"0": 3, "1": 1}), ngx=YES); g.wait_for_timeout(400); g.evaluate("TROJAN.map()"); g.wait_for_timeout(400); shot(g, f"map-{w}")
         r = g.evaluate("()=>{const t=document.querySelector('#tube').getBoundingClientRect();return [...document.querySelectorAll('#taps button')].map(e=>{const r=e.getBoundingClientRect();return [e.ariaLabel,r.left-t.left,r.top-t.top,t.right-r.right,t.bottom-r.bottom,r.left,r.top,r.right,r.bottom]})}")
         assert all(min(x[1:5]) >= -1 for x in r), (w, r); assert not [(a[0], c[0]) for k, a in enumerate(r) for c in r[k + 1:] if min(a[7], c[7]) - max(a[5], c[5]) > 1 and min(a[8], c[8]) - max(a[6], c[6]) > 1], ("map buttons overlap", w)
-        g.evaluate("TROJAN.level(TROJAN.GOLD_BASE+2)"); ready(g); shot(g, f"gold-{w}"); g.evaluate("TROJAN.home()"); tap(g, "SYSTEM"); g.wait_for_function("document.querySelectorAll('#taps button').length===4"); g.wait_for_timeout(500); shot(g, f"system-{w}")
+        g.evaluate("TROJAN.level(TROJAN.GOLD_BASE+2)"); ready(g); shot(g, f"gold-{w}"); g.evaluate("TROJAN.home()"); tap(g, "SYSTEM"); g.wait_for_function("document.querySelectorAll('#taps button').length===5"); g.wait_for_timeout(500); shot(g, f"system-{w}")
         r = g.evaluate("()=>{const t=document.querySelector('#tube').getBoundingClientRect();return [...document.querySelectorAll('#taps button')].map(e=>{const r=e.getBoundingClientRect();return [r.top,r.bottom,t.bottom]})}"); assert all(a[1] <= c[0] + 1 for a, c in zip(r, r[1:])) and r[-1][1] <= r[-1][2], (w, r); g.context.close()
     assert not errs, errs; b.close()
 print("trojan_gold PASS")

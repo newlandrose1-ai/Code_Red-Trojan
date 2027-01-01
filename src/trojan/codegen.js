@@ -59,10 +59,12 @@ let last = [];
 // Three different languages a screen, and none from the screen before if it can be helped.
 export function codeBlocks(words, sizes, notes = []) {
   let pool = LANGS.map((_, i) => i).filter(i => !last.includes(i));
+  if (pool.length < words.length) pool = LANGS.map((_, i) => i);
   last = words.map(() => pool.splice(num(pool.length), 1)[0]);
   return words.map((word, k) => {
     const lang = LANGS[last[k]](), lines = [...lang.head], room = sizes[k];
     while (lines.length + lang.tail.length + 1 > room && lines.length > 1) lines.splice(num(lines.length), 1);
+    while (lines.length + lang.tail.length + 1 > room && lang.tail.length > 1) lang.tail.shift();
     const before = num(2), after = Math.max(0, room - lines.length - 1 - lang.tail.length);
     for (let i = 0; i < Math.min(before, after); i++) lines.push(lang.fill());
     if (notes[k]) lines.push([["    // " + notes[k], "i"]]);

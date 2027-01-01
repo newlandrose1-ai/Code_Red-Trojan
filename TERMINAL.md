@@ -1,8 +1,8 @@
 # The terminal version: handover
 
 A fresh start on CODE_RED: TROJAN, at `/terminal.html`. Endless match-3 inside a CRT, with menus made of generated code.
-Branch `terminal-3-clean-board`, built on `terminal-2-gold`. Nothing is merged and the live game is unchanged.
-
+Live since 1 January 2027 at https://coderedtrojan.thefineline.io/terminal, linked from thefineline.io/games. The original game stays at the root address.
+Branch `terminal-4-fortify` is the next update and is not live yet. 
 ## Built and tested
 - **Menus.** Three blocks of made-up code in three languages, new every time. The word in green is the button, and the whole block is tappable.
 - **Board.** 7 by 9, full width, with the original flat tile art, gaps and thin bowed frame. Locked tiles wear a red wireframe cage. Swipe, tap two tiles, or use the arrow keys.
@@ -27,9 +27,20 @@ Run `node tests/trojan_engine.mjs` (rules, and 262 levels from across the range)
 
 Run `python3 tests/trojan_gold.py` for this part. It uses a fake Portrait.
 
+## Fortify (branch `terminal-4-fortify`), built and tested
+- **Resume.** The level in progress is saved after every move, in its own slot (`codered_terminal_run_v1`). The menu offers RESUME. A spent move stays spent, and a win counts even if the game is closed mid-explosion.
+- **Save codes.** SYSTEM, then SAVE CODE. Progress as text to copy or load. Loading only ever adds. It never unlocks NGX: Portrait alone decides that.
+- **Graphics recovery.** If the phone takes the graphics away, the flat picture takes over until they come back.
+- **Every level played.** A bot played all 73,728 levels (`tests/trojan_sweep.mjs`, about 25 minutes). It found 50 that could open with no move to make, because locks went on after the check. Fixed.
+- **13 levels eased** with a quarter more moves, including 40. The bot had been losing them more than nine times in ten.
+- **Levels locked.** `tests/trojan_lock.mjs` fails if any level changes. Only remake the lock if Hamish agrees to change levels.
+- Decision (Hamish, 1 January 2027): feature freeze. Fix, test, tune and ship.
+
+Run `python3 tests/trojan_save.py` and `node tests/trojan_lock.mjs` for this part.
+
 ## Not tested
-The real Portrait answering this page. That needs the page on thefineline.io or one of its subdomains.
-A real phone: speed, touch feel, heat, vibration. The sounds by ear. How hard it feels to a person. Only 262 levels were played by the bot, not all 65,536.
+A real NGX account on the live page. Portrait does answer it, checked signed out. Speed on a slow phone.
+A real phone: speed, touch feel, heat, vibration. The sounds by ear. How hard it feels to a person.
 
 ## The files, in `src/trojan/`
 `engine.js` rules and levels. `codegen.js` menu code. `main.js` screens, touch and animation. `crt.js` the glass. `sfx.js` sounds. `tiles.js` tile art copied from `index.html`.

@@ -33,12 +33,14 @@ void main(){
   gl_FragColor=vec4(col*inside,1.);
 }`;
 export class Tube {
+  // Phones can take the graphics away when you switch apps. changed() is called when they go and when they come back.
+  changed() {}
   constructor(screen, flat) {
     this.screen = screen; this.flat = flat; this.ok = false;
     const gl = this.gl = screen.getContext("webgl", { alpha: false, antialias: false, powerPreference: "low-power" });
     if (!gl) return;
-    screen.addEventListener("webglcontextlost", e => { e.preventDefault(); this.ok = false; });
-    screen.addEventListener("webglcontextrestored", () => this.build());
+    screen.addEventListener("webglcontextlost", e => { e.preventDefault(); this.ok = false; this.changed(); });
+    screen.addEventListener("webglcontextrestored", () => { try { this.build(); } catch { this.ok = false; } this.changed(); });
     this.build();
   }
   build() {
