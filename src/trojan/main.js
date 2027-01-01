@@ -2,7 +2,7 @@ import { Game, makeLevel, W, H, N, ROOT, GOLD, SP, GOLD_BASE, LAST_GOLD } from "
 import { codeBlocks, codeLine } from "./codegen.js";
 import { GLYPHS, COLOURS, NAMES } from "./tiles.js";
 import { Tube, curve, CURVE } from "./crt.js";
-import { SFX, unlock, setSound } from "./sfx.js";
+import { SFX, unlock, setSound, setStrain } from "./sfx.js";
 import { writeCode, readCode, mergeSave } from "./savecode.js";
 import { ngx, watchNgx, checkNgx, PORTRAIT } from "./ngx.js";
 
@@ -67,8 +67,8 @@ tube.changed = () => { $("tube").classList.toggle("flat", !tube.live); if (tube.
 tube.changed();
 const face = () => $("tube");
 const CODE = "ui-monospace, Menlo, Consolas, monospace", BIG = '"Trojan Raster", ' + CODE;
-// The screen changes colour each time you prestige, then goes round again. Chevrons keep the real count. No gold (NGX) and no red (locks).
-const PAINTS = [["#3dff9a", "#1f8a55", "#06301c"], ["#4fd8ff", "#1f6f8a", "#06262f"], ["#b99bff", "#5f4a9c", "#1c1438"], ["#ff8ad8", "#98427a", "#330f27"], ["#f1ead8", "#8b8470", "#2c2920"]];
+// Old screen types: green phosphor, plasma, paper white, radar, olive. The screen changes each time you prestige, then goes round again. Chevrons keep the real count. No gold (NGX) and no red (locks).
+const PAINTS = [["#3dff9a", "#1f8a55", "#06301c"], ["#ff7d45", "#8f4526", "#2e140a"], ["#dfe6dd", "#7d857c", "#252a26"], ["#6fb7ad", "#3c6b66", "#0f2422"], ["#a8bf4a", "#606e2c", "#1f240e"]];
 let GREEN, MID, DARK;
 function repaint() {
   [GREEN, MID, DARK] = PAINTS[prestige() % PAINTS.length]; const c = $("case"); c.style.setProperty("--hot", GREEN); c.style.setProperty("--mid", MID); c.classList.toggle("ranked", prestige() > 0);
@@ -409,6 +409,9 @@ function drawRain(dt) {
 let ahead = [], game = null, view = new Map(), enc = [], hud = null, pick = -1, cursor = -1, queued = null, idle = 0, hint = null, losses = { n: -1, count: 0 }, cheated = false, log = [];
 const parts = [], pops = [], beams = [];
 const X = i => i % W, Y = i => (i / W) | 0;
+// It screams. It is a program. It would like that noted.
+const DENY = ["// that was coil whine", "// it cannot feel this", "// not pain. fan noise.", "// no process was hurt", "// ignore the screaming", "// it does that"];
+const deny = () => put(DENY[(Math.random() * DENY.length) | 0]);
 const put = s => { log.push(s); if (log.length > 3) log.shift(); };
 const fresh = (t, i, y = Y(i)) => { const v = { t, c: t.c, sp: t.sp, lock: t.lock, x: X(i), y, tx: X(i), ty: Y(i), v: 0, squash: 0, pop: 0, size: 1 }; view.set(t.id, v); return v; };
 
@@ -486,6 +489,8 @@ async function act(steps, mine) {
     pops.push({ x: X(centre) + 0.5, y: Y(centre) + 0.5, at: now, s: "+0x" + s.points.toString(16).toUpperCase(), size: 15 + Math.min(16, s.chain * 3) });
     if (s.chain > 1) pops.push({ x: W / 2, y: H / 2 - 0.4, at: now, s: ["", "", "CHAIN 2", "CHAIN 3", "OVERFLOW", "STACK SMASH", "SEGFAULT", "KERNEL PANIC"][Math.min(7, s.chain)], size: 24 + s.chain * 3, word: true });
     put("> free(0x" + (s.cleared.length * 64).toString(16) + ") x" + s.cleared.length + (s.chain > 1 ? " chain " + s.chain : "") + (big ? " // " + s.blasts.map(b => b.kind).slice(0, 3).join("+") : ""));
+    if (s.chain === 4 || s.chain === 7) deny();
+    if ((s.chain > 3 || big > 1) && !calm()) fx.wobble = Math.max(fx.wobble, Math.min(0.32, 0.05 * s.chain + 0.04 * big)); // the picture flinches
     shake(1 + s.chain * 1.1 + big * 3); grow(0.12 * s.chain + big * 0.45); if (big && !calm()) freeze = Math.max(freeze, 38 + Math.min(40, big * 12));
     for (const m of s.made) { const v = fresh(m.tile, m.i); v.pop = 1; v.wait = now + 90; SFX.made(); }
     await wait(Math.max(110 - s.chain * 6, 70) + longest); if (mine !== run) return;
@@ -497,8 +502,9 @@ async function act(steps, mine) {
 function burst(i, colour, n) {
   if (calm()) n = Math.ceil(n / 3); else if (pace.q > 1) n = Math.ceil(n / 2);
   for (let k = 0; k < n && parts.length < 300; k++) {
-    const a = Math.random() * 6.28, v = 2 + Math.random() * 7;
-    parts.push({ x: X(i) + 0.5, y: Y(i) + 0.5, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 3, born: now, life: 320 + Math.random() * 380, colour, s: k % 3 ? "" : Math.random() < 0.5 ? "0" : "1", size: 2 + Math.random() * 4 });
+    const side = Math.random() < 0.5 ? -1 : 1, v = 1 + Math.random() * 9, bit = k % 4 === 0; // torn scan lines, and a few dead bits that drop
+    parts.push({ x: X(i) + 0.5, y: Y(i) + 0.5, vx: bit ? side * v * 0.15 : side * v, vy: 0, born: now, life: bit ? 420 + Math.random() * 300 : 120 + Math.random() * 200, colour, s: bit ? (Math.random() < 0.5 ? "0" : "1") : "", size: 5 + Math.random() * 16 });
+    if (!bit) parts.at(-1).y += Math.random() * 0.8 - 0.4;
   }
 }
 async function win(mine) {
@@ -534,7 +540,7 @@ async function win(mine) {
 }
 async function lose(mine) {
   const n = hud.n, short = game.goals.filter(q => q.left > 0).map(q => q.left + " " + (q.type === "collect" ? NAMES[q.c] : q.type === "score" ? "POINTS" : q.type === "decrypt" ? "CELLS" : "LOCKS")).join(" + ");
-  losses = { n, count: losses.n === n ? losses.count + 1 : 1 }; SFX.lose(); put("> segfault"); fx.split = calm() ? fx.split : 0.009; await wait(620); if (mine !== run) return; unpark();
+  losses = { n, count: losses.n === n ? losses.count + 1 : 1 }; SFX.lose(); put("> segfault"); deny(); fx.split = calm() ? fx.split : 0.009; await wait(620); if (mine !== run) return; unpark();
   const help = losses.count >= 2 && !cheated;
   menu([["SEGFAULT", "#ff6262", 22], ["short by " + short, BONE]], [
     { word: "RETRY", note: name(n) + ": " + goalText(game.level), act: () => level(n) },
@@ -581,23 +587,24 @@ function drawBoard(dt) {
   g.strokeStyle = game.level.gold ? "rgba(255,210,74,.18)" : GREEN + "29"; g.lineWidth = 6; g.stroke(); g.strokeStyle = game.level.gold ? GILT2 : MID; g.lineWidth = 1.5; g.stroke();
   g.beginPath(); g.rect(-3, 0, s * W + 6, s * H + 3); g.save(); g.clip();
   for (const [id, v] of view) {
-    if (v.dieAt && now >= v.dieAt) { burst(Math.round(v.ty) * W + Math.round(v.tx), v.gildAt ? GILT : COLOURS[v.c], v.gildAt ? 20 : v.sp ? 12 : 7); view.delete(id); continue; }
+    if (v.dieAt && now >= v.dieAt) { burst(Math.round(v.ty) * W + Math.round(v.tx), v.gildAt ? GILT : COLOURS[v.c], v.gildAt ? 20 : v.sp ? 12 : 7); parts.push({ x: v.x + 0.5, y: v.y + 0.5, vx: 0, vy: 0, born: now, life: 150, colour: v.gildAt ? GILT : COLOURS[v.c], off: true }); view.delete(id); continue; }
     if (v.slide) { const k = Math.min(1, dt / 34); v.x += (v.tx - v.x) * k; v.y += (v.ty - v.y) * k; if (Math.abs(v.x - v.tx) + Math.abs(v.y - v.ty) < 0.02) { v.x = v.tx; v.y = v.ty; v.slide = false; } }
-    else if (v.y < v.ty) { v.v += dt * 0.00013; v.y += v.v * dt; if (v.y >= v.ty) { v.y = v.ty; v.squash = Math.min(1, v.v * 32); if (v.v > 0.008) SFX.land(v.ty); v.v = 0; } }
+    else if (v.y < v.ty) { v.v += dt * 0.00013; v.y += v.v * dt; if (v.y >= v.ty) { v.y = v.ty; v.squash = Math.min(1, v.v * 32); v.tear = Math.random() - 0.5; if (v.v > 0.008) SFX.land(v.ty); v.v = 0; } }
     else { v.y = v.ty; v.v = 0; }
-    v.squash *= Math.exp(-dt / 70); v.pop *= Math.exp(-dt / 90);
+    v.squash *= Math.exp(-dt / 34); v.pop *= Math.exp(-dt / 60);
     if (v.wait && now < v.wait && v.pop > 0.97) continue;
     const i = v.ty * W + v.tx, dying = v.dieAt ? 1 : 0, picked = pick === i, inset = enc[i] && !v.v ? 0.78 : 0.89; // the original leaves a clear gap between tiles
-    let w = s * inset * (1 + v.squash * 0.16 + v.pop * 0.4 + (picked ? 0.08 : 0)), h = s * inset * (1 - v.squash * 0.2 + v.pop * 0.4 + (picked ? 0.08 : 0)), x = (v.x + 0.5) * s, y = (v.y + 0.5) * s + v.squash * s * 0.08;
+    // Nothing bounces. Tiles land hard and slip sideways for a frame like a bad sync. New ones open from a line, like a tube warming up.
+    let w = s * inset * (1 + v.pop * 0.12 + (picked ? 0.05 : 0)), h = s * inset * (1 - v.pop * 0.85 + (picked ? 0.05 : 0)), x = (v.x + 0.5) * s + (calm() ? 0 : v.squash * (v.tear || 0) * s * 0.3), y = (v.y + 0.5) * s;
     if (v.nudgeAt) { const k = (now - v.nudgeAt) / 130; if (k >= 1) v.nudgeAt = 0; else { x += v.nudge[0] * s * Math.sin(k * 3.14); y += v.nudge[1] * s * Math.sin(k * 3.14); } }
     if (hint && hint.includes(i)) { const k = Math.sin(now / 110) * 0.07; x += (hint[0] === i ? X(hint[1]) - X(i) : X(hint[0]) - X(i)) * s * k; y += (hint[0] === i ? Y(hint[1]) - Y(i) : Y(hint[0]) - Y(i)) * s * k; }
     const gilt = v.gildAt && now >= v.gildAt ? Math.min(1, (now - v.gildAt) / 140) : 0;
-    if (gilt) { const q = 1 + 0.16 * Math.sin(gilt * Math.PI) + 0.025 * Math.sin(now / 45) * (calm() ? 0 : 1); w *= q; h *= q; }
+    if (gilt) { if (!calm()) x += (Math.random() - 0.5) * 2.4 * gilt; /* it strains rather than swells */ }
     x -= w / 2; y -= h / 2; const tuck = v.lock ? 0.13 : 0, pic = gilt >= 0.5 ? GOLD : v.c, tx = x + w * tuck, ty = y + h * tuck, tw = w * (1 - 2 * tuck);
     if (!gilt && v.squash < 0.01 && v.pop < 0.01 && !picked) { const k = tileAt(pic, s * inset * (1 - 2 * tuck)); g.drawImage(k, Math.round(tx * dpr) / dpr, Math.round(ty * dpr) / dpr, k.width / dpr, k.height / dpr); }
     else g.drawImage(sprites[pic], tx, ty, tw, h * (1 - 2 * tuck));
     if (gilt) { g.globalAlpha = gilt < 1 ? 0.9 * Math.sin(gilt * Math.PI) : 0.12 + 0.1 * Math.sin(now / 60 + i); g.fillStyle = "#fff6d0"; g.fillRect(x, y, w, h); g.globalAlpha = 1; }
-    if (v.c === GOLD && !calm()) for (const [dx, dy, late] of [[0.8, 0.2, 200], [0.2, 0.78, 1300]]) if ((now + late + i * 90) % 2400 < 260) { g.fillStyle = "#fffbe6"; g.fillRect(x + w * dx - 1, y + h * dy - 5, 3, 11); g.fillRect(x + w * dx - 5, y + h * dy - 1, 11, 3); }
+    if (v.c === GOLD && !calm()) { const k = ((now + i * 90) % 2400) / 420; if (k < 1) { g.globalAlpha = 0.55; g.fillStyle = "#fffbe6"; g.fillRect(x, y + h * k, w, 2); g.globalAlpha = 1; } } // one slow scan line, no twinkle
     if (v.sp) special(v.sp, x, y, w, h);
     if (v.c === ROOT) { g.strokeStyle = "#ffffff"; g.lineWidth = 1 + 1.5 * (0.5 + 0.5 * Math.sin(now / 120)); g.strokeRect(x + 2, y + 2, w - 4, h - 4); }
     if (v.lock) { // a red wireframe cage round a smaller tile, so its colour still reads
@@ -618,12 +625,14 @@ function drawBoard(dt) {
   }
   for (let k = parts.length - 1; k >= 0; k--) {
     const p = parts[k], a = (now - p.born) / p.life; if (a >= 1) { parts.splice(k, 1); continue; }
-    p.vy += dt * 0.022; p.x += p.vx * dt / 1000; p.y += p.vy * dt / 1000; g.globalAlpha = 1 - a * a; g.fillStyle = p.colour;
-    if (p.s) text(p.s, p.x * s, p.y * s, 13, p.colour, BIG, "center"); else g.fillRect(p.x * s, p.y * s, p.size, p.size);
+    if (p.off) { const q = 1 - a; g.globalAlpha = q; g.fillStyle = "#fff"; g.fillRect((p.x - 0.45 * q) * s, p.y * s - 1.5, 0.9 * q * s, 3); g.fillStyle = p.colour; g.fillRect((p.x - 0.45) * s, p.y * s - s * 0.4 * q * q, 0.9 * s, s * 0.8 * q * q * 0.35); continue; } // switched off: it folds into a bright line
+    if (p.s) p.vy += dt * 0.03; p.x += p.vx * dt / 1000; p.y += p.vy * dt / 1000; g.globalAlpha = 1 - a * a; g.fillStyle = p.colour;
+    if (p.s) text(p.s, p.x * s, p.y * s, 13, p.colour, BIG, "center"); else g.fillRect(p.x * s - p.size / 2, Math.round(p.y * s), p.size, 2);
   }
   for (let k = pops.length - 1; k >= 0; k--) {
     const p = pops[k], a = (now - p.at) / (p.word ? 720 : 620); if (a >= 1) { pops.splice(k, 1); continue; }
-    const size = p.size * (1 + 0.5 * Math.max(0, 1 - a * 7)); g.font = size + "px " + BIG; const half = Math.min(s * W / 2, g.measureText(p.s).width / 2), x = Math.max(half, Math.min(s * W - half, p.x * s)), y = p.y * s - a * 34;
+    if (!calm() && a < 0.16 && Math.random() < 0.35) continue; // stutters on, no bounce
+    const size = p.size; g.font = size + "px " + BIG; const half = Math.min(s * W / 2, g.measureText(p.s).width / 2), x = Math.max(half, Math.min(s * W - half, p.x * s)), y = p.y * s - a * 34;
     g.globalAlpha = Math.min(1, (1 - a) * 2.6); g.textAlign = "center"; g.lineWidth = 6; g.strokeStyle = "#000"; g.strokeText(p.s, x, y); text(p.s, x, y, size, p.word ? "#fff" : GREEN, BIG, "center");
   }
   g.globalAlpha = 1; g.restore();
@@ -674,7 +683,7 @@ addEventListener("keydown", e => {
 });
 
 // ---------- The loop ----------
-let before = 0, wasStill = false;
+let before = 0, wasStill = false, felt = -1, lungs = 0;
 function frame(t) {
   requestAnimationFrame(frame);
   // Fast screens: 60 a second is plenty. Nothing moving: 30 is, and the phone stays cooler.
@@ -689,7 +698,10 @@ function frame(t) {
   g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = "#010403"; g.fillRect(0, 0, vw, vh); g.textBaseline = "alphabetic";
   if (scene === "play") { if (!busy && !down && ahead.length && now - idle > 700) { const n = ahead.shift(); makeLevel(n); before = performance.now(); pace.gaps.length = 0; }
     if (!busy && !hint && now - idle > (hud.n === 1 ? 2200 : 6500)) hint = game.best(); if (game.level.gold) drawRain(dt); drawHud(); drawBoard(dt); } else if (scene === "map") drawMap(dt); else if (ui.blocks) drawMenu();
-  tube.show(fx, vh);
+  // Its breathing and its strain: 0 with plenty of moves, 1 on the last one.
+  const hurt = scene === "play" && game ? Math.max(0, Math.min(1, (0.55 - hud.moves / game.level.moves) / 0.55)) : 0; if (hurt !== felt) { felt = hurt; setStrain(hurt); }
+  const held = fx.glow; if (!calm()) { lungs += dt / 1000 * (0.2 + hurt * 0.62); fx.glow += (0.25 + hurt * 0.7) * (0.5 + 0.5 * Math.sin(lungs * 6.283)); }
+  tube.show(fx, vh); fx.glow = held;
 }
 addEventListener("resize", fit);
 document.fonts.load('20px "Trojan Raster"').catch(() => {}).then(() => {

@@ -26,6 +26,8 @@ void main(){
 #else
   col*=1.1+glow*.18;
 #endif
+  // In play the colours sit in the glass like a composite signal instead of popping off it.
+  col=mix(col,dot(col,vec3(.3,.59,.11))*vec3(1.04,1.02,.92),calm*.2);
   float line=.5+.5*sin(s.y*size.y*3.14159/2.);
   col*=1.-lines*(.26*line)*(1.-calm*.45);
   col*=1.+lines*.05*sin(s.y*5.-time*1.6);

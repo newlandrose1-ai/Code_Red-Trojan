@@ -47,3 +47,5 @@ jobs:
         run: .venv/bin/python tests/trojan_speed.py
       - name: Terminal version, 100 levels and prestige
         run: .venv/bin/python tests/trojan_prestige.py
+      - name: Terminal version, sounds
+        run: .venv/bin/python tests/trojan_sound.py

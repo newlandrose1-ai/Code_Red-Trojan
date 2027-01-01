@@ -12,7 +12,7 @@ Fortify is live. Slow phone work and prestige went live the same day.
   A bot plays each level seven times when it loads, and its middle result sets the move count. Every tenth level is hard, the one after it is easy.
 - **Losing** costs nothing. No lives, no timers, nothing to buy. After two losses on a level, one free +5 moves.
 - **The glass.** Curve, scanlines, glow and colour split. The menus get the full effect. The board gets a much lighter one so the tiles stay crisp (`fx.calm` in `main.js`). Phones without WebGL get the flat picture. Touches are corrected for the curve.
-- **Sound.** All generated in the browser. Chains climb a scale.
+- **Sound.** All generated in the browser. See "Analogue" below.
 - SHAKE: OFF, or the phone's reduced motion setting, turns off shake, wobble and most particles.
 
 Run `node tests/trojan_engine.mjs` (rules, and 262 levels from across the range) and `python3 tests/trojan_smoke.py` (plays in a browser after `npm run build`).
@@ -42,7 +42,7 @@ Run `python3 tests/trojan_save.py` and `node tests/trojan_lock.mjs` for this par
 ## 100 levels and prestige (branch `terminal-6-prestige`), built and tested
 - **A run is 100 levels.** Beat 100 and PRESTIGE appears on the win screen, the menu and the top of the map. It is the player's choice when to take it.
 - **Prestige** goes back to level 1 with the next 100 boards. Score and ratings are kept. Earlier runs cannot be replayed.
-- **How it shows.** Chevrons on the menu, map and in play: one each up to five, then five and the number. The screen also changes colour: green, cyan, violet, pink, bone, then round again. Gold stays NGX only and red stays locks only.
+- **How it shows.** Chevrons on the menu, map and in play: one each up to five, then five and the number. The screen also changes colour: green, plasma orange, paper white, radar, olive, then round again. Gold stays NGX only and red stays locks only.
 - **Gold ladder.** Ten fresh rungs every run, the first one open. Rungs skipped in earlier runs stay open to owners: a gold button at the bottom of the map leads to them (Hamish, 1 January 2027).
 - **Underneath**, level numbers keep counting (prestige 1, level 27 is number 127), so old saves and save codes carry over. Number 0, the old first level, is no longer used.
 - **Difficulty**, bot win rate for levels 1 to 50 / 51 to 100: first run 74% / 70%, prestige 1 68% / 68%, prestige 2 66% / 62%, then flat.
@@ -55,6 +55,18 @@ Run `python3 tests/trojan_prestige.py` for this part.
 - If stepping down does not help (battery saver), it goes back to the full picture.
 
 Run `python3 tests/trojan_speed.py` for this part.
+
+## Analogue, alive and hurting (branch `terminal-7-analogue`), built and tested, not live yet
+Hamish, 1 January 2027: less sherbet and candy, more software and analogue. It should sound alive and in pain. It isn't.
+- **Sound.** No tunes or scales. Relays, disk heads and mains hum, plus one voice (`cry()` in `sfx.js`): a buzzing oscillator pushed through mouth shapes, then worn tape. One throat, so a new cry cuts off the last.
+- Small matches grunt. Each chain link hurts more, up to a scream. Winning is a long breath out. Losing is the power draining from under it.
+- It breathes quietly all the time. As moves run out it breathes faster, wheezes and cries higher, and the glass pulses with it. Sound stops when the app is hidden.
+- **The joke.** After the worst of it the log denies everything: "// not pain. fan noise."
+- **Picture.** No bounces, confetti or twinkles. Tiles land hard, slip for a frame, and switch off into a bright line. New ones open from a line. Big chains make the picture flinch.
+- In play the glass fades all colour by 20% (`calm*.2` in `crt.js`). The tile art itself is untouched.
+- SHAKE: OFF also turns off the breathing glass, tearing and flinching.
+
+Run `python3 tests/trojan_sound.py` for the sounds.
 
 ## Not tested
 A real NGX account on the live page. Portrait does answer it, checked signed out. Speed on a real slow phone.
