@@ -409,9 +409,9 @@ function drawRain(dt) {
 let ahead = [], game = null, view = new Map(), enc = [], hud = null, pick = -1, cursor = -1, queued = null, idle = 0, hint = null, losses = { n: -1, count: 0 }, cheated = false, log = [];
 const parts = [], pops = [], beams = [];
 const X = i => i % W, Y = i => (i / W) | 0;
-// It screams. It is a program. It would like that noted.
-const DENY = ["// that was coil whine", "// it cannot feel this", "// not pain. fan noise.", "// no process was hurt", "// ignore the screaming", "// it does that"];
-const deny = () => put(DENY[(Math.random() * DENY.length) | 0]);
+// What a projector with no vents has to say for itself.
+const GRUMBLES = ["// do not cover the vents", "// fan at 100%. it has always been at 100%", "// lamp over temp. ignoring", "// that smell is normal", "// belt slipped. carrying on", "// let it cool down. or don't"];
+const grumble = () => put(GRUMBLES[(Math.random() * GRUMBLES.length) | 0]);
 const put = s => { log.push(s); if (log.length > 3) log.shift(); };
 const fresh = (t, i, y = Y(i)) => { const v = { t, c: t.c, sp: t.sp, lock: t.lock, x: X(i), y, tx: X(i), ty: Y(i), v: 0, squash: 0, pop: 0, size: 1 }; view.set(t.id, v); return v; };
 
@@ -489,7 +489,7 @@ async function act(steps, mine) {
     pops.push({ x: X(centre) + 0.5, y: Y(centre) + 0.5, at: now, s: "+0x" + s.points.toString(16).toUpperCase(), size: 15 + Math.min(16, s.chain * 3) });
     if (s.chain > 1) pops.push({ x: W / 2, y: H / 2 - 0.4, at: now, s: ["", "", "CHAIN 2", "CHAIN 3", "OVERFLOW", "STACK SMASH", "SEGFAULT", "KERNEL PANIC"][Math.min(7, s.chain)], size: 24 + s.chain * 3, word: true });
     put("> free(0x" + (s.cleared.length * 64).toString(16) + ") x" + s.cleared.length + (s.chain > 1 ? " chain " + s.chain : "") + (big ? " // " + s.blasts.map(b => b.kind).slice(0, 3).join("+") : ""));
-    if (s.chain === 4 || s.chain === 7) deny();
+    if (s.chain === 4 || s.chain === 7) grumble();
     if ((s.chain > 3 || big > 1) && !calm()) fx.wobble = Math.max(fx.wobble, Math.min(0.32, 0.05 * s.chain + 0.04 * big)); // the picture flinches
     shake(1 + s.chain * 1.1 + big * 3); grow(0.12 * s.chain + big * 0.45); if (big && !calm()) freeze = Math.max(freeze, 38 + Math.min(40, big * 12));
     for (const m of s.made) { const v = fresh(m.tile, m.i); v.pop = 1; v.wait = now + 90; SFX.made(); }
@@ -540,7 +540,7 @@ async function win(mine) {
 }
 async function lose(mine) {
   const n = hud.n, short = game.goals.filter(q => q.left > 0).map(q => q.left + " " + (q.type === "collect" ? NAMES[q.c] : q.type === "score" ? "POINTS" : q.type === "decrypt" ? "CELLS" : "LOCKS")).join(" + ");
-  losses = { n, count: losses.n === n ? losses.count + 1 : 1 }; SFX.lose(); put("> segfault"); deny(); fx.split = calm() ? fx.split : 0.009; await wait(620); if (mine !== run) return; unpark();
+  losses = { n, count: losses.n === n ? losses.count + 1 : 1 }; SFX.lose(); put("> segfault"); grumble(); fx.split = calm() ? fx.split : 0.009; await wait(620); if (mine !== run) return; unpark();
   const help = losses.count >= 2 && !cheated;
   menu([["SEGFAULT", "#ff6262", 22], ["short by " + short, BONE]], [
     { word: "RETRY", note: name(n) + ": " + goalText(game.level), act: () => level(n) },
@@ -683,7 +683,7 @@ addEventListener("keydown", e => {
 });
 
 // ---------- The loop ----------
-let before = 0, wasStill = false, felt = -1, lungs = 0;
+let before = 0, wasStill = false, felt = -1, lamp = 0;
 function frame(t) {
   requestAnimationFrame(frame);
   // Fast screens: 60 a second is plenty. Nothing moving: 30 is, and the phone stays cooler.
@@ -698,9 +698,9 @@ function frame(t) {
   g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = "#010403"; g.fillRect(0, 0, vw, vh); g.textBaseline = "alphabetic";
   if (scene === "play") { if (!busy && !down && ahead.length && now - idle > 700) { const n = ahead.shift(); makeLevel(n); before = performance.now(); pace.gaps.length = 0; }
     if (!busy && !hint && now - idle > (hud.n === 1 ? 2200 : 6500)) hint = game.best(); if (game.level.gold) drawRain(dt); drawHud(); drawBoard(dt); } else if (scene === "map") drawMap(dt); else if (ui.blocks) drawMenu();
-  // Its breathing and its strain: 0 with plenty of moves, 1 on the last one.
+  // How hot it runs, and the lamp drifting with it: 0 with plenty of moves, 1 on the last one.
   const hurt = scene === "play" && game ? Math.max(0, Math.min(1, (0.55 - hud.moves / game.level.moves) / 0.55)) : 0; if (hurt !== felt) { felt = hurt; setStrain(hurt); }
-  const held = fx.glow; if (!calm()) { lungs += dt / 1000 * (0.2 + hurt * 0.62); fx.glow += (0.25 + hurt * 0.7) * (0.5 + 0.5 * Math.sin(lungs * 6.283)); }
+  const held = fx.glow; if (!calm()) { lamp += dt / 1000 * (1 + hurt); fx.glow += 0.15 + (0.1 + hurt * 0.45) * (0.5 + 0.3 * Math.sin(lamp * 5.1) + 0.2 * Math.sin(lamp * 12.7)); }
   tube.show(fx, vh); fx.glow = held;
 }
 addEventListener("resize", fit);

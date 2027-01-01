@@ -56,15 +56,15 @@ Run `python3 tests/trojan_prestige.py` for this part.
 
 Run `python3 tests/trojan_speed.py` for this part.
 
-## Analogue, alive and hurting (branch `terminal-7-analogue`), built and tested, not live yet
-Hamish, 1 January 2027: less sherbet and candy, more software and analogue. It should sound alive and in pain. It isn't.
-- **Sound.** No tunes or scales. Relays, disk heads and mains hum, plus one voice (`cry()` in `sfx.js`): a buzzing oscillator pushed through mouth shapes, then worn tape. One throat, so a new cry cuts off the last.
-- Small matches grunt. Each chain link hurts more, up to a scream. Winning is a long breath out. Losing is the power draining from under it.
-- It breathes quietly all the time. As moves run out it breathes faster, wheezes and cries higher, and the glass pulses with it. Sound stops when the app is hidden.
-- **The joke.** After the worst of it the log denies everything: "// not pain. fan noise."
+## Analogue: an overheated projector (branch `terminal-8-projector`), built and tested
+Hamish, 1 January 2027: less sherbet and candy, more software and analogue. A first go with a pained voice went live the same day and was wrong: it should be a machine, an overheated projector. No voices.
+- **Sound.** Fan, motor, film clattering through the gate, belt squeal, lamp pops, hot metal ticking, all through worn tape. No tunes or scales.
+- A small match is one frame clunking through. Each chain link loads the motor harder until the belt slips. Winning winds down and cools. Losing snaps the film and the loose end slaps round the reel.
+- It idles quietly all the time. As moves run out the fan speeds up, the film rattles and the metal ticks. Sound stops when the app is hidden.
+- After big chains and losses the log grumbles: "// do not cover the vents".
 - **Picture.** No bounces, confetti or twinkles. Tiles land hard, slip for a frame, and switch off into a bright line. New ones open from a line. Big chains make the picture flinch.
 - In play the glass fades all colour by 20% (`calm*.2` in `crt.js`). The tile art itself is untouched.
-- SHAKE: OFF also turns off the breathing glass, tearing and flinching.
+- SHAKE: OFF also turns off the lamp drift, tearing and flinching.
 
 Run `python3 tests/trojan_sound.py` for the sounds.
 

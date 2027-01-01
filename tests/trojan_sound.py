@@ -7,9 +7,9 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 JS = """async quiet=>{
   const R=22050,gap=2.2;let c=new OfflineAudioContext(1,R*2,R);window.AudioContext=function(){return c};
-  const probe=await import('/src/trojan/sfx.js?names');const names=Object.keys(probe.SFX).concat('breath');
+  const probe=await import('/src/trojan/sfx.js?names');const names=Object.keys(probe.SFX).concat('idle');
   c=new OfflineAudioContext(1,Math.ceil(names.length*gap*R),R);const m=await import('/src/trojan/sfx.js?'+quiet);if(quiet)m.setSound(false);m.unlock();
-  names.forEach((n,i)=>c.suspend(i*gap+.05).then(()=>{if(n==='breath')m.setStrain(1);else m.SFX[n](n==='match'?8:3,4);c.resume()}));
+  names.forEach((n,i)=>c.suspend(i*gap+.05).then(()=>{if(n==='idle')m.setStrain(1);else m.SFX[n](n==='match'?8:3,4);c.resume()}));
   const d=(await c.startRendering()).getChannelData(0);
   return names.map((n,i)=>{const a=d.subarray(Math.ceil((i*gap+.05)*R),Math.floor((i+1)*gap*R));let peak=0;for(const x of a)peak=Number.isFinite(x)?Math.max(peak,Math.abs(x)):99;return [n,peak]})}"""
 with sync_playwright() as p:
