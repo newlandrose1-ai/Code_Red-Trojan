@@ -5327,6 +5327,12 @@
     #app #breach-board[data-flush="on"] {outline:2px dashed var(--ux-amber);outline-offset:3px}
     .cmd-key {margin-top:8px;border-top:1px solid var(--accent-mid);padding-top:8px}
     #breach-telegraph {white-space:pre-line}
+    /* Tall cards scroll. Cut them off below the header instead of sliding behind its text. */
+    #screen-node,#screen-result {clip-path:inset(calc(80px + env(safe-area-inset-top,0px)) 0 0 0)}
+    #node-bribe-btn {border-color:var(--ux-amber);color:var(--ux-amber);background:transparent}
+    #node-bribe-btn[aria-pressed="true"] {background:rgba(255,190,115,.14)}
+    #node-bribe-btn[aria-disabled="true"] {opacity:.5}
+    #node-bribe-note {margin:0;text-align:center}
     /* Three lines, newest at the bottom. Older text is clipped, never the newest. */
     #ux-combat-log {font-family:var(--font-mono);font-size:11px;line-height:16px;letter-spacing:.02em;text-shadow:var(--console-bloom);height:62px;min-height:0;padding:6px 9px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;flex-shrink:0;text-transform:none}
     #ux-combat-log > div {flex-shrink:0;overflow-wrap:anywhere}
@@ -5643,6 +5649,9 @@
           <div id="mastery-node" class="mastery-box" hidden><b id="mastery-goal"></b><span id="mastery-node-record"></span></div>
           <div class="node-card-actions">
             <button type="button" class="term-btn term-btn--primary" id="node-breach-btn">INITIATE BREACH</button>
+            <button type="button" class="term-btn" id="node-bribe-btn" aria-pressed="false" aria-describedby="node-bribe-note">BRIBE FIREWALL</button>
+            <p class="ux-card-note" id="node-bribe-note"></p>
+            <p class="result-site7" id="node-receipts" hidden></p>
           </div>
         </div>
       </section>
@@ -6623,6 +6632,11 @@
           ]
         },
 
+        /* Pay banked Data before a fight and the firewall under-reports you: trace and decay gains
+           are multiplied by gain. Exit gates cost double. Each bribe already paid on a device adds
+           the full price again. */
+        BRIBE: { price: { "01": 100, "02": 120, "03": 150, "04": 180 }, gain: 0.67 },
+
         /* Commands you buy mid-fight with the Data matched in that fight. Never touches banked Data.
            rise: how much dearer it gets each time you use it in the same fight. */
         COMMANDS: {
@@ -6633,7 +6647,8 @@
 
         /* SITE 7's voice. Every line lives here so it can be rewritten without touching code.
            Keep each under 46 characters: it has to fit beside BACK on a 320px phone.
-           Nobody explains 1987. {turn} is the current turn. */
+           Nobody explains 1987. {turn} is the current turn.
+           Receipt lines can use {n} bribes paid, {spent} total Data, {where} the last device bribed. */
         SITE7: {
           maxChars: 46,
           nodes: {
@@ -6679,6 +6694,19 @@
           ],
           bigHit: ["ow.", "that was load-bearing.", "who taught you that.", "rude."],
           cancelled: ["i was about to do something.", "you interrupted me.", "fine. next turn."],
+          bribe: ["payment received. i saw nothing.", "i will pretend not to know you.", "this stays between us. and the file."],
+          receipt: [
+            "receipt {n}: {where}. i kept it.",
+            "{spent} data so far. i add it up.",
+            "you paid for {where}. remember?",
+            "you could just pay me again.",
+            "i told them about {where}.",
+            "receipts on file: {n}. all yours.",
+            "i read your receipts when it's quiet."
+          ],
+          bribeWin: ["pleasure doing business.", "bought. not taken.", "that one was mine to sell."],
+          bribeTraced: ["no refunds.", "you paid me to look away. i blinked.", "wrong palm."],
+          bribeBail: ["you paid for that. you know that, right?", "i'm keeping the money."],
           ping: ["why would you ask me that.", "you could have just waited.", "i don't like being counted."],
           kill: ["that process had a name.", "you can't keep doing that.", "i will remember which one you stopped."],
           flush: ["i had those in order.", "put them back.", "you missed one."],
@@ -6741,6 +6769,7 @@
           mutations:{owned:[],active:null},
           snippets: [],
           records: {},
+          bribes: { nodes: {}, spent: 0, last: null },
           audio: true,
           virus: {
             shape: CONFIG.VIRUS.defaultShape,
@@ -6910,6 +6939,15 @@
             if(clears===null)return;
             base.records[node.id]={clears,bestTurns:integer(v.bestTurns,1,100000),bestPressure:integer(v.bestPressure,0,100),bestChain:integer(v.bestChain,0,100000),bestMatch:integer(v.bestMatch,0,36),bestData:integer(v.bestData,0,1000000000),mastered:Boolean(node.mastery&&v.mastered===true)};
           }));
+        }
+        // Receipts are optional too. Saves from before bribes simply have none.
+        if(raw.bribes&&typeof raw.bribes==="object"){
+          const count=n=>Number.isFinite(n)?Math.max(0,Math.min(1000000000,Math.floor(n))):0;
+          Object.values(CONFIG.LAYERS).forEach(cfg=>cfg.nodes.forEach(node=>{
+            const n=count(raw.bribes.nodes?.[node.id]);if(n)base.bribes.nodes[node.id]=n;
+          }));
+          base.bribes.spent=count(raw.bribes.spent);
+          base.bribes.last=base.bribes.nodes[raw.bribes.last]?raw.bribes.last:Object.keys(base.bribes.nodes)[0]||null;
         }
         base.audio = typeof raw.audio === "boolean" ? raw.audio : true;
 
@@ -8268,12 +8306,47 @@
         loadout.hidden=!mut;loadout.textContent=mut?"MUTATION // "+mut.name.toUpperCase()+" · "+mut.desc:"";
         const dossier=uxEl("l3-node-dossier");dossier.hidden=!node.dossier;dossier.textContent=node.dossier||"";
         if(node.boss)uxEl("ux-node-status").textContent=(alreadyCaptured?"REPLAY // ":"FIRST CLEAR // ")+(node.layerId==="04"?"THREE-PHASE GUARDIAN":"THREE-PHASE SENTINEL");
-        nodeBreachBtn.textContent=alreadyCaptured?"REPLAY BREACH":"INITIATE BREACH";
+        bribeArmed=false;renderBribe(node);
         const record=currentState.records?.[node.id],box=uxEl("mastery-node");
         box.hidden=!node.mastery&&!record;
         uxEl("mastery-goal").textContent=node.mastery?(record?.mastered?"◆ MASTERY COMPLETE":"OPTIONAL MASTERY · +"+node.mastery.bonus+" DATA ONCE")+" — "+node.mastery.label:"PERSONAL RECORD";
         uxEl("mastery-node-record").textContent=record?"BEST "+(record.bestTurns??"—")+" TURNS · "+(record.bestPressure??"—")+"% PRESSURE · "+record.clears+" CLEAR"+(record.clears===1?"":"S"):"NO RECORD YET · CLEAR THIS NODE TO SET YOUR FIRST.";
         if(record?.mastered)box.dataset.mastered="true";else delete box.dataset.mastered;
+      }
+
+      /* ---------- BRIBE ----------
+         The only thing in the base game that spends banked Data. Arming it is free and reversible.
+         The money moves once, when the breach starts. */
+      let bribeArmed=false;
+      function bribePrice(node){
+        return CONFIG.BRIBE.price[node.layerId]*(node.exit?2:1)*(1+(currentState.bribes?.nodes?.[node.id]||0));
+      }
+      function bribeCount(){return Object.values(currentState.bribes?.nodes||{}).reduce((a,b)=>a+b,0);}
+      function renderBribe(node){
+        const cost=bribePrice(node),btn=uxEl("node-bribe-btn"),short=currentState.data<cost,n=bribeCount();
+        const captured=getLayerStateMap(node.layerId,currentState)[node.id]==="captured";
+        if(short)bribeArmed=false;
+        nodeBreachBtn.textContent=bribeArmed?"PAY "+cost+" DATA + BREACH":captured?"REPLAY BREACH":"INITIATE BREACH";
+        btn.textContent=bribeArmed?"CALL OFF THE BRIBE":"BRIBE FIREWALL · "+cost+" DATA";
+        btn.setAttribute("aria-pressed",String(bribeArmed));
+        btn.setAttribute("aria-disabled",String(short));
+        uxEl("node-bribe-note").textContent=short?"Costs "+cost+" banked Data. You have "+currentState.data+".":"It reports a third less "+(node.duel?"decay":"trace")+" this fight. No refunds. A bribed win sets no record or mastery.";
+        const box=uxEl("node-receipts");box.hidden=!n;
+        if(n)box.textContent="SITE7: "+n+(n===1?" receipt":" receipts")+" on file. "+currentState.bribes.spent+" data.";
+      }
+      function toggleBribe(){
+        const node=getNodeById(selectedNodeId);if(!node||activeScreen!=="node")return;
+        if(!bribeArmed&&currentState.data<bribePrice(node)){showToast("NEEDS "+bribePrice(node)+" DATA. YOU HAVE "+currentState.data);return;}
+        bribeArmed=!bribeArmed;SFX.tap();renderBribe(node);
+      }
+      /* Takes the payment and files the receipt. Returns what was paid, or 0. */
+      function payBribe(){
+        const node=getNodeById(selectedNodeId),armed=bribeArmed;bribeArmed=false;
+        if(!armed||!node)return 0;
+        const cost=bribePrice(node);if(currentState.data<cost)return 0;
+        const b=currentState.bribes;
+        currentState.data-=cost;b.nodes[node.id]=(b.nodes[node.id]||0)+1;b.spent+=cost;b.last=node.id;
+        save(currentState);return cost;
       }
 
       function openNodeScreen(nodeId) {
@@ -11626,7 +11699,8 @@
         }
         /* Real Unix codes: 0 is success, 137 is a process killed, 130 is one the user stopped. */
         uxEl("result-exit").textContent=res.outcome==="WIN"?"EXIT 0 // NODE OWNED":res.outcome==="TRACED"?"EXIT 137 // KILLED BY "+(res.isDuel?"DECAY":"TRACE"):"EXIT 130 // STOPPED BY USER";
-        uxEl("result-site7").textContent="SITE7: "+siteLine(res.outcome==="WIN"?(node&&node.exit?"winExit":"win"):res.outcome==="TRACED"?"traced":"bail");
+        const receipt=!res.bribed&&bribeCount()>0&&receiptDue();
+        uxEl("result-site7").textContent="SITE7: "+siteLine(res.bribed?{WIN:"bribeWin",TRACED:"bribeTraced",BAIL:"bribeBail"}[res.outcome]:receipt?"receipt":res.outcome==="WIN"?(node&&node.exit?"winExit":"win"):res.outcome==="TRACED"?"traced":"bail");
         if (resDataEl) {
           resDataEl.textContent = res.data > 0 ? "+" + res.data : "0";
         }
@@ -11661,6 +11735,7 @@
         const opened=res.outcome==="WIN"&&recentCaptureFx?(recentCaptureFx.newlyOpenedIds||[]).map(id=>getNodeById(id)?.name.toUpperCase()).filter(Boolean):[];
         const messages=[];
         if(res.newLayerId)messages.push("LAYER "+res.newLayerId+" // "+getLayerConfig(res.newLayerId).title+" UNLOCKED");
+        if(res.bribed&&res.outcome==="WIN")messages.push("BRIBED · NO RECORD SET");
         if(opened.length)messages.push("NEW ROUTES: "+opened.join(" · "));
         if(res.archiveRecovered)messages.push("ARCHIVE FRAGMENT RECOVERED");
         if(res.evolutionUnlocked)messages.push((res.evolutionName||"PRISM")+" EVOLUTION UNLOCKED · CUSTOMISE");
@@ -11745,8 +11820,9 @@
 
           const rawTotalData = clearData + breachState.dataEarned;
           dataEarned=Math.round(rawTotalData*(breachState.dataMult||1));
-          personalRecord=bankPersonalRecord(node,breachState,dataEarned);
-          dataEarned+=personalRecord.bonus; // fixed one-time mastery award, not multiplied by skill modifiers
+          /* Bought, not earned: a bribed win leaves records and mastery alone. */
+          personalRecord=breachState.bribed?null:bankPersonalRecord(node,breachState,dataEarned);
+          dataEarned+=personalRecord?.bonus||0; // fixed one-time mastery award, not multiplied by skill modifiers
           shardsEarned=breachState.shardsEarned;
           currentState.data+=dataEarned;
 
@@ -11807,6 +11883,7 @@
           evolutionUnlocked:outcome==="WIN"&&!isReplay&&Boolean(node.boss),
           evolutionName:node.boss?(node.layerId==="04"?"LATTICE":"PRISM"):null,
           personalRecord:personalRecord,
+          bribed:Boolean(breachState.bribed),
           backupCopy: usedBackupCopy,
           data: dataEarned,
           sp: spEarned,
@@ -12647,7 +12724,7 @@
         return true;
       }
 
-      function startBreach() {
+      function startBreach(bribePaid) {
         uxClearCheckpoint();uxClearHint();uxGuideOpen=false;
         uxEl("ux-breach-guide").hidden=true;uxEl("ux-breach-help").setAttribute("aria-expanded","false");
         breachSessionId += 1;
@@ -12671,6 +12748,10 @@
         totalShardsEarned = 0;
         lastMatchSummary = { type: "NONE", size: 0, shards: 0 };
         breachState = freshBreachState();
+        if (bribePaid > 0) {
+          breachState.bribed = bribePaid;
+          breachState.traceGainMult *= CONFIG.BRIBE.gain;
+        }
         hpDisplayVal = breachState.fwHp;
         generateBoard();l3EnsurePlayableBoard();
         clearDuelDecayEffects();
@@ -12680,7 +12761,12 @@
         }
         renderBreachHUD();
         updateBreachDebugUI();
-        renderBoard();siteReset();uxLog("> connect "+getNodeById(breachState.nodeId).name.toLowerCase().replace(/\s+/g,"_")+" .. OK","cmd");uxLog("LINK ESTABLISHED · SWAP ADJACENT TILES TO MATCH THREE.");uxStoreCheckpoint();
+        renderBoard();siteReset();
+        const host=getNodeById(breachState.nodeId).name.toLowerCase().replace(/\s+/g,"_");
+        if(breachState.bribed){uxLog("> bribe "+host+" .. -"+bribePaid+" DATA","cmd");uxLog("< RECEIPT "+String(bribeCount()).padStart(4,"0")+" FILED. NO REFUNDS.","fw");}
+        else uxLog("> connect "+host+" .. OK","cmd");
+        if(breachState.bribed)uxLog("LINK OPEN · MATCH THREE TO ATTACK.");else
+        uxLog("LINK ESTABLISHED · SWAP ADJACENT TILES TO MATCH THREE.");uxStoreCheckpoint();
       }
 
       function onShowBreachBoard() {
@@ -12690,12 +12776,14 @@
           renderBreachHUD();
           renderBoard();
         }
+        shellFit();
       }
 
       function initBreachBoard() {
         if (nodeBreachBtn) {
           nodeBreachBtn.addEventListener("click", function () {
-            startBreach();
+            if (activeScreen !== "node") return;
+            startBreach(payBribe());
             showScreen("breach");
           });
         }
@@ -13774,6 +13862,7 @@
         attemptSwap: attemptSwap,
         swapAllowed: l3SwapAllowed,
         runCommand: runCommand,
+        bribePrice: bribePrice,
         flushRow: flushRow,
         commandCost: commandCost,
         siteSay: siteSay,
@@ -14579,6 +14668,7 @@
           if(!Number.isFinite(cp.breach.fwHp)||cp.breach.fwHp<=0||cp.breach.fwHp>n.hp||!Number.isFinite(cp.breach.turnNumber))return null;
           if(cp.breach.trait!=null&&cp.breach.trait!==n.trait)return null;
           if(cp.breach.traitLast!=null&&!Object.prototype.hasOwnProperty.call(CONFIG.TILES,cp.breach.traitLast))return null;
+          if(cp.breach.bribed!=null&&!(Number.isInteger(cp.breach.bribed)&&cp.breach.bribed>0))return null;
           if(cp.breach.pingUntil!=null&&!Number.isInteger(cp.breach.pingUntil))return null;
           if(cp.breach.commandUses!=null&&Object.values(cp.breach.commandUses).some(x=>!Number.isInteger(x)||x<0))return null;
           if(!cp.scores||!cp.match||!Number.isFinite(cp.shards))return null;
@@ -14667,8 +14757,16 @@
       function siteLine(pool){
         const lines=CONFIG.SITE7[pool];
         if(siteNext[pool]===undefined)siteNext[pool]=Date.now()%lines.length;
-        return lines[siteNext[pool]++%lines.length];
+        return siteFill(lines[siteNext[pool]++%lines.length]);
       }
+      function siteFill(text){
+        const b=currentState.bribes,where=getNodeById(b?.last);
+        return text.replace("{turn}",String(breachState?.turnNumber||1)).replace("{n}",String(bribeCount()))
+          .replace("{spent}",String(b?.spent||0)).replace("{where}",where?where.name.toLowerCase():"that one");
+      }
+      /* Once there is a receipt, it comes up in every second result and every second idle remark. */
+      let receiptResult=0,receiptIdle=0;
+      function receiptDue(){receiptResult+=1;return receiptResult%2===1;}
       function siteReset(){
         siteHeat="calm";siteSaid=null;siteSpokeOn=0;siteFwLow=false;siteBig=false;siteCancel=false;siteCue=null;flushMode(false);
         sitePhase=breachState?.modifier?.phase||0;siteStopTyping();
@@ -14684,7 +14782,7 @@
         siteTimer=setInterval(()=>{n+=1;tip.textContent=full.slice(0,n);if(n>=full.length)siteStopTyping();},22);
       }
       function siteSay(text){
-        text=text.replace("{turn}",String(breachState?.turnNumber||1));
+        text=siteFill(text);
         siteSaid=text;siteSpokeOn=breachState?.turnNumber||0;
         uxLog("SITE7: "+text,"site7");
         if(activeScreen==="breach"&&!activePanel)siteShow(text);
@@ -14699,13 +14797,14 @@
         else if(phase>sitePhase)pool="phase";
         else if(bs.turnNumber===2){
           const own=CONFIG.SITE7.nodes[bs.nodeId],again=getLayerStateMap(bs.layerId,currentState)[bs.nodeId]==="captured";
-          if(own&&!again)siteSay(own);else siteSay(siteLine(again?"replay":"first"));
+          if(bs.bribed)pool="bribe";
+          else if(own&&!again)siteSay(own);else siteSay(siteLine(again?"replay":"first"));
         }
         else if(low)pool="fwLow";
         else if(siteCue)pool=siteCue;
         else if(siteBig)pool="bigHit";
         else if(siteCancel)pool="cancelled";
-        else if(quiet>={calm:3,warn:2,critical:1}[heat])pool=heat;
+        else if(quiet>={calm:3,warn:2,critical:1}[heat]){pool=heat;if(bribeCount()&&(receiptIdle+=1)%2)pool="receipt";}
         if(low)siteFwLow=true;
         sitePhase=phase;siteBig=false;siteCancel=false;siteCue=null;
         if(pool)siteSay(siteLine(pool));
@@ -14832,6 +14931,7 @@
         uxEl("ux-map-replay").addEventListener("click",()=>{if(uxCapturedNode&&getLayerStateMap(uxCapturedNode.layerId,currentState)[uxCapturedNode.id]==="captured"){hideCapturedCard();openNodeScreen(uxCapturedNode.id);}});
         uxEl("ux-breach-help").addEventListener("click",()=>{uxGuideOpen=!uxGuideOpen;uxEl("ux-breach-guide").hidden=!uxGuideOpen;uxEl("ux-breach-help").setAttribute("aria-expanded",String(uxGuideOpen));});
         uxEl("ux-breach-hint").addEventListener("click",uxShowHint);
+        uxEl("node-bribe-btn").addEventListener("click",toggleBribe);
         ["ping","kill","flush"].forEach(id=>uxEl("cmd-"+id).addEventListener("click",()=>runCommand(id)));
         uxEl("mutation-activate").addEventListener("click",useMutation);
         uxEl("ux-result-next").addEventListener("click",e=>{const id=e.currentTarget.dataset.nodeId;if(id)openNodeScreen(id);});

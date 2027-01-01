@@ -55,7 +55,10 @@ with sync_playwright() as p:
     # Every line is short enough, and fits beside BACK on the narrowest phone.
     pools = ev("(()=>{const {maxChars,nodes,...p}=CONFIG.SITE7;return [maxChars,[...Object.values(nodes),...Object.values(p).flat()]]})()")
     limit, every = pools
-    assert all(0 < len(t.replace("{turn}", "88")) <= limit for t in every), [t for t in every if len(t) > limit]
+    # Worst case for the receipt lines: the longest device name and big numbers.
+    longest = max(ev("Object.values(CONFIG.LAYERS).flatMap(l=>l.nodes.map(n=>n.name.toLowerCase()))"), key=len)
+    every = [t.replace("{turn}", "88").replace("{n}", "888").replace("{spent}", "88888").replace("{where}", longest) for t in every]
+    assert all(0 < len(t) <= limit for t in every), [t for t in every if len(t) > limit]
     assert len(set(every)) == len(every)
     assert ev("Object.keys(CONFIG.SITE7.nodes).every(id=>Object.values(CONFIG.LAYERS).some(l=>l.nodes.some(n=>n.id===id)))")
     page.set_viewport_size({"width": 320, "height": 568}); ev("window.sound=false;begin('b1')")

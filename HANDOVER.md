@@ -83,12 +83,38 @@ The bots never used PING or FLUSH, so their worth is untested. With fewer skills
 
 **Not tested:** real people, a real phone, NGX on.
 
+## Phase 5: the bribe (branch `bribe-phase-5`, built on phase 4)
+
+Base game, no NGX. This is the first thing that spends banked Data.
+
+**Built and browser-tested** (`python3 tests/bribe_smoke.py`)
+- Device screen: BRIBE FIREWALL arms it, then the breach button reads PAY n DATA + BREACH. Nothing is charged until that press.
+- A bribed firewall adds a third less trace and decay all fight (`CONFIG.BRIBE.gain`). The NEXT box shows the lower number.
+  The flat +10 and +8 penalties from Camera and Radar are not reduced.
+- Price by layer: 100, 120, 150, 180. Exit gates and bosses double. Every earlier bribe on that device adds the full price again.
+- No refunds. A bribed win still captures the device and pays out, but sets no personal record and earns no mastery bonus.
+- Receipts are saved for good in a new optional `bribes` field. Saves without it load unchanged. Older builds drop the field.
+- SITE 7 raises the receipts in every second idle remark and every second result, and on the device screen.
+- Tall device and result cards now cut off below the header instead of scrolling behind its text.
+
+**Bot results** (casual bot, 36-66 runs each, so give or take about 8 points):
+
+| | No bribe | Bribe | Bribe and KILL |
+|---|---|---|---|
+| Blast Door | 21% lost | 11% | 12% |
+| Sentinel | 53% lost | 19% | 33% |
+| Guardian | 65% lost | 39% | 28% |
+
+**Not tested:** real people, a real phone, NGX on, a signed-in Portrait account.
+
 ## Decisions
+- Banked Data buys bribes (Hamish, 1 January 2027).
 - Mirror (Layer 04, r2): a stealth or zero-day five-match dodging its copying is a deliberate reward, and SITE 7 reacts (Hamish, 1 January 2027).
 - 1987 on the boot screen is deliberate (Hamish, 1 January 2027). SITE 7 refers to it and never explains it.
 
 ## Known problems, not fixed yet
-- Banked Data (the total on the home screen) still buys nothing. See open questions.
+- Portrait sync sends the current banked Data. It could only go up until now. The code comment says the server keeps the
+  highest number, but the card sent alongside holds the current one. Check on a signed-in account before merging.
 - A lucky first match can win a fight outright. Measured at the Blast Door: 5 of 80 first turns, all 150 HP gone.
 
 ## Planned order
@@ -96,4 +122,4 @@ The bots never used PING or FLUSH, so their worth is untested. With fewer skills
 2. ROOT mode (NGX candidate)
 
 ## Open questions for Hamish
-- What is banked Data for?
+- Should a bribed win really skip records and mastery? Built that way, easy to change.
