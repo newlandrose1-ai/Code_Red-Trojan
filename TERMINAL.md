@@ -70,7 +70,9 @@ Run `python3 tests/trojan_sound.py` for the sounds.
 
 ## Search
 Open to search engines since 1 January 2027, at Hamish's word. Title, description and canonical address are in the head of `terminal.html`.
-The picture shown when the link is shared is `public/trojan-share.png`, a real screenshot of level 8 beside the title. Replace it with another 1200 by 630 picture under a new file name, because socials remember the old one.
+The picture shown when the link is shared is `public/trojan-share-2.jpg`. Use a new file name for any replacement, because socials remember the old one.
+
+**Key art** is in `art/key-art/`: a real board put through a drawn CRT, with a scan line, one fogged corner and a finger swipe. `make.py` redraws it in any size set in `layouts.json`. The title is the only text.
 
 ## Checked by hand
 A real NGX account works on the live page (Hamish, 1 January 2027).

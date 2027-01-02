@@ -1,0 +1,74 @@
+<!doctype html><style>*{margin:0}body{background:#000}</style><link rel=stylesheet href=/font.css><canvas id=c></canvas><script>
+const FRAG=`precision highp float;uniform sampler2D a,b1,b2;uniform vec2 R;uniform float S,beam;uniform vec2 fogAt;uniform float fogR;uniform vec4 w1,w2;
+float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+float fbm(vec2 p){float v=0.,k=.5;for(int i=0;i<6;i++){v+=k*n(p);p=p*2.03+7.1;k*=.5;}return v;}
+float seg(vec2 p,vec2 a,vec2 b){vec2 d=b-a;return length(p-a-d*clamp(dot(p-a,d)/dot(d,d),0.,1.));}
+vec3 T(sampler2D t,vec2 u){return texture2D(t,clamp(u,0.,1.)).rgb*step(0.,u.x)*step(u.x,1.)*step(0.,u.y)*step(u.y,1.);}
+// water beads: xy = bend, z = body, w = glint
+vec4 beads(vec2 p,float size,float fill){vec2 g=p/size,i=floor(g);vec4 o=vec4(0.);for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 c=i+vec2(x,y);float r=h(c+3.7);if(r>fill)continue;vec2 o2=vec2(h(c),h(c+9.1));float rad=.14+.34*h(c+5.5);vec2 d=(g-c-.15-.7*o2);d.y*=.86;float L=length(d)/rad;if(L<1.){float z=sqrt(1.-L*L);o=vec4(-d/rad*(1.-z*.55),smoothstep(1.,.82,L),smoothstep(.34,.0,length(d/rad-vec2(-.34,-.42))));}}return o;}
+void main(){
+ vec2 px=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y),uv=px/R,q=uv*2.-1.;float asp=R.x/R.y;
+ // curved glass
+ vec2 c=vec2(q.x*(1.+.045*q.y*q.y),q.y*(1.+.06*q.x*q.x))*1.035;
+ vec2 e=abs(c);float rr=.10;vec2 k=max(e-1.+vec2(rr/asp,rr)*1.,0.)/vec2(1./asp,1.);float edge=length(k)-rr;float inside=smoothstep(.004,-.004,edge);
+ vec2 s=c*.5+.5;float row=s.y*R.y/S;
+ // fog in one corner, wiped by a finger
+ vec2 ap=vec2(uv.x*asp,uv.y);float wob=fbm(ap*3.1+2.)*.42+fbm(ap*11.)*.10;
+ float fog=smoothstep(fogR,fogR*.28,distance(ap,vec2(fogAt.x*asp,fogAt.y))+wob-.26);
+ vec2 wa=vec2(w1.x*asp,w1.y),wb=vec2(w1.z*asp,w1.w),wc=vec2(w2.x*asp,w2.y);float ww=w2.z;
+ float wd=min(seg(ap,wa,wc),seg(ap,wc,wb))+ (fbm(ap*vec2(9.,26.))-.5)*.022;
+ float wipe=smoothstep(ww,ww*.72,wd),rim=smoothstep(ww*1.35,ww*1.02,wd)*(1.-wipe);
+ float streak=.14*smoothstep(.45,.8,fbm(vec2(ap.x*4.,ap.y*120.)));
+ float F=fog*(1.-wipe*(1.-streak));
+ // runs of water: clean thin tracks falling from the wipe and the fog
+ float run=0.;vec2 rb=vec2(0.);for(int i=0;i<5;i++){float f=float(i);float x0=mix(wa.x,wb.x,(f+.35+.5*h(vec2(f,2.)))/5.);float y0=mix(wa.y,wb.y,(x0-wa.x)/(wb.x-wa.x))+ww*.8,len=.07+.20*h(vec2(f,8.));float x=x0+.004*sin(ap.y*38.+f*3.);float wdt=.0032+.002*h(vec2(f,4.));float t=smoothstep(wdt,wdt*.5,abs(ap.x-x))*step(y0,ap.y)*step(ap.y,y0+len);run=max(run,t);vec2 d=(ap-vec2(x,y0+len))/vec2(.0068,.0092);float L=length(d);if(L<1.){rb=-d*(1.-.5*sqrt(1.-L*L));run=max(run,smoothstep(1.,.8,L));}}
+ F*=1.-run*.9;
+ vec4 d1=beads(px/S,7.5,.72),d2=beads(px/S+31.,17.,.34),d3=beads(px/S+77.,3.6,.9);
+ float where=smoothstep(.12,.6,fog);vec4 D=d2.z>0.?d2:(d1.z>0.?d1:d3);D*=where*(1.-wipe)*(1.-run);D.z*=mix(.55,1.,rim+.25);
+ // tearing where the beam is writing
+ float by=s.y-beam;float tear=exp(-abs(by)*95.)*.010*(h(vec2(floor(row/3.),1.))-.35)+ (by>0.?exp(-by*16.)*.0022*sin(row*.9):0.);
+ vec2 u=s+vec2(tear,0.)+D.xy*D.z*vec2(.020/asp,.020)*1.3+rb*.02;
+ float ca=.0007+.0022*dot(q,q);vec2 o=vec2(ca,0.);
+ vec3 sharp=vec3(T(a,u+o).r,T(a,u).g,T(a,u-o).b);vec3 soft=T(b1,u),wide=T(b2,u);
+ vec3 col=mix(sharp,mix(soft,wide,.86)*1.2,clamp(F*1.15-D.z*.55,0.,1.));
+ col=mix(col,dot(col,vec3(.3,.59,.11))*vec3(1.05,1.03,.9),.13);
+ // phosphor: fresh above the beam, fading below it
+ float fresh=by<0.?1.-.16*smoothstep(0.,-.75,by):mix(.34,.62,smoothstep(0.,.55,by));
+ col*=fresh;if(by>0.)col=mix(col,dot(col,vec3(.4,.5,.1))*vec3(.45,1.05,.7),.34*(1.-smoothstep(0.,.5,by)));
+ float clear=1.-F*.75;
+ col*=1.-.42*clear*(.5+.5*cos(row*3.14159*2./3.2));
+ float m=mod(px.x/S*1.25,3.);col*=mix(vec3(1.),vec3(m<1.?1.18:.91,m>=1.&&m<2.?1.18:.91,m>=2.?1.18:.91),.55*clear);
+ col+=soft*.20*fresh+wide*.34*fresh;
+ // the beam itself
+ float core=exp(-pow(by*R.y/S/1.5,2.)),halo=exp(-abs(by)*58.),trail=by<0.?exp(by*9.):0.;
+ float fl=.82+.18*n(vec2(s.x*40.,3.));vec3 P=vec3(.24,1.,.6);
+ col+=core*vec3(.86,1.,.93)*1.05*fl*(1.-F*.6)+halo*P*.34+trail*P*.045;
+ // fog body lit by the screen behind it
+ float wl=dot(wide,vec3(.3,.59,.11));vec3 lit=vec3(.085,.108,.099)+mix(wide,vec3(wl)*vec3(.92,1.06,1.),.45)*.55+P*.16*exp(-abs(by)*9.);float body=.72+.5*fbm(ap*7.)+.10*(h(px)-.5);
+ col=mix(col,col*.34+lit*body*1.55,F*.9);col+=rim*fog*lit*.9;
+ col+=D.w*D.z*(.22+wide*1.5)*.75;col*=1.-.28*D.z*(1.-D.w)*smoothstep(.2,.9,fog);
+ // glass: room light, smears, dust
+ vec2 gl=uv-vec2(.17,-.02);col+=vec3(.42,.52,.48)*.055*smoothstep(.55,0.,length(gl*vec2(1.,1.9)+vec2(gl.y*.5,0.)));
+ col+=vec3(.5,.6,.55)*.018*smoothstep(.52,.75,fbm(ap*vec2(2.2,5.)+vec2(ap.y*3.,0.)));
+ float du=h(floor(px/S/1.6));col+=step(.99935,du)*.16*h(floor(px/S/1.6)+4.);
+ float v=dot(q*vec2(.62,.66),q*vec2(.62,.66));col*=1.-.62*v*v-.20*v;
+ col*=inside;
+ // the case round it, catching a little of the glow
+ float lip=smoothstep(.075,0.,edge)*(1.-inside);col+=(1.-inside)*(vec3(.011,.012,.0115)+lip*(wide*.0+T(b2,clamp(s,.03,.97))*.28+P*.025))*(.8+.4*h(px));
+ col+=(h(px+.5)-.5)*.030;
+ col=col/(1.+.22*max(col,0.))*1.16;gl_FragColor=vec4(pow(max(col,0.),vec3(.97)),1.);}`;
+window.make=async(W,H,S,L)=>{
+ await document.fonts.load('40px "Trojan Raster"');const im=new Image();im.src="/board.png";await im.decode();
+ const w=W*S,hh=H*S,mk=()=>{const c=document.createElement("canvas");c.width=w;c.height=hh;return c},A=mk(),g=A.getContext("2d");g.fillStyle="#020605";g.fillRect(0,0,w,hh);
+ g.save();g.scale(S,S);g.translate(L.bx,L.by);g.rotate(L.rot);const bw=L.bw,bh=bw*im.height/im.width;g.imageSmoothingQuality="high";g.globalCompositeOperation="lighter";g.drawImage(im,-bw/2,-bh/2,bw,bh);g.restore();
+ g.save();g.scale(S,S);if(L.shade){const q=g.createLinearGradient(...L.shade);q.addColorStop(0,"rgba(2,6,5,.96)");q.addColorStop(1,"rgba(2,6,5,0)");g.fillStyle=q;g.fillRect(0,0,W,H)}
+ g.fillStyle="#3dff9a";g.textBaseline="top";g.font=L.size+'px "Trojan Raster"';g.fillText("CODE_RED:",L.tx,L.ty);g.fillText("TROJAN",L.tx,L.ty+L.size*1.06);const m=g.measureText("TROJAN").width;g.fillRect(L.tx+m+L.size*.16,L.ty+L.size*1.16,L.size*.42,L.size*.66);g.restore();
+ const bl=r=>{const c=mk(),q=c.getContext("2d");q.filter=`blur(${r*S}px)`;q.drawImage(A,0,0);return c},B1=bl(5.5),B2=bl(26);
+ const C=document.getElementById("c");C.width=w;C.height=hh;const gl=C.getContext("webgl",{preserveDrawingBuffer:true,antialias:false});
+ const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(x));return x},p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,"attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}"));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,FRAG));gl.linkProgram(p);gl.useProgram(p);
+ gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.bindAttribLocation(p,0,"p");gl.vertexAttribPointer(gl.getAttribLocation(p,"p"),2,gl.FLOAT,false,0,0);
+ [A,B1,B2].forEach((c,i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,c);for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v)});
+ const U=n=>gl.getUniformLocation(p,n);["a","b1","b2"].forEach((n,i)=>gl.uniform1i(U(n),i));gl.uniform2f(U("R"),w,hh);gl.uniform1f(U("S"),S);gl.uniform1f(U("beam"),L.beam);gl.uniform2f(U("fogAt"),...L.fog);gl.uniform1f(U("fogR"),L.fogR);gl.uniform4f(U("w1"),...L.w1);gl.uniform4f(U("w2"),...L.w2,0);
+ gl.viewport(0,0,w,hh);gl.drawArrays(gl.TRIANGLES,0,3);gl.finish();return C.toDataURL("image/png")};
+</script>
